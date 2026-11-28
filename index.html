@@ -1016,7 +1016,8 @@ dialog.inl-dlg form{ max-height:none; overflow:visible; }
 .cshape-wrap > .cshape-h:first-child{ margin-top:4px; }
 .cname.cshape-n{ font-size:15px; line-height:1.25; white-space:normal; text-align:center; }
 .tonic-lib > summary{ cursor:pointer; padding:6px 0; }
-.sheet .ch.deg{ font-variant-numeric:tabular-nums; }
+/* .deg הוא גם שם של תגית עגולה (inline-block); בדף מילים זה הפך כל דרגה ל"אי" נפרד והפך את הסדר בשורה מימין לשמאל */
+.sheet .ch.deg{ font-variant-numeric:tabular-nums; display:inline; padding:0; font-size:inherit; border-radius:4px; }
 .sheet .ch.deg .dq{ font-size:.72em; vertical-align:super; line-height:0; margin-inline-start:1px; font-weight:600; }
 .sheet .ch.deg .doff{ font-size:.72em; font-weight:600; margin-inline-start:1px; }
 .sheet .ch.deg.out{ background:#ffe066; color:#5a4300; padding:0 3px; border-radius:4px; }
@@ -1387,6 +1388,12 @@ body.fs-lock{ overflow:hidden; }
 .midi-st.ok{ color:#1f9d6b; } .midi-st.warn{ color:#b45309; } .midi-st.bad{ color:#dc2626; }
 .pr-mw-bar{ display:flex; align-items:center; gap:10px; margin:6px 0 0; padding:6px 12px; border-radius:10px; background:#fff4d6; border:1px solid #f5c400; color:#5c4400; font-weight:700; font-size:.9rem; }
 .pr-mw-bar .lnk{ margin-inline-start:auto; background:none; border:0; color:#1a56c4; text-decoration:underline; cursor:pointer; font:inherit; }
+
+.prn-spacer{ position:absolute; width:1px; height:1px; pointer-events:none; }
+.prn-nm{ font-size:calc(9px * var(--nmz, 1)) !important; }
+.prn-ch{ font-size:calc(14px * var(--nmz, 1)) !important; }
+.prz .prz-v{ min-width:44px; text-align:center; font:700 .82rem 'Assistant',Arial,sans-serif; align-self:center; font-variant-numeric:tabular-nums; }
+.prz button[data-pr="z-"], .prz button[data-pr="z+"]{ min-width:30px; font-size:1rem; }
 </style>
 </head>
 <body>
@@ -4960,7 +4967,7 @@ function degLabel(name){
   const html = esc(c.pre) + degPart(r) + (c.suf ? `<span class="dq">${esc(c.suf)}</span>` : '') + (b ? '/' + degPart(b) : c.bass ? '/' + esc(c.bass) : '') + esc(c.post);
   return {t, html, out:r.out || !!(b && b.out)};
 }
-const chordSpan = name => { if(!DEG.ctx) return `<b class="ch" data-c="${esc(name)}">${esc(name)}</b>`; const l = degLabel(name); return `<b class="ch deg${l.out ? ' out' : ''}" data-c="${esc(name)}" title="${esc(name)}">${l.html || esc(l.t)}</b>`; };
+const chordSpan = name => { if(!DEG.ctx) return `<b class="ch" data-c="${esc(name)}">${esc(name)}</b>`; const l = degLabel(name); return `&lrm;<b class="ch deg${l.out ? ' out' : ''}" data-c="${esc(name)}" title="${esc(name)}">${l.html || esc(l.t)}</b>`; };
 const degBtnHTML = () => `<button class="btn small deg-tog" data-deg type="button" aria-pressed="${DEG.on}" title="הצגת דרגת כל אקורד בסולם של השיר">${DEG.on ? 'הצגת אקורדים' : 'הצגת דרגות'}</button><button class="btn small deg-tog" data-degrel type="button" aria-pressed="${DEG.rel}" ${DEG.on ? '' : 'hidden'} title="בשיר במינור: ספירת הדרגות לפי הסולם המז׳ורי היחסי (למשל בלה מינור, Am היא דרגה 6 כמו בדו מז׳ור)">לפי המז׳ור היחסי</button>`;
 document.addEventListener('click', e => {
   const rel = e.target.closest('[data-degrel]');
@@ -7746,7 +7753,7 @@ function psNotationHTML(){
   const o = PS.o, el = PRN.el, osmd = PRN.osmd; if(!el || !osmd) return '';
   const ck = [o.nNames, o.nLang, o.nChords, PR.piece && PR.piece.title, JSON.stringify(PR.piece && PR.piece.chordFix || {})].join('|');
   if(PS.nCache && PS.nCache.k === ck && PS.nCache.osmd === osmd) return PS.nCache.html;
-  const W = 760, keep = {w:el.style.width, z:osmd.zoom, names:PRN.names, ch:CH.show};
+  const W = 760, keep = {w:el.style.width, z:osmd.zoom, names:PRN.names, ch:CH.show, V:PRN.V}; PRN.V = 1; el.style.transform = '';
   let html = null;
   try{
     el.style.width = W + 'px'; osmd.zoom = .72; osmd.render();
@@ -7790,7 +7797,7 @@ function psNotationHTML(){
     });
     html = wrap;
   }catch(e){ html = document.createElement('p'); html.className = 'hint'; html.textContent = `לא הצלחתי להכין את התווים להדפסה (${e.message || e}).`; }
-  el.style.width = keep.w; osmd.zoom = keep.z; PRN.names = keep.names; CH.show = keep.ch;
+  el.style.width = keep.w; osmd.zoom = keep.z; PRN.names = keep.names; CH.show = keep.ch; PRN.V = keep.V;
   try{ osmd.render(); }catch(e){}
   prNotesBoxes(); prNotesSync(true);
   PS.nCache = {k:ck, osmd, html};
@@ -7922,7 +7929,7 @@ function fsNotesBarHTML(){
     <b class="fss-title" dir="auto">${esc((PR.piece && PR.piece.title) || '')}</b>
     ${prToolHTML().replace('class="pr-tool"', 'class="pr-tool fss-grp"')}
     ${CH.show && (PR.host === 'song' ? sfCan() : !!T.data) ? `<button type="button" class="fss-btn" data-pr="ch-edit" aria-pressed="${CH.edit}">${CH.edit ? 'סיום ושמירת אקורדים' : '✎ תיקון אקורדים'}</button>` : ''}
-    <span class="fss-grp" aria-label="גודל התווים"><button type="button" data-fsn="z-" aria-label="הקטנה">−</button><span class="fss-zv">${Math.round(FSN.z * 100)}%</span><button type="button" data-fsn="z+" aria-label="הגדלה">+</button></span>
+    ${prZoomHTML().replace('class="pr-tool prz"', 'class="pr-tool prz fss-grp"')}
     <span class="fss-grp" aria-label="שמות התווים"><span class="fss-l">שמות</span>${[['', 'בלי'], ['en', 'C D E'], ['he', 'דו רה מי']].map(([v, l]) => `<button type="button" data-fsn="names" data-v="${v}" aria-pressed="${(PRN.names || '') === v}">${l}</button>`).join('')}</span>
     ${hasLoop || PRN.tool === 'view' ? '' : '<span class="fss-hint">גוררים על התווים כדי לסמן קטע</span>'}${hasLoop ? `<button type="button" class="fss-btn" data-pr="focus" aria-pressed="${PRN.focus}">רק הקטע: תיבות <bdi dir="ltr">${prBarVal(PR.loop.a)}–${prBarVal(PR.loop.b, true)}</bdi></button><button type="button" class="fss-btn" data-pr="loop-clear">ביטול הקטע</button>` : ''}`;
 }
@@ -7930,7 +7937,7 @@ function fsNotesOpen(){
   const sc = $('#pr-notes-slot');
   if(!sc || !PRN.osmd || !PRN.on || !PRN.el || !PRN.el.isConnected){ toast('אין כאן תווים להצגה.'); return; }
   FSN.on = true;
-  let bar = sc.querySelector('.fsn-bar'); if(!bar){ bar = document.createElement('div'); bar.className = 'fss-bar fsn-bar'; sc.prepend(bar); }
+  let bar = sc.querySelector('.fsn-bar'); if(!bar){ bar = document.createElement('div'); bar.className = 'fss-bar fsn-bar'; bar.dir = 'rtl'; sc.prepend(bar); }
   bar.innerHTML = fsNotesBarHTML();
   sc.classList.add('fs-on'); document.body.classList.add('fs-lock');
   FSN.native = !!(sc.requestFullscreen || sc.webkitRequestFullscreen); fsEnterNative(sc);
@@ -7940,7 +7947,7 @@ function fsNotesRender(){
   const o = PRN.osmd; if(!o) return;
   o.zoom = FSN.on ? FSN.z : PRN.z;
   try{ o.render(); }catch(e){}
-  prNotesBoxes(); try{ prNotesNames(); }catch(e){} try{ prChordOverlay(); }catch(e){} try{ prNotesLoop(); }catch(e){} prNotesSync(true);
+  prNotesBoxes(); try{ prNotesNames(); }catch(e){} try{ prChordOverlay(); }catch(e){} try{ prNotesLoop(); }catch(e){} prnApplyV(); prNotesSync(true);
   try{ localStorage.setItem('pritah.fsnz', FSN.z); }catch(e){}
 }
 function fsNotesBarRefresh(){ const bar = $('#pr-notes-slot .fsn-bar'); if(bar && FSN.on) bar.innerHTML = fsNotesBarHTML(); }
@@ -9071,7 +9078,7 @@ function prPlayerHTML(P, inSong){
         <button class="pr-play" data-pr="play" id="pr-play" aria-label="${PR.playing ? 'השהיה' : 'נגינה'}">${PR.playing ? PRI.pause : PRI.play}</button>
         <button class="pr-ibtn" data-pr="restart" title="${hasLoop && PR.loop.on ? 'לתחילת הקטע' : 'להתחלה'}" aria-label="להתחלה">${PRI.restart}</button>
         <span class="pr-time" id="pr-time" dir="ltr"></span>
-        ${PRN.on ? `<button class="pr-ibtn" data-fs="notes" title="מסך מלא לתווים" aria-label="מסך מלא לתווים">${FSI.full}</button>${prToolHTML()}` : ''}
+        ${PRN.on ? `<button class="pr-ibtn" data-fs="notes" title="מסך מלא לתווים" aria-label="מסך מלא לתווים">${FSI.full}</button>${prToolHTML()}${prZoomHTML()}` : ''}
         <span class="pr-sep"></span>
         <label class="pr-speed"><span>מהירות</span><select id="pr-speed">${[.5,.6,.75,.9,1,1.25,1.5].map(v => `<option value="${v}" ${v === PR.speed ? 'selected' : ''}>${Math.round(v * 100)}%</option>`).join('')}</select></label>
         <label class="tg hand r${PR.hands[1] ? ' on' : ''}"><input type="checkbox" data-hand="1" ${PR.hands[1] ? 'checked' : ''}><span class="ic">${PRI.hand}</span>ימין</label>
@@ -9090,7 +9097,7 @@ function prPlayerHTML(P, inSong){
     </div>`;
 }
 /* ================== תווים מעל ה־Piano Roll ================== */
-const PRN = {tool:(() => { try{ const v = localStorage.getItem('pritah.prtool'); if(v === 'view' || v === 'mark') return v; }catch(e){} return matchMedia('(pointer: coarse)').matches ? 'view' : 'mark'; })(), z:(() => { const v = Number(localStorage.getItem('pritah.prnz')); return v >= .35 && v <= 2.5 ? v : (innerWidth < 700 ? .6 : .8); })(), h:(() => { const v = Number(localStorage.getItem('pritah.prnh')); return v >= 120 && v <= 1400 ? v : 340; })(), focus:false, names:(() => { try{ return localStorage.getItem('pritah.prnames') || ''; }catch(e){ return ''; } })(), ents:[], on:(() => { try{ return localStorage.getItem('pritah.prnotes') !== '0'; }catch(e){ return true; } })(), el:null, osmd:null, key:null, boxes:[], cur:-1, pick:null, lib:null, msg:''};
+const PRN = {V:(() => { const v = Number(localStorage.getItem('pritah.prv')); return v >= .5 && v <= 4 && localStorage.getItem('pritah.przmode') !== 'reflow' ? v : 1; })(), zmode:(() => { try{ return localStorage.getItem('pritah.przmode') || 'fixed'; }catch(e){ return 'fixed'; } })(), tool:(() => { try{ const v = localStorage.getItem('pritah.prtool'); if(v === 'view' || v === 'mark') return v; }catch(e){} return matchMedia('(pointer: coarse)').matches ? 'view' : 'mark'; })(), z:(() => { const v = Number(localStorage.getItem('pritah.prnz')); return v >= .35 && v <= 2.5 ? v : (innerWidth < 700 ? .6 : .8); })(), h:(() => { const v = Number(localStorage.getItem('pritah.prnh')); return v >= 120 && v <= 1400 ? v : 340; })(), focus:false, names:(() => { try{ return localStorage.getItem('pritah.prnames') || ''; }catch(e){ return ''; } })(), ents:[], on:(() => { try{ return localStorage.getItem('pritah.prnotes') !== '0'; }catch(e){ return true; } })(), el:null, osmd:null, key:null, boxes:[], cur:-1, pick:null, lib:null, msg:''};
 function loadOSMD(){
   if(window.opensheetmusicdisplay) return Promise.resolve(window.opensheetmusicdisplay);
   if(PRN.lib) return PRN.lib;
@@ -9181,7 +9188,8 @@ async function prNotationRender(){
     prNotesBoxes(); prNotesSync(true);
   }catch(e){ PRN.el.innerHTML = `<p class="pr-notes-msg">לא הצלחתי להציג את התווים של הקובץ הזה (${esc(e.message || e)}). הנגינה עובדת כרגיל.</p>`; }
 }
-function prNotesBoxes(){
+function prNotesBoxes(){ const r = prnUnscaled(prNotesBoxes0); prnApplyV(); return r; }
+function prNotesBoxes0(){
   const o = PRN.osmd; if(!o || !o.GraphicSheet || !PRN.el) return;
   const u = 10 * o.zoom, host = PRN.el.querySelector('.pr-notes-svg'), off = host ? host.offsetTop : 0, offX = host ? host.offsetLeft : 0;
   PRN.boxes = (o.GraphicSheet.MeasureList || []).map(staves => {
@@ -9239,7 +9247,8 @@ function pitchName(pt){
   const sign = acc >= 2 ? '𝄪' : acc === 1 ? '♯' : acc === -1 ? '♭' : acc <= -2 ? '𝄫' : '';
   return (PRN.names === 'he' ? st[1] : st[0]) + sign;
 }
-function prNotesNames(){
+function prNotesNames(){ return prnUnscaled(prNotesNames0); }
+function prNotesNames0(){
   const box = PRN.el && PRN.el.querySelector('.prn-names'); if(!box) return;
   box.innerHTML = ''; if(!PRN.names || !PRN.osmd) return;
   const er = PRN.el.getBoundingClientRect(), groups = new Map();
@@ -9259,6 +9268,38 @@ function prNotesNames(){
   });
   box.innerHTML = html;
 }
+/* זום "בלי לשנות את הדף": מגדילים את התווים כמו תמונה (transform), בלי לבנות את השורות מחדש.
+   החישובים של מיקומים נעשים תמיד בגודל המקורי, ולכן מורידים את ההגדלה לרגע בזמן המדידה */
+function prnUnscaled(fn){
+  const el = PRN.el; if(!el) return fn();
+  const t = el.style.transform; if(!t) return fn();
+  el.style.transform = ''; try{ return fn(); } finally{ el.style.transform = t; }
+}
+function prnApplyV(){
+  const el = PRN.el; if(!el) return; const sc = el.parentElement, V = PRN.V;
+  el.style.transformOrigin = '0 0'; el.style.transform = V !== 1 ? `scale(${V.toFixed(3)})` : '';
+  // גודל המילים ליד התווים גדל גם עם הזום של הפריסה
+  const z = PRN.osmd ? PRN.osmd.zoom : .8; el.style.setProperty('--nmz', Math.max(1, z / .75).toFixed(2));
+  if(!sc) return;
+  sc.style.direction = 'ltr';
+  let sp = sc.querySelector(':scope > .prn-spacer'); if(!sp){ sp = document.createElement('div'); sp.className = 'prn-spacer'; sc.appendChild(sp); }
+  sp.style.left = (el.offsetLeft + el.offsetWidth * V - 1) + 'px'; sp.style.top = (el.offsetTop + el.offsetHeight * V - 1) + 'px';
+}
+function prnSetV(v, keepAt){
+  const sc = PRN.el && PRN.el.parentElement, old = PRN.V; v = clamp(Math.round(v * 100) / 100, .5, 4);
+  if(!sc){ PRN.V = v; return; }
+  // שומרים את הנקודה שבמרכז (או מתחת לאצבעות) באותו מקום על המסך
+  const cx = keepAt ? keepAt.x : sc.clientWidth / 2, cy = keepAt ? keepAt.y : sc.clientHeight / 2;
+  const ux = (sc.scrollLeft + cx - PRN.el.offsetLeft) / old, uy = (sc.scrollTop + cy - PRN.el.offsetTop) / old;
+  PRN.V = v; prnApplyV();
+  sc.scrollLeft = Math.max(0, PRN.el.offsetLeft + ux * v - cx); sc.scrollTop = Math.max(0, PRN.el.offsetTop + uy * v - cy);
+  try{ localStorage.setItem('pritah.prv', v); }catch(e){}
+  fsNotesBarRefresh(); const zl = $('#prz-val'); if(zl) zl.textContent = Math.round(v * 100) + '%';
+}
+function prZoomHTML(){
+  const fixed = PRN.zmode === 'fixed';
+  return `<span class="pr-tool prz" role="group" aria-label="זום לתווים"><button type="button" data-pr="z-" aria-label="הקטנה">−</button><span id="prz-val" class="prz-v">${fixed ? Math.round(PRN.V * 100) + '%' : Math.round((PRN.osmd ? PRN.osmd.zoom : PRN.z) / .8 * 100) + '%'}</span><button type="button" data-pr="z+" aria-label="הגדלה">+</button><button type="button" data-pr="zmode" aria-pressed="${fixed}" title="${fixed ? 'הזום מגדיל את הדף כמו שהוא, בלי לסדר את השורות מחדש' : 'הזום מסדר את השורות מחדש לפי רוחב המסך'}">${fixed ? '🔒 דף קבוע' : '↔ מתארגן'}</button></span>`;
+}
 function place(el, b){ if(!el) return; if(!b){ el.hidden = true; return; } el.hidden = false; Object.assign(el.style, {left:b.x + 'px', top:b.y + 'px', width:b.w + 'px', height:b.h + 'px'}); }
 function prNotesSync(force){
   const P = PR.piece; if(!P || !PRN.osmd || !PRN.on || !PRN.el || !PRN.el.isConnected) return;
@@ -9269,7 +9310,9 @@ function prNotesSync(force){
   if(mi === PRN.cur && !force) return;
   PRN.cur = mi; const b = PRN.boxes[mi];
   place(PRN.el.querySelector('.prn-hl'), b);
-  if(b && !PRN.focus){ const sc = PRN.el.parentElement, o = PRN.el.offsetTop, bh = sc && sc.classList.contains('fs-on') ? (sc.querySelector('.fsn-bar') || {}).offsetHeight || 0 : 0; if(sc && (o + b.y < sc.scrollTop + bh + 10 || o + b.y + b.h > sc.scrollTop + sc.clientHeight - 10)) sc.scrollTo({top:Math.max(0, o + b.y - 30 - bh), behavior:PR.playing ? 'smooth' : 'auto'}); }
+  if(b && !PRN.focus){ const sc = PRN.el.parentElement, V = PRN.V, o = PRN.el.offsetTop, bh = sc && sc.classList.contains('fs-on') ? (sc.querySelector('.fsn-bar') || {}).offsetHeight || 0 : 0;
+    if(sc && (o + b.y * V < sc.scrollTop + bh + 10 || o + (b.y + b.h) * V > sc.scrollTop + sc.clientHeight - 10)) sc.scrollTo({top:Math.max(0, o + b.y * V - 30 - bh), behavior:PR.playing ? 'smooth' : 'auto'});
+    if(sc && V > 1){ const cx = cur && !cur.hidden ? parseFloat(cur.style.left) : b.x, xv = PRN.el.offsetLeft + cx * V; if(xv < sc.scrollLeft + 20 || xv > sc.scrollLeft + sc.clientWidth - 40) sc.scrollTo({left:Math.max(0, xv - sc.clientWidth * .3), behavior:PR.playing ? 'smooth' : 'auto'}); } }
 }
 function prXAt(bi, t){
   const P = PR.piece, mi = P.barIdx[bi], s0 = P.bars[bi], s1 = bi + 1 < P.bars.length ? P.bars[bi + 1] : P.dur;
@@ -9304,8 +9347,8 @@ function prNotesLoop(){
       if(sc.classList.contains('fs-on')){
         const W = PRN.el.scrollWidth, Hh = PRN.el.scrollHeight;
         [{x:0, y:0, w:W, h:Math.max(0, top - 40)}, {x:0, y:bot + 40, w:W, h:Math.max(0, Hh - bot - 40)}].forEach(r => { if(r.h < 2) return; const d = document.createElement('div'); d.className = 'prn-dim full'; lp.appendChild(d); place(d, r); });
-        const bh = (sc.querySelector('.fsn-bar') || {}).offsetHeight || 0; sc.classList.add('focus'); sc.scrollTop = Math.max(0, PRN.el.offsetTop + top - 50 - bh);
-      } else { sc.classList.add('focus'); sc.style.height = Math.round(bot - top + 70) + 'px'; sc.scrollTop = Math.max(0, top - 40); }
+        const bh = (sc.querySelector('.fsn-bar') || {}).offsetHeight || 0; sc.classList.add('focus'); sc.scrollTop = Math.max(0, PRN.el.offsetTop + (top - 50) * PRN.V - bh);
+      } else { sc.classList.add('focus'); sc.style.height = Math.round((bot - top + 70) * PRN.V) + 'px'; sc.scrollTop = Math.max(0, PRN.el.offsetTop + (top - 40) * PRN.V); }
     } else if(sc.classList.contains('focus') && !PRN.drag){ sc.classList.remove('focus'); sc.style.height = PRN.h + 'px'; }
   }
 }
@@ -9335,6 +9378,7 @@ function prnPinchWire(el){
   el.addEventListener('touchstart', e => {
     if(PRN.tool !== 'view' || e.touches.length !== 2 || !PRN.osmd) return;
     e.preventDefault();
+    if(PRN.zmode === 'fixed'){ const sr = el.parentElement.getBoundingClientRect(); st = {fixed:true, d:dist(e.touches), V0:PRN.V, fx:(e.touches[0].clientX + e.touches[1].clientX) / 2 - sr.left, fy:(e.touches[0].clientY + e.touches[1].clientY) / 2 - sr.top}; return; }
     const r = el.getBoundingClientRect(), sc = el.parentElement, mx = (e.touches[0].clientX + e.touches[1].clientX) / 2, my = (e.touches[0].clientY + e.touches[1].clientY) / 2;
     const x = mx - r.left, y = my - r.top, mi = PRN.boxes.findIndex(b => b && y >= b.y - 20 && y <= b.y + b.h + 20 && x >= b.x - 10 && x <= b.x + b.w + 10);
     st = {d:dist(e.touches), s:1, mi, screenY:my - sc.getBoundingClientRect().top, boxY:mi >= 0 ? PRN.boxes[mi].y : y};
@@ -9343,12 +9387,14 @@ function prnPinchWire(el){
   el.addEventListener('touchmove', e => {
     if(!st || e.touches.length !== 2) return;
     e.preventDefault();
+    if(st.fixed){ prnSetV(st.V0 * dist(e.touches) / st.d, {x:st.fx, y:st.fy}); return; }
     st.s = clamp(dist(e.touches) / st.d, .35, 3.5);
     el.style.transform = `scale(${st.s.toFixed(3)})`;
   }, {passive:false});
   const end = e => {
     if(!st || e.touches.length >= 2) return;
-    const g = st; st = null; el.style.transform = '';
+    if(st.fixed){ st = null; return; }
+    const g = st; st = null; prnApplyV();
     if(Math.abs(g.s - 1) < .04) return;
     const old = PRN.osmd.zoom, nz = clamp(Math.round(old * g.s * 100) / 100, .35, 2.5);
     if(FSN.on) FSN.z = nz; else { PRN.z = nz; try{ localStorage.setItem('pritah.prnz', nz); }catch(err){} }
@@ -9360,12 +9406,12 @@ function prnPinchWire(el){
 }
 function prNotesPointer(e){
   if(PRN.tool === 'view' || e.button || !PR.piece || !PRN.boxes.length) return;
-  const r = PRN.el.getBoundingClientRect(), p0 = prTimeAtXY(e.clientX - r.left, e.clientY - r.top); if(!p0) return;
+  const r = PRN.el.getBoundingClientRect(), p0 = prTimeAtXY((e.clientX - r.left) / PRN.V, (e.clientY - r.top) / PRN.V); if(!p0) return;
   const x0 = e.clientX, y0 = e.clientY; let moved = false; PRN.dragOcc = p0.bi;
   const move = ev => {
     if(!moved && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 6) return;
     moved = true; ev.preventDefault();
-    const rr = PRN.el.getBoundingClientRect(), p = prTimeAtXY(ev.clientX - rr.left, ev.clientY - rr.top); if(!p) return;
+    const rr = PRN.el.getBoundingClientRect(), p = prTimeAtXY((ev.clientX - rr.left) / PRN.V, (ev.clientY - rr.top) / PRN.V); if(!p) return;
     PRN.drag = {a:p0.t, b:p.t}; prNotesLoop();
   };
   const up = () => {
@@ -9378,7 +9424,7 @@ function prNotesPointer(e){
 function prNotesClick(e){
   const chEl = e.target.closest('.prn-ch'); if(chEl && CH.edit){ prChordInline(chEl); return; }
   const P = PR.piece; if(PRN.tool === 'view' || !P || !PRN.boxes.length || PRN.noClick) return;
-  const r = PRN.el.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  const r = PRN.el.getBoundingClientRect(), x = (e.clientX - r.left) / PRN.V, y = (e.clientY - r.top) / PRN.V;
   const mi = PRN.boxes.findIndex(b => b && x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h); if(mi < 0) return;
   const occ = P.barIdx.map((v, k) => v === mi ? k : -1).filter(k => k >= 0); if(!occ.length) return;
   if(PRN.picking){
@@ -9897,6 +9943,11 @@ async function onRoll(e){
   if(act === 'file') $('#pr-file').click();
   if(act === 'play'){ if(SAMP.state === 'idle') loadPianoSamples(); PR.playing ? prStop() : prPlay(); }
   if(act === 'ch-only'){ CH.only = !CH.only; b.setAttribute('aria-pressed', CH.only); b.classList.toggle('on', CH.only); const was = PR.playing; prStop(); if(was) prPlay(); prDraw(); return true; }
+  if(act === 'z+' || act === 'z-'){ const up = act === 'z+';
+    if(PRN.zmode === 'fixed') prnSetV(PRN.V * (up ? 1.15 : 1 / 1.15));
+    else { if(FSN.on) FSN.z = clamp(Math.round((FSN.z + (up ? .1 : -.1)) * 100) / 100, .4, 2.5); else { PRN.z = clamp(Math.round((PRN.z + (up ? .08 : -.08)) * 100) / 100, .35, 2.5); try{ localStorage.setItem('pritah.prnz', PRN.z); }catch(err){} } fsNotesRender(); const zl = $('#prz-val'); if(zl) zl.textContent = Math.round(PRN.osmd.zoom / .8 * 100) + '%'; fsNotesBarRefresh(); }
+    return true; }
+  if(act === 'zmode'){ PRN.zmode = PRN.zmode === 'fixed' ? 'reflow' : 'fixed'; try{ localStorage.setItem('pritah.przmode', PRN.zmode); }catch(err){} if(PRN.zmode === 'reflow'){ PRN.V = 1; prnApplyV(); } prSoftRerender(); toast(PRN.zmode === 'fixed' ? 'זום בלי לשנות את הדף: התווים גדלים כמו תמונה, והשורות נשארות כמו שהן.' : 'זום מתארגן: השורות מסתדרות מחדש לפי רוחב המסך.'); return true; }
   if(act === 'midi-connect'){ midiConnect(); return true; }
   if(act === 'mw'){ MW.on = !MW.on; prStop(); prSoftRerender(); prDraw(); return true; }
   if(act === 'mw-req'){ MW.req = b.dataset.v; try{ localStorage.setItem('pritah.mwreq', MW.req); }catch(err){} const was = PR.playing; prStop(); prSoftRerender(); if(was) prPlay(); return true; }
@@ -10949,3 +11000,4 @@ init();
 </script>
 </body>
 </html>
+  
