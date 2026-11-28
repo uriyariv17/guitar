@@ -4161,8 +4161,8 @@ const SEC_RE = new RegExp('^(?:(?:\\d{1,2}(?:st|nd|rd|th)?|first|second|third|la
 function secHead(line){
   const raw = String(line || '').trim(); if(!raw || raw.length > 90) return null;
   const br = raw.match(/^\[([^\]]{1,24})\]$/); if(br) return parseChord(br[1]) ? null : {name:br[1].trim(), rest:''};
-  if(/\[[^\]\s]{1,14}\]/.test(raw) && !/^[^\[]{1,30}:/.test(raw)) return null;
-  const t = raw.replace(/^[\s*#=~>•·|(\-–—]+/, '').trim();
+  if([...raw.matchAll(/\[([^\]\s]{1,14})\]/g)].some(m => parseChord(m[1])) && !/^[^\[]{1,30}:/.test(raw)) return null;
+  const t = raw.replace(/^[\s*#=~>•·|(\[\-–—]+/, '').trim();
   const m = t.match(SEC_RE);
   if(m){
     let rest = t.slice(m[0].length), hadColon = false;
@@ -5178,14 +5178,40 @@ async function loadPdfJs(){
 async function pdfLines(file){
   const lib = await loadPdfJs();
   const pdf = await lib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
-  const lines = [];
+  const lines = [], pages = [];
   for(let p = 1; p <= pdf.numPages; p++){
     const page = await pdf.getPage(p), tc = await page.getTextContent(), pw = (page.view || [0, 0, 600])[2];
-    const allItems = tc.items.filter(it => it.str).map(it => ({
-      str:it.str, x:it.transform[4], y:it.transform[5], w:it.width || 0,
+    const st = tc.styles || {};
+    pages.push({p, pw, items:tc.items.filter(it => it.str).map(it => ({
+      str:it.str, x:it.transform[4], y:it.transform[5], w:it.width || 0, font:it.fontName,
+      mono:/mono|courier|consol/i.test(((st[it.fontName] || {}).fontFamily || '') + ' ' + (it.fontName || '')),
       h:Math.abs(it.transform[3]) || it.height || 10, rtl:it.dir === 'rtl' || hasHebrew(it.str), sp:!it.str.trim()
-    })).filter(it => !it.sp || it.w > 0);
-    for(const items of splitColumns(allItems, pw)){
+    })).filter(it => !it.sp || it.w > 0)});
+  }
+  /* דף אינטרנט שהודפס ל־PDF (למשל Ultimate Guitar): השיר עצמו כתוב בגופן ברוחב קבוע, וכל השאר (תפריטים, פרסומות,
+     דירוגים, "Strumming pattern" וכו׳) בגופן רגיל. אם כך, משאירים רק את הגופנים ברוחב קבוע שיש בהם אקורדים או כותרות של חלקים */
+  const isChordTok = t => !!parseChord(t) && !NOISE_RE.test(t);
+  const monoFonts = new Map();
+  pages.forEach(pg => pg.items.forEach(i => { if(!i.mono || i.sp) return; const f = monoFonts.get(i.font) || {n:0, ch:0}; f.n++; if(i.str.trim().split(/\s+/).some(t => isChordTok(t.replace(/^\||\|$/g, '')) || /^\[[^\]]{2,24}\]$/.test(t))) f.ch++; monoFonts.set(i.font, f); }));
+  const keepFonts = new Set([...monoFonts].filter(([, f]) => f.ch >= 2).map(([k]) => k));
+  const allSolid = pages.reduce((a, pg) => a + pg.items.filter(i => !i.sp).length, 0), keptSolid = pages.reduce((a, pg) => a + pg.items.filter(i => !i.sp && keepFonts.has(i.font)).length, 0);
+  const focus = keepFonts.size && keptSolid >= 15 && keptSolid < allSolid * .97;
+  let meta = null;
+  if(focus){
+    // שם השיר והאמן: השורה עם הגופן הכי גדול בעמוד הראשון, ו"by ..." שאחריה
+    const its = pages[0].items.filter(i => !i.sp && !keepFonts.has(i.font));
+    const lineAt = (y, h) => its.filter(i => Math.abs(i.y - y) < 2 && i.h >= h * .8).sort((a, b) => a.x - b.x).map(i => i.str).join(' ').replace(/\s+/g, ' ').trim();
+    const clean = t => t.replace(/\s+(Chords|Tab|Tabs|Ukulele|Bass|Lyrics)(\s*\(ver(sion)? \d+\))?$/i, '').trim();
+    // "by Artist" בגופן גדול, ושם השיר בשורה הגדולה שמעליו. אם אין, השורה שמסתיימת ב־Chords/Tab
+    const by = its.filter(i => /^by\s+\S/i.test(i.str.trim()) || (i.str.trim() === 'by')).sort((a, b) => b.h - a.h)[0];
+    let t = '';
+    if(by){ const above = its.filter(i => i.y > by.y && i.y - by.y < by.h * 3 && i.h >= by.h * .8).sort((a, b) => a.y - b.y)[0]; if(above) t = clean(lineAt(above.y, above.h)); }
+    if(!t){ const ch = its.find(i => /\s(Chords|Tab)$/i.test(i.str.trim())); if(ch) t = clean(lineAt(ch.y, ch.h)); }
+    if(t) meta = {title:t, artist:by ? lineAt(by.y, by.h).replace(/^by\s+/i, '') : ''};
+  }
+  for(const {p, pw, items:all0} of pages){
+    const allItems = focus ? all0.filter(i => keepFonts.has(i.font)) : all0;
+    for(const items of focus ? [allItems] : splitColumns(allItems, pw)){
     items.sort((a, b) => b.y - a.y || a.x - b.x);
     const pl = [];
     items.filter(it => !it.sp).forEach(it => {
@@ -5205,7 +5231,7 @@ async function pdfLines(file){
   // כותרות ומספרי עמודים שחוזרים בכל עמוד
   const edgeText = new Map();
   lines.forEach(l => { if(l && l.edge){ const t = lineAscText(l, false); edgeText.set(t, (edgeText.get(t) || new Set()).add(l.page)); } });
-  return lines.filter(l => {
+  const res = lines.filter(l => {
     if(!l) return true;
     const t = lineAscText(l, false), tl = lineLyric(l, false).text.trim();
     if([t, tl].some(x => /^(\d{1,3}|\d{1,3}\s*\/\s*\d{1,3}|עמוד \d+( מתוך \d+)?|page \d+( of \d+)?|-\s*\d+\s*-)$/i.test(x))) return false;
@@ -5213,6 +5239,8 @@ async function pdfLines(file){
     if(l.edge && pdf.numPages > 1 && (edgeText.get(t) || new Set()).size > 1) return false;
     return true;
   });
+  res.meta = meta;
+  return res;
 }
 function splitColumns(items, pw){
   const solid = items.filter(i => !i.sp && i.str.trim());
@@ -5259,7 +5287,7 @@ function lineChordTokens(l, rev){
     const s = itemStr(it, rev, false), cw = it.w / Math.max(1, s.length);
     for(const m of s.matchAll(/\S+/g)){
       if(NOISE_RE.test(m[0])) continue;
-      out.push({name:m[0], x:it.x + (m.index + m[0].length / 2) * cw});
+      out.push({name:m[0], x:it.x + (m.index + m[0].length / 2) * cw, lx:it.x + m.index * cw, cw});
     }
   });
   return out;
@@ -5280,6 +5308,15 @@ function lineLyric(l, rev){
   return {text:t, xs:xs.slice(0, t.length), rtl};
 }
 const SITE_JUNK = /(הצג אקורדים|הסתר אקורדים|הדפסת השיר|הדפס שיר|פשט אקורדים|שנה טון|שינוי טון|גלילה אוטומטית|הוסף למועדפים|הוספה למועדפים|כל הזכויות שמורות|tab4u|nagnu|negina|ultimate-guitar|www\.|https?:\/\/)/i;
+/* מילים שבסופן נדבקו אקורדים (שורה שנשברה בדף): "vagabonds Eb/F Eb/Bb" → "vagabonds [Eb/F] [Eb/Bb]" */
+function trailingChords(line){
+  const m = line.match(/^(.*?\S)((?:\s+[A-G][^\s\[\]]*){1,6})\s*$/); if(!m) return line;
+  const toks = m[2].trim().split(/\s+/);
+  if(!toks.every(t => parseChord(t) && !NOISE_RE.test(t))) return line;
+  if(toks.length < 2 && !toks.some(t => /[\/\d#]|maj|sus|dim|m7/.test(t))) return line;
+  if(!/[A-Za-z\u0590-\u05FF]{2}/.test(m[1].replace(/\[[^\]]*\]/g, ''))) return line;
+  return m[1] + ' ' + toks.map(t => `[${t}]`).join(' ');
+}
 function placeChords(lyric, chords){
   const {text, xs, rtl} = lyric, words = [];
   for(let k = 0; k < text.length; k++){
@@ -5290,8 +5327,12 @@ function placeChords(lyric, chords){
   const dist = (w, x) => x < w.min ? w.min - x : x > w.max ? x - w.max : 0;
   const ordered = chords.slice().sort((a, b) => rtl ? b.x - a.x : a.x - b.x);
   const placed = []; let lastW = -1, lastK = -1;
+  const xsS = xs.filter(Number.isFinite), cwA = xsS.length > 1 ? Math.abs(xsS[xsS.length - 1] - xsS[0]) / (xsS.length - 1) : 5;
+  const endX = words.length ? (rtl ? Math.min(...words.map(w => w.min)) : Math.max(...words.map(w => w.max))) : null;
   ordered.forEach(c => {
     if(!words.length){ placed.push({k:text.length, name:c.name}); return; }
+    // אקורד שנמצא אחרי סוף המילים (למשל אקורדי מעבר בסוף שורה) נכתב אחרי השורה ולא בתוך המילה האחרונה
+    if(rtl ? c.x < endX - cwA * 1.5 : c.x > endX + cwA * 1.5){ placed.push({k:text.length, name:c.name, tail:true}); lastW = words.length; return; }
     let bi = -1, bd = Infinity;
     for(let i = Math.max(0, lastW); i < words.length; i++){ const d = dist(words[i], c.x); if(d < bd - 0.01){ bd = d; bi = i; } }
     if(bi < 0){ placed.push({k:text.length, name:c.name}); return; }
@@ -5304,7 +5345,7 @@ function placeChords(lyric, chords){
     placed.push({k, name:c.name}); lastW = bi; lastK = k;
   });
   let out = text;
-  placed.map((p, i) => Object.assign(p, {i})).sort((a, b) => b.k - a.k || b.i - a.i).forEach(({k, name}) => { out = out.slice(0, k) + `[${name}]` + out.slice(k); });
+  placed.map((p, i) => Object.assign(p, {i})).sort((a, b) => b.k - a.k || b.i - a.i).forEach(({k, name, tail}) => { out = out.slice(0, k) + (tail ? ` [${name}]` : `[${name}]`) + out.slice(k); });
   return out;
 }
 function buildSheetFromLines(lines, opts = {}){
@@ -5319,21 +5360,24 @@ function buildSheetFromLines(lines, opts = {}){
       const rest = toks.filter((t, i) => i !== lab && !hasHebrew(t)), heb = toks.filter((t, i) => i !== lab && hasHebrew(t));
       if(rest.length && !heb.length && isChordLine(rest.join(' '))){ out.push(toks[lab]); out.push(rest.join('  ')); continue; }
     }
+    // "[Chorus] Eb Bb/D Cm7": כותרת ואחריה אקורדים באותה שורה
+    { const h = secHead(asc); if(h && h.rest && isChordLine(h.rest) && !/:/.test(asc.slice(0, asc.indexOf(h.rest)))){ out.push(asc.slice(0, asc.length - h.rest.length).trim()); out.push(h.rest.split(/\s+/).join('  ')); continue; } }
     if(isChordLine(asc)){
       const chords = lineChordTokens(l, rev);
       const next = lines[i + 1];
       const close = next && (l.y - next.y) <= Math.max(l.h, next.h) * 2.3 && l.page === next.page;
-      if(next && close && !SITE_JUNK.test(lineAscText(next, rev)) && !isChordLine(lineAscText(next, rev)) && !/^\s*[^\s][^:]{0,28}:\s*$/.test(lineLyric(next, rev).text)){ out.push(placeChords(lineLyric(next, rev), chords)); i++; continue; }
+      if(next && close && !SITE_JUNK.test(lineAscText(next, rev)) && !isChordLine(lineAscText(next, rev)) && !secHead(lineLyric(next, rev).text)){ out.push(trailingChords(placeChords(lineLyric(next, rev), chords))); i++; continue; }
       out.push(chords.map(c => c.name).join('  '));
       continue;
     }
-    out.push(lineLyric(l, rev).text);
+    out.push(trailingChords(lineLyric(l, rev).text));
   }
   let sheet = out.join('\n').replace(/\n{3,}/g, '\n\n').trim();
   let title = '';
   const first = sheet.split('\n')[0] || '';
-  if(first && !/\[/.test(first) && !isChordLine(first) && first.length <= 60){ title = first.trim(); sheet = sheet.split('\n').slice(1).join('\n').replace(/^\n+/, ''); }
-  return {sheet, title};
+  if(lines.meta && lines.meta.title) title = lines.meta.title;
+  else if(first && !/\[/.test(first) && !isChordLine(first) && first.length <= 60 && !secHead(first)){ title = first.trim(); sheet = sheet.split('\n').slice(1).join('\n').replace(/^\n+/, ''); }
+  return {sheet, title, artist:lines.meta ? lines.meta.artist : '', dir:sheetDirOf(sheet)};
 }
 function sheetPreview(ta, el){
   const v = ta.value;
@@ -7657,7 +7701,9 @@ function wireInline(onSave, onClose){
     try{
       INL.pdfLines = await pdfLines(f); INL.pdfRev = false;
       if(!INL.pdfLines.some(Boolean)) throw new Error('לא נמצא טקסט בקובץ. כנראה שזה PDF סרוק.');
-      ta.value = buildSheetFromLines(INL.pdfLines, {}).sheet; inlinePreview(); if(INL.mode === 'visual') veEnter();
+      const bs = buildSheetFromLines(INL.pdfLines, {}); ta.value = bs.sheet;
+      INL.dir = bs.dir; ta.dir = bs.dir; $('#ied-prev').dir = bs.dir; $$('#ied-dir button').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === bs.dir));
+      inlinePreview(); if(INL.mode === 'visual') veEnter();
       root.querySelector('[data-ie="pdf-rev"]').hidden = !INL.pdfLines.some(l => l && lineIsRTL(l));
       msg.textContent = 'נקלט. כדאי לעבור על התוצאה לפני השמירה.';
     }catch(err){ msg.textContent = err.message; }
@@ -11000,4 +11046,3 @@ init();
 </script>
 </body>
 </html>
-  
