@@ -1394,6 +1394,34 @@ body.fs-lock{ overflow:hidden; }
 .prn-ch{ font-size:calc(14px * var(--nmz, 1)) !important; }
 .prz .prz-v{ min-width:44px; text-align:center; font:700 .82rem 'Assistant',Arial,sans-serif; align-self:center; font-variant-numeric:tabular-nums; }
 .prz button[data-pr="z-"], .prz button[data-pr="z+"]{ min-width:30px; font-size:1rem; }
+
+/* ===== רצפי אקורדים ===== */
+body.prog-sel-on .sheet .ch[data-c]{ cursor:crosshair; outline:1px dashed #8b5cf680; border-radius:4px; }
+.sheet .ch.psel{ background:#8b5cf6 !important; color:#fff !important; border-radius:4px; box-shadow:0 0 0 2px #8b5cf6; }
+.sheet .ch.pfirst{ box-shadow:0 0 0 2px #f5c400; }
+.prog-tog[aria-pressed="true"]{ background:#8b5cf6; color:#fff; border-color:#8b5cf6; }
+#prog-bar{ position:fixed; bottom:16px; left:50%; transform:translateX(-50%); z-index:8600; display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; max-width:min(96vw, 760px); padding:10px 16px; border-radius:16px; background:#1b2333; color:#fff; box-shadow:0 10px 30px rgba(0,0,0,.3); }
+#prog-bar[hidden]{ display:none; }
+#prog-bar .pb-l{ font-size:.86rem; opacity:.8; }
+#prog-bar .pb-deg{ font:800 1.2rem Arial, sans-serif; color:#f5c400; }
+#prog-bar .btn.ghost{ color:#fff; }
+.pd-main{ display:grid; gap:4px; padding:12px; border-radius:12px; background:var(--surface-2); justify-items:start; }
+.pd-deg{ font:800 1.5rem Arial, sans-serif; color:#6d28d9; }
+.pd-ch{ font-weight:700; }
+.pd-sim{ display:grid; gap:6px; }
+.pg-list{ display:grid; gap:8px; }
+.pg-row{ display:flex; gap:10px; align-items:center; padding:10px 12px; border:1px solid var(--line); border-radius:12px; background:var(--surface); }
+.pg-row.mini{ padding:6px 10px; }
+.pg-body{ flex:1; min-width:0; display:grid; gap:3px; }
+.pg-top{ display:flex; flex-wrap:wrap; gap:4px 12px; align-items:baseline; }
+.pg-deg{ font:800 1.1rem Arial, sans-serif; color:#6d28d9; }
+.pg-sub, .pg-in{ font-size:.86rem; color:var(--ink-2); }
+.pg-in b{ color:var(--ink); }
+.pg-acts{ display:flex; flex-wrap:wrap; gap:4px; }
+.pg-sim{ flex:none; display:grid; place-items:center; width:48px; height:48px; border-radius:50%; font-weight:800; font-size:.85rem; background:conic-gradient(#8b5cf6 calc(var(--s) * 1%), #e9e4fb 0); color:#3b1d8f; }
+.pg-row.mini .pg-sim{ width:40px; height:40px; font-size:.78rem; }
+.pg-refbar{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:6px 12px; border-radius:10px; background:#f3efff; border:1px solid #c4b5fd; }
+.lnk{ background:none; border:0; padding:0; color:#1a56c4; text-decoration:underline; cursor:pointer; font:inherit; }
 </style>
 </head>
 <body>
@@ -1559,6 +1587,7 @@ body.fs-lock{ overflow:hidden; }
         </div>
         <div class="key-chords" id="th-chords"></div>
       </div>
+      <div class="panel stack" id="th-progs"></div>
       <div class="info-grid">
         <div class="panel">
           <h3>שמות התווים</h3>
@@ -2924,6 +2953,175 @@ function voicingFor(ch){
   return {midi: [r - 12, r, r + third, r + fifth, r + 12]};
 }
 function playChord(ch, when){ const v = voicingFor(ch); v.frets ? strumFrets(v.frets, when) : strumMidi(v.midi, when); }
+/* ================== רצפי אקורדים: סימון בדף שיר, שמירה כדרגות, ספרייה עם דירוג לפי דמיון ================== */
+const PROG = {sel:false, a:null, b:null, sheet:null, ref:null, q:'', playing:null};
+const progs = () => libOf('prog').slice().sort((a, b) => String(b.data.at || '').localeCompare(String(a.data.at || '')));
+const progQ = suf => { const s = String(suf || ''); return /^(dim|°)/.test(s) ? 'dim' : /^(aug|\+)/.test(s) ? 'aug' : /^(m(?!aj)|min|-)/.test(s) ? 'm' : /^sus/.test(s) ? 'sus' : ''; };
+/* אקורד → טוקן ביחס לטוניקה: מרווח, איכות בסיסית, הרחבה ובס */
+function progTok(name, tonic){
+  const c = parseChord(name); if(!c || NOTE_IDX[c.root] === undefined) return null;
+  const iv = (NOTE_IDX[c.root] - tonic + 120) % 12, q = progQ(c.suf);
+  return {iv, q, s:c.suf, b:c.bass && NOTE_IDX[c.bass] !== undefined ? (NOTE_IDX[c.bass] - tonic + 120) % 12 : null};
+}
+function progLabelOf(p){
+  // תווית דרגות ביחס לסולם שבו נשמר הרצף (מינור: 1m 6 7…)
+  const keep = DEG.ctx; DEG.ctx = {pc:0, minor:!!p.minor};
+  const out = p.toks.map(t => { const nm = NOTES[t.iv] + t.s + (t.b != null ? '/' + NOTES[t.b] : ''); return degLabel(nm).t; });
+  DEG.ctx = keep; return out;
+}
+function progChordsIn(p, tonic, minor){
+  const sp = spellForKey({pc:tonic, minor:!!minor}, 0);
+  return p.toks.map(t => sp[(tonic + t.iv) % 12] + t.s + (t.b != null ? '/' + sp[(tonic + t.b) % 12] : ''));
+}
+/* השוואה: הכול ביחס לטוניקה של המז׳ור היחסי, כדי ש־Am F C G במינור ו־C G Am F במז׳ור יושוו נכון */
+function progNorm(p){
+  const sh = p.minor ? 3 : 0, out = [];
+  p.toks.forEach(t => { const n = {iv:(t.iv - sh + 12) % 12, q:t.q, s:t.s, b:t.b == null ? null : (t.b - sh + 12) % 12}; const l = out[out.length - 1]; if(!l || l.iv !== n.iv || l.q !== n.q || l.s !== n.s || l.b !== n.b) out.push(n); });
+  return out;
+}
+function editDist(A, B, cost){
+  const m = A.length, n = B.length, d = Array.from({length:m + 1}, (_, i) => [i].concat(new Array(n).fill(0)));
+  for(let j = 1; j <= n; j++) d[0][j] = j;
+  for(let i = 1; i <= m; i++) for(let j = 1; j <= n; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost(A[i - 1], B[j - 1]));
+  return d[m][n];
+}
+function progSim(p1, p2){
+  const A = progNorm(p1), Bn = progNorm(p2); if(!A.length || !Bn.length) return 0;
+  const cTok = (a, b) => a.iv !== b.iv ? 1 : a.q !== b.q ? .5 : (a.s !== b.s || a.b !== b.b) ? .15 : 0;
+  const L = Math.max(A.length, Bn.length);
+  let best = 0;
+  // דמיון בדרגות (כולל סיבוב: 1 5 6 4 דומה ל־6 4 1 5)
+  for(let r = 0; r < Bn.length; r++){ const R = Bn.slice(r).concat(Bn.slice(0, r)); best = Math.max(best, 1 - editDist(A, R, cTok) / L - (r ? .06 : 0)); }
+  // דמיון במעברים בלבד (מרווח בין שורשים ואיכויות), בלי תלות בסולם
+  const tr = X => X.slice(1).map((t, i) => ({d:(t.iv - X[i].iv + 12) % 12, q0:X[i].q, q1:t.q}));
+  const TA = tr(A), TB = tr(Bn);
+  if(TA.length && TB.length){ const cTr = (a, b) => a.d !== b.d ? 1 : (a.q0 !== b.q0 ? .25 : 0) + (a.q1 !== b.q1 ? .25 : 0); best = Math.max(best, (1 - editDist(TA, TB, cTr) / Math.max(TA.length, TB.length)) * .88); }
+  return Math.max(0, Math.min(1, best));
+}
+/* ---- סימון בדף ---- */
+function progSelToggle(){
+  PROG.sel = !PROG.sel; progClear();
+  $$('[data-progsel]').forEach(b => { b.setAttribute('aria-pressed', PROG.sel); });
+  document.body.classList.toggle('prog-sel-on', PROG.sel);
+  if(PROG.sel) toast('לוחצים על האקורד הראשון של הרצף ואז על האחרון. אפשר גם על פני כמה שורות.');
+}
+function progClear(){ $$('.ch.psel, .ch.pfirst').forEach(c => c.classList.remove('psel', 'pfirst')); PROG.a = PROG.b = PROG.sheet = null; const bar = $('#prog-bar'); if(bar) bar.hidden = true; }
+function progSelected(){
+  if(!PROG.sheet || !PROG.a) return [];
+  const all = [...PROG.sheet.querySelectorAll('.ch[data-c]')], i = all.indexOf(PROG.a), j = PROG.b ? all.indexOf(PROG.b) : i;
+  if(i < 0 || j < 0) return [];
+  return all.slice(Math.min(i, j), Math.max(i, j) + 1);
+}
+function progCtx(){
+  const c = psContext(); if(!c || !c.sheet) return null;
+  const k0 = detectKey(c.sheet, c.key); if(!k0) return null;
+  return {c, k0, tonicNow:(k0.pc + (c.shift || 0) + 120) % 12};
+}
+function progFromSel(){
+  const els = progSelected(), x = progCtx(); if(!els.length || !x) return null;
+  const names = els.map(e => e.dataset.c), toks = names.map(n => progTok(n, x.tonicNow)).filter(Boolean);
+  if(!toks.length) return null;
+  const view = currentView;
+  return {toks, minor:!!x.k0.minor, key:keyLabel(x.k0, 0), chords:names.map(n => trChord(n, -(x.c.shift || 0), spellForKey(x.k0, 0))), song:{name:x.c.title, artist:x.c.artist || '', view, id:x.c.id || ''}};
+}
+function progBarRender(){
+  let bar = $('#prog-bar');
+  if(!bar){ bar = document.createElement('div'); bar.id = 'prog-bar'; document.body.appendChild(bar);
+    bar.addEventListener('click', e => { const b = e.target.closest('[data-pb]'); if(!b) return; if(b.dataset.pb === 'save') progOpenSave(); if(b.dataset.pb === 'clear') progClear(); if(b.dataset.pb === 'off') progSelToggle(); if(b.dataset.pb === 'play'){ const p = progFromSel(); if(p) progPlay(p.chords); } }); }
+  const p = progFromSel();
+  bar.hidden = !PROG.a;
+  if(!PROG.a) return;
+  bar.innerHTML = p ? `<span class="pb-l">${PROG.b ? `${p.toks.length} אקורדים` : 'עכשיו לחצו על האקורד האחרון'}</span><b class="pb-deg" dir="ltr">${esc(progLabelOf(p).join('  '))}</b>
+    ${PROG.b ? `<button type="button" class="btn small" data-pb="play">▶</button><button type="button" class="btn small primary" data-pb="save">שמירה כרצף</button>` : ''}<button type="button" class="btn ghost small" data-pb="clear">ניקוי</button><button type="button" class="btn ghost small" data-pb="off" aria-label="סיום הסימון">✕</button>`
+    : '<span class="pb-l">לא זוהה סולם לשיר, אי אפשר לחשב דרגות.</span><button type="button" class="btn ghost small" data-pb="clear">ניקוי</button>';
+}
+document.addEventListener('click', e => {
+  const tb = e.target.closest('[data-progsel]'); if(tb){ progSelToggle(); return; }
+  if(!PROG.sel) return;
+  const ch = e.target.closest('.sheet .ch[data-c]'); if(!ch) return;
+  e.preventDefault(); e.stopPropagation();
+  const sh = ch.closest('.sheet');
+  if(!PROG.a || PROG.b || PROG.sheet !== sh){ progClear(); PROG.sheet = sh; PROG.a = ch; ch.classList.add('pfirst'); }
+  else { PROG.b = ch; }
+  $$('.ch.psel').forEach(c => c.classList.remove('psel')); progSelected().forEach(c => c.classList.add('psel'));
+  progBarRender();
+}, true);
+function progPlay(names){
+  (PROG.timers || []).forEach(clearTimeout); PROG.timers = names.map((n, i) => setTimeout(() => playChordName(n), i * 1100));
+}
+/* ---- חלון השמירה ---- */
+function progOpenSave(){
+  const p = progFromSel(); if(!p) return;
+  let dl = $('#dlg-prog');
+  if(!dl){ dl = document.createElement('dialog'); dl.id = 'dlg-prog'; document.body.appendChild(dl);
+    dl.addEventListener('click', async e => { if(e.target === dl) return dl.close(); const b = e.target.closest('[data-pd]'); if(!b) return;
+      if(b.dataset.pd === 'close') dl.close();
+      if(b.dataset.pd === 'play') progPlay(dl._p.chords);
+      if(b.dataset.pd === 'save'){
+        if(!T.data){ $('#pd-err').textContent = 'צריך להיות מחובר כמורה כדי לשמור רצפים.'; return; }
+        const d = Object.assign({}, dl._p, {name:$('#pd-name').value.trim(), note:$('#pd-note').value.trim(), at:new Date().toISOString()});
+        try{ await saveItems([{id:'', kind:'prog', data:d}], $('#pd-err')); dl.close(); progClear(); toast('הרצף נשמר. אפשר למצוא אותו ב"תיאוריה", ב"הרצפים שלי".'); }catch(err){}
+      } }); }
+  dl._p = p;
+  const sims = progs().map(it => ({it, s:progSim(p, it.data)})).filter(x => x.s >= .5).sort((a, b) => b.s - a.s).slice(0, 6);
+  dl.innerHTML = `<div class="ar-dlg"><h3>שמירת רצף אקורדים</h3>
+    <div class="pd-main"><b class="pd-deg" dir="ltr">${esc(progLabelOf(p).join('  '))}</b><span class="pd-ch" dir="ltr">${esc(p.chords.join('  '))}</span>
+    <span class="muted">מתוך "${esc(p.song.name || 'שיר')}"${p.song.artist ? ` · ${esc(p.song.artist)}` : ''} · סולם מקורי: <bdi dir="ltr">${esc(p.key)}</bdi></span>
+    <button type="button" class="btn small" data-pd="play">▶ השמעה</button></div>
+    <label class="field">שם לרצף <small>(לא חובה)</small><input id="pd-name" maxlength="60" placeholder="למשל: הרצף של הפזמון, ה־1 5 6 4 הקלאסי"></label>
+    <label class="field">הערה <small>(לא חובה)</small><input id="pd-note" maxlength="200" placeholder="למשל: מתאים לשירים שקטים, באס יורד"></label>
+    <div class="pd-sim"><b>${sims.length ? 'רצפים דומים שכבר שמורים:' : 'אין רצף דומה בספרייה. זה רצף חדש!'}</b>${sims.map(x => progRowHTML(x.it, x.s, true)).join('')}</div>
+    <p class="err" id="pd-err"></p>
+    <div class="row"><button type="button" class="btn primary" data-pd="save">שמירה</button><button type="button" class="btn ghost" data-pd="close">ביטול</button></div></div>`;
+  dl.showModal();
+}
+/* הטוניקה בסולם שנבחר ב"תיאוריה": רצף במינור מוצג במינור היחסי של סולם מז׳ור, ולהפך */
+function progTonicFor(d){ const thMin = TH.mode === 'minor'; return d.minor === thMin ? TH.root : d.minor ? (TH.root + 9) % 12 : (TH.root + 3) % 12; }
+function progRowHTML(it, s, mini){
+  const d = it.data;
+  return `<div class="pg-row${mini ? ' mini' : ''}" data-pid="${esc(it.id)}">
+    ${s != null ? `<span class="pg-sim" style="--s:${Math.round(s * 100)}">${Math.round(s * 100)}%</span>` : ''}
+    <div class="pg-body"><div class="pg-top"><b class="pg-name" dir="auto">${esc(d.name || '')}</b><span class="pg-deg" dir="ltr">${esc(progLabelOf(d).join('  '))}</span></div>
+    <div class="pg-sub"><span dir="ltr">${esc((d.chords || []).join('  '))}</span> · ${d.song && d.song.name ? `${d.song.id ? `<button type="button" class="lnk" data-pg="open">${esc(d.song.name)}</button>` : esc(d.song.name)}` : 'בלי שיר'} · סולם מקורי <bdi dir="ltr">${esc(d.key || '')}</bdi>${d.note ? ` · <i dir="auto">${esc(d.note)}</i>` : ''}</div>
+    ${mini ? '' : (() => { const t = progTonicFor(d); return `<div class="pg-in">בסולם <bdi dir="ltr">${esc(spellForKey({pc:t, minor:!!d.minor}, 0)[t] + (d.minor ? 'm' : ''))}</bdi>: <b dir="ltr">${esc(progChordsIn(d, t, d.minor).join('  '))}</b></div>`; })()}</div>
+    ${mini ? '' : `<div class="pg-acts"><button type="button" class="btn small" data-pg="play" aria-label="השמעה">▶</button><button type="button" class="btn ghost small" data-pg="sim">דומים לזה</button><button type="button" class="btn ghost small" data-pg="ren">שינוי שם</button><button type="button" class="btn ghost small danger" data-pg="del" aria-label="מחיקה">✕</button></div>`}
+  </div>`;
+}
+function renderProgLib(){
+  const box = $('#th-progs'); if(!box) return;
+  if(!T.data){ box.innerHTML = '<h3>הרצפים שלי</h3><p class="muted">כאן נשמרים רצפי האקורדים שסימנת בשירים. צריך להיות מחובר כמורה כדי לראות אותם.</p>'; return; }
+  const all = progs(), ref = PROG.ref && all.find(x => x.id === PROG.ref), q = PROG.q.trim().toLowerCase();
+  let list = all.map(it => ({it, s:ref ? (it.id === ref.id ? 2 : progSim(ref.data, it.data)) : null}));
+  if(q) list = list.filter(x => [x.it.data.name, x.it.data.song && x.it.data.song.name, (x.it.data.chords || []).join(' '), progLabelOf(x.it.data).join(' '), x.it.data.note].join(' ').toLowerCase().includes(q));
+  if(ref) list.sort((a, b) => b.s - a.s);
+  box.innerHTML = `<div class="spread"><h3>הרצפים שלי <small class="muted">(${all.length})</small></h3><input type="search" id="pg-q" placeholder="חיפוש לפי שם, שיר, אקורד או דרגות" value="${esc(PROG.q)}" style="max-width:280px"></div>
+    <p class="muted" style="margin:0">מסמנים רצף בדף של שיר בכפתור "סימון רצף" (ליד "הצגת דרגות"), ושומרים. ${all.length ? `האקורדים בשורה התחתונה של כל רצף מוצגים בסולם שבחרת למעלה.` : ''}</p>
+    ${ref ? `<div class="pg-refbar">ממוין לפי דמיון ל: <b dir="ltr">${esc(progLabelOf(ref.data).join('  '))}</b> ${ref.data.name ? `(${esc(ref.data.name)})` : ''}<button type="button" class="lnk" data-pg="unref">ביטול המיון</button></div>` : ''}
+    <div class="pg-list">${list.map(x => progRowHTML(x.it, ref && x.it.id !== ref.id ? x.s : null)).join('') || '<p class="muted">עוד אין רצפים שמורים.</p>'}</div>`;
+}
+async function onProgLib(e){
+  if(e.type === 'input'){ if(e.target.id === 'pg-q'){ PROG.q = e.target.value; const pos = e.target.selectionStart; renderProgLib(); const q = $('#pg-q'); q.focus(); q.setSelectionRange(pos, pos); } return; }
+  const b = e.target.closest('[data-pg]'); if(!b) return;
+  const act = b.dataset.pg; if(act === 'unref'){ PROG.ref = null; return renderProgLib(); }
+  const row = b.closest('[data-pid]'), it = row && progs().find(x => x.id === row.dataset.pid); if(!it) return;
+  if(act === 'play') progPlay(progChordsIn(it.data, progTonicFor(it.data), it.data.minor));
+  if(act === 'sim'){ PROG.ref = it.id; renderProgLib(); $('#th-progs').scrollIntoView({block:'start', behavior:'smooth'}); }
+  if(act === 'ren'){ const v = prompt('שם לרצף:', it.data.name || ''); if(v == null) return; await saveItems([{id:it.id, kind:'prog', data:Object.assign({}, it.data, {name:v.trim()})}]); }
+  if(act === 'del'){ if(!confirm('למחוק את הרצף?')) return; const r = await tCall('teacherDeleteContent', {id:it.id}); LIB.items = r.items; if(T.data) T.data.progs = r.items.filter(i => i.kind === 'prog'); if(PROG.ref === it.id) PROG.ref = null; renderProgLib(); }
+  if(act === 'open') progOpenSong(it.data.song);
+}
+function progOpenSong(sg){
+  if(!sg || !sg.id) return;
+  try{
+    if(sg.view === 'velvet'){ if(!B.member){ showView('velvet'); toast('צריך להתחבר ל־VELVET כדי לפתוח את השיר.'); return; } showView('velvet'); openBandSong(sg.id); return; }
+    if(sg.view === 'youth'){ showView('youth'); if(typeof yGet === 'function' && yGet(sg.id)){ Y.rehId = null; Y.songId = sg.id; Y.shift = Number(yGet(sg.id).data.shift) || 0; renderYouth(); } return; }
+    if(sg.view === 'piano'){ showView('piano'); PN.songId = sg.id; renderPiano(); return; }
+    const s = findSong(sg.id); if(s){ showView('songs'); SGF.view = 'list'; applySongView(); openSong(s, 0); renderSongList(); }
+  }catch(err){ toast('לא הצלחתי לפתוח את השיר.'); }
+}
+
+document.addEventListener('click', e => { if(e.target.closest('#th-progs')) onProgLib(e); });
+document.addEventListener('input', e => { if(e.target.closest('#th-progs')) onProgLib(e); });
 function renderTheory(){
   const names = TH.mode === 'major' ? NOTES : NOTES;
   $('#th-key').innerHTML = [...Array(12).keys()].map(p => {
@@ -2933,6 +3131,7 @@ function renderTheory(){
   $$('#th-mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === TH.mode));
   const chords = diatonic();
   $('#th-chords').innerHTML = chords.map((c, i) => `<button class="kc" data-i="${i}" aria-label="אקורד ${esc(c.name)}"><small>${c.rn}</small><b>${esc(c.name)}</b></button>`).join('');
+  renderProgLib();
 }
 let progTimers = [];
 function playProg(k){
@@ -2971,7 +3170,7 @@ function serverHandle(req, store, teacherPassword){
 
   const nMember = m => ({id:String(m.id), name:String(m.name || ''), role:String(m.role || ''), pin:String(m.pin || ''), createdAt:String(m.createdAt || '')});
   const nBand = r => { let d = {}; try{ d = typeof r.data === 'string' ? JSON.parse(r.data || '{}') : (r.data || {}); }catch(e){} return {id:String(r.id), kind:String(r.kind), data:d, authorId:String(r.authorId || ''), updatedAt:String(r.updatedAt || '')}; };
-  if(a === 'publicContent') return {items:store.all('Content').map(nContent).filter(c => ['song','pvoice','pgrid','psong','plink','proll','landing','snote'].indexOf(c.kind) < 0)};
+  if(a === 'publicContent') return {items:store.all('Content').map(nContent).filter(c => ['song','pvoice','pgrid','psong','plink','proll','landing','snote','prog'].indexOf(c.kind) < 0)};
   if(a === 'publicApplyForm' || a === 'publicApplySubmit'){
     const f = store.all('Band').map(nBand).find(x => x.kind === 'form');
     const d = f ? f.data : null;
@@ -3317,7 +3516,7 @@ function serverHandle(req, store, teacherPassword){
   if(a.indexOf('teacher') === 0){
     if(!teacherPassword || String(req.password || '') !== String(teacherPassword)) throw new Error('הסיסמה שגויה.');
     if(a === 'teacherLoad'){
-      return {students:store.all('Students').map(nStudent), tasks:store.all('Tasks').map(nTask), logs:store.all('Logs').map(nLog), members:store.all('Members').map(nMember), lessons:store.all('Lessons').map(nLesson), settings:settingsObj(), recs:store.all('Recs').map(nRec).filter(r => r.scope === 'student'), songs:store.all('Content').map(nContent).filter(c => c.kind === 'song'), pvoices:store.all('Content').map(nContent).filter(c => ['pvoice','pgrid','psong','plink','proll'].indexOf(c.kind) >= 0), snotes:store.all('Content').map(nContent).filter(c => c.kind === 'snote'), youthStaff:store.all('YouthPeople').map(nPerson).filter(x => x.staff)};
+      return {students:store.all('Students').map(nStudent), tasks:store.all('Tasks').map(nTask), logs:store.all('Logs').map(nLog), members:store.all('Members').map(nMember), lessons:store.all('Lessons').map(nLesson), settings:settingsObj(), recs:store.all('Recs').map(nRec).filter(r => r.scope === 'student'), songs:store.all('Content').map(nContent).filter(c => c.kind === 'song'), pvoices:store.all('Content').map(nContent).filter(c => ['pvoice','pgrid','psong','plink','proll'].indexOf(c.kind) >= 0), snotes:store.all('Content').map(nContent).filter(c => c.kind === 'snote'), progs:store.all('Content').map(nContent).filter(c => c.kind === 'prog'), youthStaff:store.all('YouthPeople').map(nPerson).filter(x => x.staff)};
     }
     if(a === 'teacherSaveSettings'){
       const KEYS = ['teacherEmail','notifyDone','notifyPractice','remindHour','remindDays','siteUrl'], inp = req.settings || {}, rows = store.all('Settings');
@@ -3463,7 +3662,7 @@ function serverHandle(req, store, teacherPassword){
       return {};
     }
     if(a === 'teacherSaveContent'){
-      const KINDS = ['ccat','chord','scat','shape','song','genre','songcfg','pvoice','pgrid','psong','plink','proll','snote'], list = req.items || [];
+      const KINDS = ['ccat','chord','scat','shape','song','genre','songcfg','pvoice','pgrid','psong','plink','proll','snote','prog'], list = req.items || [];
       if(!list.length) throw new Error('אין מה לשמור.');
       const all = store.all('Content'), fresh = [], out = [];
       list.forEach(it => {
@@ -4021,21 +4220,21 @@ async function loadLibrary(){
   privateSongs().forEach(it => mergeItems([it]));
   refreshLib();
 }
-function privateSongs(){ return (T.data && T.data.songs ? T.data.songs : []).concat(T.data && T.data.pvoices ? T.data.pvoices : [], S.student && S.songs ? S.songs : []); }
-function dropPrivateSongs(){ LIB.items = LIB.items.filter(i => !['song','pvoice','pgrid','psong','plink','proll'].includes(i.kind)); privateSongs().forEach(it => mergeItems([it])); refreshLib(); if(typeof updatePianoTab === 'function'){ updatePianoTab(); if(currentView === 'piano') renderPiano(); } if(typeof updateLinksTab === 'function'){ updateLinksTab(); if(currentView === 'links') renderLinks(); } }
+function privateSongs(){ return (T.data && T.data.songs ? T.data.songs : []).concat(T.data && T.data.pvoices ? T.data.pvoices : [], T.data && T.data.progs ? T.data.progs : [], S.student && S.songs ? S.songs : []); }
+function dropPrivateSongs(){ LIB.items = LIB.items.filter(i => !['song','pvoice','pgrid','psong','plink','proll','prog'].includes(i.kind)); privateSongs().forEach(it => mergeItems([it])); refreshLib(); if(typeof updatePianoTab === 'function'){ updatePianoTab(); if(currentView === 'piano') renderPiano(); } if(typeof updateLinksTab === 'function'){ updateLinksTab(); if(currentView === 'links') renderLinks(); } }
 function refreshLib(){
   renderChords(); renderShapesPanel(); renderTheory(); applySongView();
   if(T.data) renderTeacher();
   if(S.student) renderStudent();
 }
 function mergeItems(list){ list.forEach(it => { const i = LIB.items.findIndex(x => x.id === it.id); if(i >= 0) LIB.items[i] = it; else LIB.items.push(it); }); }
-function tDataMerge(list){ if(T.data){ ['songs:song', 'pvoices:pvoice', 'pvoices:pgrid', 'pvoices:psong', 'pvoices:plink', 'pvoices:proll'].forEach(pair => { const [key, kind] = pair.split(':'); T.data[key] = T.data[key] || []; list.filter(i => i.kind === kind).forEach(it => { const k = T.data[key].findIndex(x => x.id === it.id); if(k >= 0) T.data[key][k] = it; else T.data[key].push(it); }); }); } }
+function tDataMerge(list){ if(T.data){ ['songs:song', 'progs:prog', 'pvoices:pvoice', 'pvoices:pgrid', 'pvoices:psong', 'pvoices:plink', 'pvoices:proll'].forEach(pair => { const [key, kind] = pair.split(':'); T.data[key] = T.data[key] || []; list.filter(i => i.kind === kind).forEach(it => { const k = T.data[key].findIndex(x => x.id === it.id); if(k >= 0) T.data[key][k] = it; else T.data[key].push(it); }); }); } }
 async function saveItems(items, errEl){
   if(items.length > 40){ const r = await tCall('teacherSaveContent', {items}, errEl); mergeItems(r.items); tDataMerge(r.items); refreshLib(); return r.items; }
   return fastSave(LIB.items, items, () => ({}), () => {}, (its, prev, local) => { tDataMerge(local); refreshLib();
     return bgSend('teacher', () => api('teacherSaveContent', {password:T.pw, items:its}).then(r => { mergeItems(r.items); tDataMerge(r.items); }), err => {
       revertSave(LIB.items, its, prev, () => {}, err);
-      if(T.data) ['songs', 'pvoices'].forEach(k => { T.data[k] = (T.data[k] || []).map(x => LIB.items.find(y => y.id === x.id)).filter(Boolean); });
+      if(T.data) ['songs', 'pvoices', 'progs'].forEach(k => { T.data[k] = (T.data[k] || []).map(x => LIB.items.find(y => y.id === x.id)).filter(Boolean); });
       refreshLib(); if(currentView === 'teacher') renderTeacher();
     }); });
 }
@@ -4968,7 +5167,7 @@ function degLabel(name){
   return {t, html, out:r.out || !!(b && b.out)};
 }
 const chordSpan = name => { if(!DEG.ctx) return `<b class="ch" data-c="${esc(name)}">${esc(name)}</b>`; const l = degLabel(name); return `&lrm;<b class="ch deg${l.out ? ' out' : ''}" data-c="${esc(name)}" title="${esc(name)}">${l.html || esc(l.t)}</b>`; };
-const degBtnHTML = () => `<button class="btn small deg-tog" data-deg type="button" aria-pressed="${DEG.on}" title="הצגת דרגת כל אקורד בסולם של השיר">${DEG.on ? 'הצגת אקורדים' : 'הצגת דרגות'}</button><button class="btn small deg-tog" data-degrel type="button" aria-pressed="${DEG.rel}" ${DEG.on ? '' : 'hidden'} title="בשיר במינור: ספירת הדרגות לפי הסולם המז׳ורי היחסי (למשל בלה מינור, Am היא דרגה 6 כמו בדו מז׳ור)">לפי המז׳ור היחסי</button>`;
+const degBtnHTML = () => `<button class="btn small deg-tog" data-deg type="button" aria-pressed="${DEG.on}" title="הצגת דרגת כל אקורד בסולם של השיר">${DEG.on ? 'הצגת אקורדים' : 'הצגת דרגות'}</button><button class="btn small deg-tog" data-degrel type="button" aria-pressed="${DEG.rel}" ${DEG.on ? '' : 'hidden'} title="בשיר במינור: ספירת הדרגות לפי הסולם המז׳ורי היחסי (למשל בלה מינור, Am היא דרגה 6 כמו בדו מז׳ור)">לפי המז׳ור היחסי</button><button class="btn small prog-tog" data-progsel type="button" aria-pressed="${PROG.sel}" title="מסמנים רצף אקורדים בשיר ושומרים אותו כרצף דרגות">סימון רצף</button>`;
 document.addEventListener('click', e => {
   const rel = e.target.closest('[data-degrel]');
   if(!e.target.closest('[data-deg]') && !rel) return;
