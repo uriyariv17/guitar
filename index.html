@@ -2116,7 +2116,7 @@ body.prog-sel-on .sheet .ch[data-c]{ cursor:crosshair; outline:1px dashed #8b5cf
       <span class="hint">לוחצים על המקום בשורה (למשל המילה שבה נכנס הברייק). מעליו יופיע חץ עם התווית.</span>
       <div class="row" style="gap:6px"><input id="nt-tag" maxlength="24" placeholder="תווית מעל החץ, למשל: ברייק" style="flex:1;min-width:160px"><button type="button" class="btn ghost small" id="nt-pos-clear">בלי חץ</button></div></div>
     <p class="err" id="nt-err"></p>
-    <div class="row"><button class="btn primary" type="submit">שמור</button><button class="btn ghost" type="button" data-close>ביטול</button><button class="btn danger" type="button" id="nt-del" style="margin-inline-start:auto">מחיקה</button></div>
+    <div class="row"><button class="btn primary" type="submit">שמור</button><button class="btn ghost" type="button" data-close>ביטול</button><button class="btn ghost" type="button" id="nt-more" hidden>＋ הערה נוספת לשורה הזו</button><button class="btn danger" type="button" id="nt-del" style="margin-inline-start:auto">מחיקה</button></div>
   </form>
 </dialog>
 
@@ -6261,9 +6261,9 @@ function bkApplyNotes(area, who){
       if(full){ const ls = full.querySelectorAll(`.ln[data-l="${at}"]`); if(ls.length) targets = [ls[ls.length - 1]]; }
       else sec.querySelectorAll('.bk-sec[data-from]').forEach(bs => { if(at >= Number(bs.dataset.from) && at <= Number(bs.dataset.to)){ const ln = [...bs.querySelectorAll('.ln')].find(l => lnPlain(l).replace(/\s+/g, ' ').trim() === want); if(ln) targets.push(ln); } });
       targets.forEach(ln => {
-        ln.classList.add('bk-hl', 'c-' + (n.data.color || 'yellow'));
+        if(!n.data.text && n.data.pos == null) ln.classList.add('bk-hl', 'c-' + (n.data.color || 'yellow'));
         if(n.data.pos != null && n.data.pos >= 0) nmkInsert(ln, n.data.pos, n.data.tag || '', n.data.color);
-        if(n.data.text){ let after = ln; const nx = ln.nextElementSibling; if(ln.classList.contains('chords') && nx && nx.classList.contains('ln') && !nx.classList.contains('sec') && !nx.classList.contains('chords')) after = nx; after.insertAdjacentHTML('afterend', bkNoteTxt(n)); }
+        if(n.data.text){ let after = ln; const nx = ln.nextElementSibling; if(ln.classList.contains('chords') && nx && nx.classList.contains('ln') && !nx.classList.contains('sec') && !nx.classList.contains('chords')) after = nx; while(after.nextElementSibling && after.nextElementSibling.classList.contains('bk-note')) after = after.nextElementSibling; after.insertAdjacentHTML('afterend', bkNoteTxt(n)); }
       });
     });
   });
@@ -6424,7 +6424,7 @@ function renderBandSong(){
     notes.filter(n => n._at >= 0).forEach(n => { (B.byLine[n._at] = B.byLine[n._at] || []).push(n); });
     Object.keys(B.byLine).forEach(li => {
       const ln = el.querySelector(`.ln[data-l="${li}"]`); if(!ln) return;
-      const hl = B.byLine[li].filter(n => !n.data.text); if(!hl.length) return;
+      const hl = B.byLine[li].filter(n => !n.data.text && n.data.pos == null); if(!hl.length) return;
       const col = (hl.find(n => n.data.color) || {data:{}}).data.color || 'yellow';
       ln.classList.add('mk', 'mk-' + col);
 
@@ -6453,7 +6453,8 @@ async function onBandMain(e){
   const ln = !btn && e.target.closest('#vb-sheet .ln[data-l]');
   if(ln){
     const li = Number(ln.dataset.l), raw = String(bGet(B.songId).data.sheet || '').split('\n')[li];
-    const mineHl = ((B.byLine || {})[li] || []).find(n => n.authorId === B.member.id && !n.data.text);
+    // רק סימון צבע בלי טקסט ובלי חץ נפתח לעריכה; בכל מקרה אחר לחיצה על שורה פותחת הערה חדשה (אפשר כמה הערות לאותה שורה)
+    const mineHl = ((B.byLine || {})[li] || []).find(n => n.authorId === B.member.id && !n.data.text && n.data.pos == null);
     if(mineHl) return openNoteDlg(mineHl, mineHl.data.line, mineHl.data.lineText || '');
     if(plainLine(raw)) openNoteDlg(null, li, plainLine(raw));
     return;
@@ -6511,6 +6512,7 @@ function openNoteDlg(n, line, lineText){
   $$('#nt-color .mk-sw').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === col));
   $('#nt-color-hint').hidden = !(line >= 0);
   $('#nt-del').hidden = !n;
+  $('#nt-more').hidden = !(n && line >= 0 && (NOTE_CTX === 'band' || NOTE_CTX === 'youth'));
   const vis = n ? n.data.visibility : 'all';
   $$('#nt-vis button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === vis));
   $('#nt-err').textContent = '';
@@ -11198,6 +11200,7 @@ function init(){
   });
   $('#fn').addEventListener('submit', saveNote);
   $('#nt-pos').addEventListener('click', e => { const c = e.target.closest('[data-i]'); if(!c || !B.editNote) return; B.editNote.pos = Number(c.dataset.i); ntPosRender(); if(!$('#nt-tag').value.trim()) $('#nt-tag').focus(); });
+  $('#nt-more').addEventListener('click', () => { const ed = B.editNote; if(!ed) return; const ctx = NOTE_CTX; $('#dlg-note').close(); setTimeout(() => { if(ctx === 'youth') openYNoteDlg(null, ed.line, ed.lineText); else openNoteDlg(null, ed.line, ed.lineText); }, 30); });
   $('#nt-pos-clear').addEventListener('click', () => { if(B.editNote){ B.editNote.pos = null; ntPosRender(); } });
   $('#nt-vis').addEventListener('click', e => { const b = e.target.closest('button'); if(b){ $$('#nt-vis button').forEach(x => x.setAttribute('aria-pressed', x === b)); syncNoteTo(); } });
   $('#fbs').addEventListener('submit', saveBandSong);
