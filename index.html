@@ -1422,6 +1422,29 @@ body.prog-sel-on .sheet .ch[data-c]{ cursor:crosshair; outline:1px dashed #8b5cf
 .pg-row.mini .pg-sim{ width:40px; height:40px; font-size:.78rem; }
 .pg-refbar{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:6px 12px; border-radius:10px; background:#f3efff; border:1px solid #c4b5fd; }
 .lnk{ background:none; border:0; padding:0; color:#1a56c4; text-decoration:underline; cursor:pointer; font:inherit; }
+
+/* ===== חץ מעל נקודה בשורה ===== */
+.sheet .ln.has-nmk{ padding-top:1.25em; }
+.sheet .ln.inl.has-nmk{ padding-top:1.1em; }
+.nmk{ position:relative; display:inline-block; width:0; height:1em; vertical-align:baseline; }
+.nmk-l{ position:absolute; bottom:calc(100% - .1em); left:0; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; white-space:nowrap; font:800 .62em/1.1 'Assistant',Arial,sans-serif; color:#b45309; pointer-events:none; }
+.nmk-l i{ font-style:normal; font-size:.9em; line-height:.8; }
+.il .nmk-l{ bottom:calc(100% + 1.25em); }
+.nmk.c-green .nmk-l{ color:#15803d; } .nmk.c-blue .nmk-l{ color:#1d4ed8; } .nmk.c-pink .nmk-l{ color:#be185d; } .nmk.c-yellow .nmk-l{ color:#b45309; }
+.nt-pos{ display:flex; flex-wrap:wrap; padding:8px 10px; border:1px solid var(--line); border-radius:10px; background:var(--surface-2); font-size:1.05rem; line-height:2.2; cursor:pointer; user-select:none; }
+.nt-pos span{ position:relative; padding:0 1px; border-radius:3px; }
+.nt-pos span:hover{ background:#fde68a; }
+.nt-pos span.on{ background:#f59e0b; color:#fff; }
+.nt-pos span.on::before{ content:'▼'; position:absolute; top:-1.1em; left:-.35em; font-size:.75em; color:#b45309; }
+.lock.to{ background:#ede9fe; color:#5b21b6; }
+/* הערות בחוברת */
+.bk-notes{ border:1px solid #e5d38a; background:#fffbea; border-radius:7px; padding:calc(4pt * var(--z, 1)) calc(8pt * var(--z, 1)); margin-bottom:calc(6pt * var(--z, 1)); break-inside:avoid; }
+.bk-nq{ font-size:calc(8.5pt * var(--z, 1)); color:#666; }
+.bk-note{ font-size:calc(9.5pt * var(--z, 1)); padding:calc(1pt * var(--z, 1)) calc(6pt * var(--z, 1)); margin:calc(1pt * var(--z, 1)) 0 calc(3pt * var(--z, 1)); border-inline-start:3px solid #f5c400; background:#fffbea; border-radius:3px; break-inside:avoid; white-space:pre-line; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+.bk-note.c-green{ border-color:#22c55e; background:#effcf3; } .bk-note.c-blue{ border-color:#3b82f6; background:#eff5ff; } .bk-note.c-pink{ border-color:#ec4899; background:#fdf0f7; }
+.bk-note small{ color:#7c3aed; font-weight:700; }
+.bk .ln.bk-hl{ -webkit-print-color-adjust:exact; print-color-adjust:exact; background:#fff3b0; }
+.bk .ln.bk-hl.c-green{ background:#d9f7e3; } .bk .ln.bk-hl.c-blue{ background:#dde9ff; } .bk .ln.bk-hl.c-pink{ background:#fde2ef; }
 </style>
 </head>
 <body>
@@ -2088,6 +2111,10 @@ body.prog-sel-on .sheet .ch[data-c]{ cursor:crosshair; outline:1px dashed #8b5cf
     </div><span class="hint" id="nt-color-hint">בהערה לשורה, השורה נצבעת בצבע הזה. אפשר גם רק לצבוע, בלי לכתוב.</span></div>
     <div class="opt"><span class="opt-l">מי רואה אותה</span><div class="seg" id="nt-vis"><button type="button" data-v="mine">רק אני</button><button type="button" data-v="all" id="nt-vis-all">כל הלהקה</button><button type="button" data-v="to" id="nt-vis-to" hidden>חברים מסוימים</button></div></div>
     <div class="field" id="nt-to-wrap" hidden><span>למי</span><div class="assign" id="nt-to"></div></div>
+    <div class="field" id="nt-pos-wrap" hidden><span>חץ במקום מדויק בשורה <small>(לא חובה)</small></span>
+      <div class="nt-pos" id="nt-pos"></div>
+      <span class="hint">לוחצים על המקום בשורה (למשל המילה שבה נכנס הברייק). מעליו יופיע חץ עם התווית.</span>
+      <div class="row" style="gap:6px"><input id="nt-tag" maxlength="24" placeholder="תווית מעל החץ, למשל: ברייק" style="flex:1;min-width:160px"><button type="button" class="btn ghost small" id="nt-pos-clear">בלי חץ</button></div></div>
     <p class="err" id="nt-err"></p>
     <div class="row"><button class="btn primary" type="submit">שמור</button><button class="btn ghost" type="button" data-close>ביטול</button><button class="btn danger" type="button" id="nt-del" style="margin-inline-start:auto">מחיקה</button></div>
   </form>
@@ -3419,7 +3446,7 @@ function serverHandle(req, store, teacherPassword){
     const pin = String(req.pin || '').trim();
     const me = pin ? store.all('Members').map(nMember).find(m => m.pin === pin) : null;
     if(!me) throw new Error('הקוד לא נמצא. בדקו אותו מול מי שמנהל את הלהקה.');
-    const visible = it => !(it.kind === 'note' && it.data.visibility !== 'all' && it.authorId !== me.id);
+    const visible = it => !(it.kind === 'note' && it.data.visibility !== 'all' && it.authorId !== me.id && !(it.data.visibility === 'to' && (it.data.to || []).indexOf(me.id) >= 0));
     if(a === 'bandLogin'){
       return {member:{id:me.id, name:me.name, role:me.role}, members:store.all('Members').map(nMember).map(m => ({id:m.id, name:m.name, role:m.role})), items:store.all('Band').map(nBand).filter(visible)};
     }
@@ -5749,7 +5776,7 @@ function renderBandSongList(){
 function noteHTML(n){
   const mine = n.authorId === B.member.id, col = n.data.color || 'yellow';
   return `<div class="ncard c-${col}" data-nid="${esc(n.id)}" data-line="${n._at ?? -1}">
-    <div class="ncard-h"><b>${esc(memberName(n.authorId))}</b>${n.data.visibility === 'all' ? '' : '<span class="lock">פרטית</span>'}${mine ? `<span class="ncard-acts"><button type="button" data-act="edit-note" data-id="${esc(n.id)}">עריכה</button><button type="button" class="del" data-act="del-note" data-id="${esc(n.id)}">מחיקה</button></span>` : ''}</div>
+    <div class="ncard-h"><b>${esc(memberName(n.authorId))}</b>${n.data.visibility === 'all' ? '' : n.data.visibility === 'to' ? `<span class="lock to">אישית: ${esc((n.data.to || []).map(memberName).join(', '))}</span>` : '<span class="lock">פרטית</span>'}${mine ? `<span class="ncard-acts"><button type="button" data-act="edit-note" data-id="${esc(n.id)}">עריכה</button><button type="button" class="del" data-act="del-note" data-id="${esc(n.id)}">מחיקה</button></span>` : ''}</div>
     ${n.data.lineText && (n.data.orphan || n._at === undefined || n._at < 0) && n.data.line >= 0 ? `<div class="ncard-q">“\u2068${esc(n.data.lineText)}\u2069”</div>` : ''}
     <div class="ncard-t" dir="auto">${esc(n.data.text)}</div></div>`;
 }
@@ -5759,7 +5786,7 @@ window.addEventListener('resize', () => { clearTimeout(notesResizeT); notesResiz
 function noteHTML_old(n){
   const mine = n.authorId === B.member.id;
   return `<div class="bnote ${n.data.visibility === 'all' ? 'pub' : 'priv'}" data-nid="${esc(n.id)}">
-    <div class="bnote-h"><b>${esc(memberName(n.authorId))}</b><span class="chip">${n.data.visibility === 'all' ? 'לכולם' : 'רק לי'}</span>${mine ? `<button class="btn ghost small" data-act="edit-note" data-id="${esc(n.id)}">עריכה</button><button class="btn ghost small danger" data-act="del-note" data-id="${esc(n.id)}">מחיקה</button>` : ''}</div>
+    <div class="bnote-h"><b>${esc(memberName(n.authorId))}</b><span class="chip">${n.data.visibility === 'all' ? 'לכולם' : n.data.visibility === 'to' ? 'אישית: ' + esc((n.data.to || []).map(memberName).join(', ')) : 'רק לי'}</span>${mine ? `<button class="btn ghost small" data-act="edit-note" data-id="${esc(n.id)}">עריכה</button><button class="btn ghost small danger" data-act="del-note" data-id="${esc(n.id)}">מחיקה</button>` : ''}</div>
     ${n.data.lineText && n.data.orphan ? `<div class="muted bnote-q">“\u2068${esc(n.data.lineText)}\u2069”</div>` : ''}
     <div class="bnote-t">${esc(n.data.text)}</div></div>`;
 }
@@ -6201,6 +6228,46 @@ function sheetDirOf(text, dir){
   const t = String(text || '').replace(/\[[^\]]*\]/g, ''), he = (t.match(/[\u0590-\u05FF]/g) || []).length, la = (t.match(/[A-Za-z]/g) || []).length;
   return he && la <= he * 3 ? 'rtl' : 'ltr';
 }
+/* הערות לחוברת: כלליות (לכל הלהקה) בכל חוברת, אישיות רק בחוברת של מי שהן מיועדות לו */
+function bkNotesFor(songId, who){
+  return bOf('note').filter(n => n.data.songId === songId).filter(n => {
+    const v = n.data.visibility;
+    if(v === 'all') return true;
+    if(who.g) return false;
+    if(v === 'to'){ const to = n.data.to || []; if(who.m) return to.includes(who.m); if(who.t) return to.some(id => { const m = B.members.find(x => x.id === id); return m && arRoleType(m.role) === who.t; }); return false; }
+    return !!(who.m && n.authorId === who.m);
+  }).sort((a, b) => String(a.data.createdAt || '').localeCompare(String(b.data.createdAt || '')));
+}
+function bkNoteAt(song, n){
+  if(n.data.line == null || n.data.line < 0) return -1;
+  const L = String(song.data.sheet || '').split('\n');
+  if(plainLine(L[n.data.line]) === n.data.lineText) return n.data.line;
+  return L.findIndex(l => plainLine(l) === n.data.lineText);
+}
+const bkNoteTxt = n => `<div class="bk-note c-${esc(n.data.color || 'yellow')}"><b>✎</b> <span dir="auto">${esc(n.data.text)}</span>${n.data.visibility === 'to' ? ' <small>(אישית)</small>' : ''}</div>`;
+function bkSongNotesHTML(s, who){
+  const list = bkNotesFor(s.id, who).filter(n => n.data.text && bkNoteAt(s, n) < 0);
+  return list.length ? `<div class="bk-notes"><b class="bk-lbl">הערות</b>${list.map(n => `${n.data.lineText ? `<div class="bk-nq" dir="auto">“${esc(n.data.lineText)}”</div>` : ''}${bkNoteTxt(n)}`).join('')}</div>` : '';
+}
+/* הערות לשורות: צובעים את השורה, מוסיפים את ההערה מתחתיה וחץ במקום המדויק */
+function bkApplyNotes(area, who){
+  area.querySelectorAll('.bk-song[data-sid]').forEach(sec => {
+    const song = bGet(sec.dataset.sid); if(!song) return;
+    bkNotesFor(song.id, who).forEach(n => {
+      const at = bkNoteAt(song, n); if(at < 0) return;
+      const want = String(n.data.lineText || '').replace(/\s+/g, ' ').trim();
+      let targets = [];
+      const full = sec.querySelector('.bk-full');
+      if(full){ const ls = full.querySelectorAll(`.ln[data-l="${at}"]`); if(ls.length) targets = [ls[ls.length - 1]]; }
+      else sec.querySelectorAll('.bk-sec[data-from]').forEach(bs => { if(at >= Number(bs.dataset.from) && at <= Number(bs.dataset.to)){ const ln = [...bs.querySelectorAll('.ln')].find(l => lnPlain(l).replace(/\s+/g, ' ').trim() === want); if(ln) targets.push(ln); } });
+      targets.forEach(ln => {
+        ln.classList.add('bk-hl', 'c-' + (n.data.color || 'yellow'));
+        if(n.data.pos != null && n.data.pos >= 0) nmkInsert(ln, n.data.pos, n.data.tag || '', n.data.color);
+        if(n.data.text){ let after = ln; const nx = ln.nextElementSibling; if(ln.classList.contains('chords') && nx && nx.classList.contains('ln') && !nx.classList.contains('sec') && !nx.classList.contains('chords')) after = nx; after.insertAdjacentHTML('afterend', bkNoteTxt(n)); }
+      });
+    });
+  });
+}
 function bkLinks(s){
   const d = s.data, rec = d.recordings || {}, L = [];
   if(d.url) L.push({t:'yt', label:'הביצוע המקורי', url:d.url});
@@ -6213,7 +6280,7 @@ function bkLinks(s){
 function bkSongHTML(s, n, who, o){
   const a = arOf(s.id), d = a && a.data, inst = bkInst(d, who), key = bandKey(s, Number(s.data.shift) || 0);
   const chips = [s.data.bpm ? `${s.data.bpm} BPM` : '', key ? `סולם ${key}` : '', d && d.feel, s.data.duration ? fmtDur(s.data.duration) + ' דק׳' : ''].filter(Boolean);
-  let h = `<section class="bk-song${o.page ? ' pg' : ''}"><header class="bk-sh"><span class="bk-n">${n}</span><div><h1>${esc(s.data.name)}</h1>${s.data.artist ? `<div class="bk-art">${esc(s.data.artist)}</div>` : ''}</div><div class="bk-chips">${chips.map(c => `<span dir="auto">${esc(c)}</span>`).join('')}</div></header>${bkLinks(s)}<div class="bk-body" dir="${inst ? 'rtl' : sheetDirOf(s.data.sheet, s.data.dir)}">`;
+  let h = `<section class="bk-song${o.page ? ' pg' : ''}" data-sid="${esc(s.id)}"><header class="bk-sh"><span class="bk-n">${n}</span><div><h1>${esc(s.data.name)}</h1>${s.data.artist ? `<div class="bk-art">${esc(s.data.artist)}</div>` : ''}</div><div class="bk-chips">${chips.map(c => `<span dir="auto">${esc(c)}</span>`).join('')}</div></header>${bkLinks(s)}${bkSongNotesHTML(s, who)}<div class="bk-body" dir="${inst ? 'rtl' : sheetDirOf(s.data.sheet, s.data.dir)}">`;
   if(!inst){
     if(!who.g) h += `<p class="bk-none">${d ? `אין בעיבוד של השיר הזה תפקיד ל${esc(bkWhoLabel(who))}.` : 'לשיר הזה עוד אין עיבוד כתוב.'} מופיעים כאן המילים והאקורדים.</p>`;
     if(s.data.sheet) h += `<div class="sheet bk-full" dir="${sheetDirOf(s.data.sheet, s.data.dir)}">${renderSheetHTML(s.data.sheet, Number(s.data.shift) || 0, s.data.key).html}</div>`;
@@ -6231,7 +6298,7 @@ function bkSongHTML(s, n, who, o){
   d.secs.forEach(sec => {
     const pt = arPart(sec, inst.id), cues = arCuesFor(sec, inst.id), rk = sec.from >= 0 ? String(s.data.sheet || '').replace(/\r/g, '').split('\n').slice(sec.from, sec.to + 1).map(x => { const h = secHead(x); return plainLine(h ? h.rest : x).replace(/[^\p{L}\p{N}]+/gu, ''); }).filter(Boolean).join('|') : '', first = rk && seen[rk];
     if(rk && !first) seen[rk] = sec.name;
-    h += `<div class="bk-sec st-${pt.st}"><div class="bk-sec-h"><b>${esc(sec.name)}</b>${sec.bars ? `<small>${esc(String(sec.bars))} תיבות</small>` : ''}<span class="bk-badge st-${pt.st}">${pt.st === 'off' ? 'לא מנגנים' : esc(arStLabel(pt))}</span></div>
+    h += `<div class="bk-sec st-${pt.st}" data-from="${sec.from}" data-to="${sec.to}"><div class="bk-sec-h"><b>${esc(sec.name)}</b>${sec.bars ? `<small>${esc(String(sec.bars))} תיבות</small>` : ''}<span class="bk-badge st-${pt.st}">${pt.st === 'off' ? 'לא מנגנים' : esc(arStLabel(pt))}</span></div>
       ${pt.text ? `<div class="bk-in" dir="auto">${esc(pt.text)}</div>` : pt.st === 'off' ? '<div class="bk-in muted">שקט. מחכים לחלק הבא.</div>' : ''}
       ${pt.fx ? `<div class="bk-fx"><b>אפקט:</b> <span dir="auto">${esc(pt.fx)}</span></div>` : ''}
       ${cues.length ? `<div class="ar-cues">${cues.map(c => arCueBadge(c, d)).join('')}</div>` : ''}
@@ -6281,6 +6348,7 @@ function bkPrint(o){
   h += '</div>';
   let area = $('#print-area'); if(!area){ area = document.createElement('div'); area.id = 'print-area'; document.body.appendChild(area); }
   area.innerHTML = h;
+  bkApplyNotes(area, who);
   if(o.fit){ const over = bkFit(area); if(over) toast(over === 1 ? 'שיר אחד ארוך מדי גם בהקטנה, והוא ימשיך לדף שני.' : `${over} שירים ארוכים מדי גם בהקטנה, והם ימשיכו לדף שני.`); }
   const oldTitle = document.title; document.title = who.g ? 'VELVET - חוברת שירים' : `VELVET - חוברת ${label}`;
   const done = () => { area.innerHTML = ''; document.title = oldTitle; window.removeEventListener('afterprint', done); };
@@ -6361,6 +6429,7 @@ function renderBandSong(){
       ln.classList.add('mk', 'mk-' + col);
 
     });
+    nmkApply(el, notes.filter(n => n._at >= 0));
     $('#vb-chords').innerHTML = chordStripHTML(used);
     layoutNotes();
   }
@@ -6445,6 +6514,12 @@ function openNoteDlg(n, line, lineText){
   const vis = n ? n.data.visibility : 'all';
   $$('#nt-vis button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === vis));
   $('#nt-err').textContent = '';
+  if(NOTE_CTX === 'band'){
+    const sel = new Set(n ? n.data.to || [] : []);
+    $('#nt-to').innerHTML = B.members.filter(m => m.id !== B.member.id).map(m => `<label><input type="checkbox" value="${esc(m.id)}" ${sel.has(m.id) ? 'checked' : ''}> ${esc(m.name)}${m.role ? ' · ' + esc(m.role) : ''}</label>`).join('') || '<span class="muted">אין חברים נוספים.</span>';
+    B.editNote.pos = n && n.data.pos != null ? n.data.pos : null; $('#nt-tag').value = n ? n.data.tag || '' : '';
+  }
+  ntPosRender();
   if(typeof syncNoteTo === 'function') syncNoteTo();
   const yo = NOTE_CTX === 'youth', sheet = $(yo ? '#yo-sheet' : NOTE_CTX === 'song' ? SN.cur.sel : '#vb-sheet');
   let anchor = line >= 0 && sheet ? sheet.querySelector(`.ln[data-l="${line}"]`) : null;
@@ -6462,7 +6537,11 @@ async function saveNote(e){
   const vis = ($('#nt-vis button[aria-pressed="true"]') || {}).dataset.v || 'mine';
   if(NOTE_CTX === 'youth') return saveYNote(text, color, vis);
   if(NOTE_CTX === 'song') return saveSNote(text, color, vis);
-  const data = Object.assign({}, ed.item ? ed.item.data : {createdAt:new Date().toISOString()}, {songId:B.songId, line:ed.line, lineText:ed.lineText, text, color, visibility:vis});
+  const to = vis === 'to' ? $$('#nt-to input:checked').map(b => b.value) : [];
+  if(vis === 'to' && !to.length){ $('#nt-err').textContent = 'בחרו למי ההערה.'; return; }
+  const tag = $('#nt-tag').value.trim(), pos = ed.line >= 0 && ed.pos != null ? ed.pos : null;
+  if(!text && pos == null && !(ed.line >= 0)){ $('#nt-err').textContent = 'כתבו משהו בהערה.'; return; }
+  const data = Object.assign({}, ed.item ? ed.item.data : {createdAt:new Date().toISOString()}, {songId:B.songId, line:ed.line, lineText:ed.lineText, text, color, visibility:vis, to, pos, tag});
   delete data.orphan;
   try{ await bSave([{id:ed.item ? ed.item.id : '', kind:'note', data}], $('#nt-err')); $('#dlg-note').close(); }catch(err){}
 }
@@ -7666,10 +7745,52 @@ document.addEventListener('click', e => {
 
 /* דיאלוג ההערה: משותף ללהקה ולהרכבים */
 let NOTE_CTX = 'band';
+/* ===== חץ מעל נקודה מדויקת בשורה (למשל "כאן נכנס הברייק") ===== */
+function lnTextNodes(ln){
+  const chordLine = ln.classList.contains('chords'), out = [];
+  const w = document.createTreeWalker(ln, NodeFilter.SHOW_TEXT, {acceptNode:t => t.parentElement.closest('.nmk') || (!chordLine && t.parentElement.closest('.ch')) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT});
+  for(let t; (t = w.nextNode());) out.push(t);
+  return out;
+}
+const lnPlain = ln => lnTextNodes(ln).map(t => t.nodeValue).join('').replace(/ /g, ' ');
+/* מוסיף לשורה חץ עם תווית. pos = מיקום התו בטקסט הנקי של השורה (בלי אקורדים, בלי רווחים בקצוות) */
+function nmkInsert(ln, pos, tag, col){
+  const nodes = lnTextNodes(ln), full = nodes.map(t => t.nodeValue).join('').replace(/ /g, ' ');
+  const lead = full.length - full.replace(/^\s+/, '').length; let k = Math.max(0, Math.min(full.length, pos + lead));
+  let node = null, off = 0;
+  for(const t of nodes){ if(k <= t.nodeValue.length){ node = t; off = k; break; } k -= t.nodeValue.length; }
+  if(!node){ node = nodes[nodes.length - 1]; if(!node) return; off = node.nodeValue.length; }
+  const mk = document.createElement('span'); mk.className = 'nmk c-' + (col || 'orange');
+  mk.innerHTML = `<span class="nmk-l">${esc(tag || '')}<i>▼</i></span>`;
+  const rest = node.splitText(off); rest.parentNode.insertBefore(mk, rest);
+  ln.classList.add('has-nmk');
+}
+/* חצים לכל ההערות שיש להן מיקום מדויק. מוצאים את השורה לפי הטקסט שלה, כך שזה עובד גם על קטע חתוך מהשיר */
+function nmkApply(root, notes){
+  if(!root) return;
+  const lines = [...root.querySelectorAll('.ln')];
+  notes.forEach(n => {
+    if(n.data.pos == null || n.data.pos < 0 || !n.data.lineText) return;
+    const want = String(n.data.lineText).replace(/\s+/g, ' ').trim();
+    const ln = lines.find(l => lnPlain(l).replace(/\s+/g, ' ').trim() === want); if(!ln) return;
+    nmkInsert(ln, n.data.pos, n.data.tag || '', n.data.color);
+  });
+}
+/* בחירת המיקום בחלון ההערה */
+function ntPosRender(){
+  const ed = B.editNote, wrap = $('#nt-pos-wrap'); if(!wrap) return;
+  const ok = NOTE_CTX === 'band' && ed && ed.line >= 0 && ed.lineText;
+  wrap.hidden = !ok; if(!ok) return;
+  const t = String(ed.lineText), p = ed.pos;
+  $('#nt-pos').dir = hasHebrew(t) ? 'rtl' : 'ltr';
+  $('#nt-pos').innerHTML = [...t].map((c, i) => `<span data-i="${i}" class="${p === i ? 'on' : ''}">${c === ' ' ? '&nbsp;' : esc(c)}</span>`).join('') + `<span data-i="${t.length}" class="end${p === t.length ? ' on' : ''}">&nbsp;&nbsp;</span>`;
+  $('#nt-pos-clear').hidden = p == null;
+}
+
 function setNoteCtx(ctx){
   NOTE_CTX = ctx;
   const tsong = ctx === 'song' && !!T.data;
-  $('#nt-vis-to').hidden = !(ctx === 'youth' || tsong);
+  $('#nt-vis-to').hidden = !(ctx === 'youth' || ctx === 'band' || tsong);
   $('#nt-vis-to').textContent = tsong ? 'תלמידים מסוימים' : 'חברים מסוימים';
   $('#nt-vis-all').textContent = ctx === 'youth' ? 'כל ההרכב' : ctx === 'song' ? (T.data ? 'כל התלמידים עם השיר' : 'גם המורה') : 'כל הלהקה';
 }
@@ -11076,6 +11197,8 @@ function init(){
     if(e.target.id === 'cd-role'){ B.candRole = e.target.value; renderCandList(); }
   });
   $('#fn').addEventListener('submit', saveNote);
+  $('#nt-pos').addEventListener('click', e => { const c = e.target.closest('[data-i]'); if(!c || !B.editNote) return; B.editNote.pos = Number(c.dataset.i); ntPosRender(); if(!$('#nt-tag').value.trim()) $('#nt-tag').focus(); });
+  $('#nt-pos-clear').addEventListener('click', () => { if(B.editNote){ B.editNote.pos = null; ntPosRender(); } });
   $('#nt-vis').addEventListener('click', e => { const b = e.target.closest('button'); if(b){ $$('#nt-vis button').forEach(x => x.setAttribute('aria-pressed', x === b)); syncNoteTo(); } });
   $('#fbs').addEventListener('submit', saveBandSong);
   $('#bsg-dir').addEventListener('click', e => { const b = e.target.closest('button'); if(b){ B.editSong.dir = b.dataset.v; syncBandSheetDir(); } });
