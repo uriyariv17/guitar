@@ -932,7 +932,20 @@ th.g-name:hover .pg-g-acts, .pg-g-acts:focus-within{ opacity:1; }
 .ve-chip{ appearance:none; border:1px solid color-mix(in srgb, var(--chord) 35%, var(--line)); background:color-mix(in srgb, var(--chord) 8%, var(--surface)); color:var(--chord); font:700 .9em 'Assistant',Arial,sans-serif; border-radius:7px; padding:2px 10px; cursor:pointer; }
 .ve-chip.add{ color:var(--ink-2); border-style:dashed; background:none; }
 .ve-sec span{ display:inline-block; margin:8px 0 4px; padding:2px 12px; border-radius:7px; background:color-mix(in srgb, var(--blue) 11%, var(--surface)); color:var(--blue); font-weight:700; font-size:.8em; }
-.ve-gap{ height:.9em; }
+.ve-gap{ height:.9em; position:relative; }
+.ve-line{ position:relative; padding-inline-start:30px; }
+.ve-ed{ position:absolute; inset-inline-start:0; bottom:2px; width:24px; height:24px; border-radius:7px; border:1px solid var(--line); background:var(--surface); color:var(--ink-2); font-size:13px; line-height:1; cursor:pointer; opacity:.45; padding:0; }
+.ve-gl .ve-ed{ bottom:auto; top:-4px; opacity:0; }
+.ve-line:hover .ve-ed, .ve-gl:hover .ve-ed, .ve-ed:focus-visible{ opacity:1; border-color:var(--blue); color:var(--blue); }
+@media (hover:none){ .ve-ed{ opacity:.7; } .ve-gl .ve-ed{ opacity:.35; } }
+.ve-edrow{ display:flex; gap:6px; align-items:center; margin:6px 0 8px; flex-wrap:wrap; }
+.ve-edin{ flex:1 1 240px; min-width:0; font:inherit; font-size:1em; padding:6px 10px; border:2px solid var(--blue); border-radius:9px; background:var(--surface); color:var(--ink); }
+.ve-addend{ appearance:none; margin-top:10px; border:1px dashed var(--line); background:none; color:var(--ink-2); border-radius:9px; padding:4px 12px; font:inherit; font-size:.8em; cursor:pointer; }
+.ve-addend:hover{ color:var(--blue); border-color:var(--blue); }
+.ve-start{ display:grid; gap:10px; font-size:15px; }
+.ve-start textarea{ width:100%; font:inherit; font-size:16px; padding:10px; border:1px solid var(--line); border-radius:10px; background:var(--surface); color:var(--ink); }
+.ve-start .btn{ justify-self:start; }
+.ied-more{ border-top:1px dashed var(--line); padding-top:6px; }
 .ve-raw{ color:var(--ink-2); font-size:.9em; }
 .ve-pick{ position:absolute; z-index:30; width:min(560px, 100%); background:var(--surface); border:1px solid var(--line); border-radius:14px; box-shadow:0 12px 32px rgba(10,20,40,.18); padding:10px 12px; display:grid; gap:8px; }
 .ve-row{ display:grid; grid-template-columns:52px minmax(0,1fr); gap:6px; align-items:start; }
@@ -3976,7 +3989,8 @@ function sStats(sid){
   return {tasks, logs, open: tasks.filter(t => !t.done).length, done: tasks.filter(t => t.done).length, mins: minutesThisWeek(logs), last, goal:Number(s.weeklyGoal) || 0, late:tasks.filter(t => { const i = dueInfo(t); return i && i.diff < 0; }).length, streak:practiceStreak(logs)};
 }
 let tMode = 'students';
-function renderTeacher(){
+function renderTeacher(){ const pk = inlPark(); try{ return renderTeacher0(); } finally{ inlRestore(pk); } }
+function renderTeacher0(){
   inlHome();
   const logged = !!T.data;
   if(typeof updateAreas === 'function') updateAreas();
@@ -5029,7 +5043,7 @@ function openSongDlg(item, attachToTask, preset){
   editSong.attachToTask = !!attachToTask;
   renderSongDlgLoops();
   const host = !attachToTask && currentView === 'teacher' && !$('#t-songs').hidden && $('#t-songs > .spread');
-  if(host) inlDlg($('#dlg-song'), host); else $('#dlg-song').showModal();
+  if(host) inlDlg($('#dlg-song'), host, 'afterend', () => currentView === 'teacher' && !$('#t-songs').hidden && $('#t-songs > .spread')); else $('#dlg-song').showModal();
   $('#fso-name').focus({preventScroll:!!host});
 }
 function syncSongTags(){
@@ -5075,15 +5089,31 @@ async function deleteSongDlg(){
 }
 
 /* חלונות שנפתחים בתוך הדף, במקום חלון קופץ */
-function inlDlg(dlg, anchor, where){
+function inlDlg(dlg, anchor, where, reanchor){
   if(!dlg || !anchor){ if(dlg) dlg.showModal(); return; }
   if(dlg.open) dlg.close();
+  dlg._where = where || 'afterend'; dlg._re = reanchor || null;
   anchor.insertAdjacentElement(where || 'afterend', dlg);
   dlg.classList.add('inl-dlg'); dlg.setAttribute('dir', 'rtl');
   dlg.show();
   setTimeout(() => { try{ dlg.scrollIntoView({block:'nearest', behavior:'smooth'}); }catch(e){} }, 30);
 }
-function inlHome(){ $$('dialog.inl-dlg').forEach(d => { if(d.open) d.close(); d.classList.remove('inl-dlg'); document.body.appendChild(d); }); $$('.ln-edit').forEach(x => x.classList.remove('ln-edit')); }
+/* חלון שפתוח בתוך הדף (למשל הערה) לא נמחק כשהדף מצויר מחדש ברקע: מוציאים אותו רגע לפני, ומחזירים אותו למקום אחרי */
+function inlPark(){
+  return $$('dialog.inl-dlg').filter(d => d.open && !d._parked).map(d => { d._parked = true; const f = document.activeElement && d.contains(document.activeElement) ? document.activeElement : null, sel = f && 'selectionStart' in f ? [f.selectionStart, f.selectionEnd] : null; document.body.appendChild(d); return {d, f, sel}; });
+}
+function inlRestore(list){
+  list.forEach(({d, f, sel}) => {
+    d._parked = false;
+    if(!d.open) return;
+    const a = d._re ? d._re() : null;
+    if(a === false){ d.close(); return; }
+    if(a){ a.insertAdjacentElement(d._where || 'afterend', d); if(a.classList && a.classList.contains('ln')) a.classList.add('ln-edit'); }
+    else { d.close(); d.classList.remove('inl-dlg'); d.showModal(); }
+    if(f && d.contains(f)){ try{ f.focus({preventScroll:true}); if(sel) f.setSelectionRange(sel[0], sel[1]); }catch(e){} }
+  });
+}
+function inlHome(){ $$('dialog.inl-dlg').forEach(d => { if(d._parked) return; if(d.open) d.close(); d.classList.remove('inl-dlg'); document.body.appendChild(d); }); $$('.ln-edit').forEach(x => x.classList.remove('ln-edit')); }
 document.addEventListener('close', e => { const d = e.target; if(d && d.classList && d.classList.contains('inl-dlg')){ d.classList.remove('inl-dlg'); document.body.appendChild(d); $$('.ln-edit').forEach(x => x.classList.remove('ln-edit')); } }, true);
 
 /* ================== מילים ואקורדים + טרנספוזיציה ================== */
@@ -5279,7 +5309,8 @@ const SH = {shift:0, size:18, cols:false};
 try{ SH.cols = localStorage.getItem('pritah.sheetCols') === '1'; }catch(e){}
 try{ SH.size = Number(localStorage.getItem('pritah.sheetSize')) || 18; }catch(e){}
 const canEditLib = s => !!(T.data && s && s.id && LIB.items.some(i => i.id === s.id && i.kind === 'song'));
-function renderSheet(){
+function renderSheet(){ const pk = inlPark(); try{ return renderSheet0(); } finally{ inlRestore(pk); } }
+function renderSheet0(){
   inlHome();
   const s = SG.song, part = $('#sh-part');
   const editing = s && inlineOn('lib', s.id), hasSheet = s && s.sheet && s.sheet.trim();
@@ -5696,21 +5727,32 @@ function revertSave(list, items, prev, render, err){
   items.forEach((it, k) => { const i = list.findIndex(x => x.id === it.id); if(prev[k]){ if(i >= 0) list[i] = prev[k]; else list.push(prev[k]); } else if(i >= 0) list.splice(i, 1); });
   render(); alert('השמירה לא הצליחה, והשינוי בוטל: ' + err.message);
 }
+/* שינויים שעוד בדרך לשרת. אם בינתיים מגיע רענון מהשרת (למשל בפתיחת האפליקציה), הם לא נמחקים מהמסך */
+const BPEND = {save:new Map(), del:new Set()};
+function bCacheSave(){ try{ if(B.member) LC.set('b', {member:B.member, members:B.members, items:B.items}); }catch(e){} }
+function bApplyPending(){
+  BPEND.save.forEach(it => { const i = B.items.findIndex(x => x.id === it.id); if(i >= 0) B.items[i] = it; else B.items.push(it); });
+  if(BPEND.del.size) B.items = B.items.filter(x => !BPEND.del.has(x.id));
+}
 async function bSave(items, errEl){
-  return fastSave(B.items, items, () => ({authorId:B.member.id}), renderBand, (its, prev) => bgSend('band', () => api('bandSave', {pin:B.pin, items:its}).then(r => bMerge(r.items)), err => revertSave(B.items, its, prev, renderBand, err)));
+  return fastSave(B.items, items, () => ({authorId:B.member.id}), renderBand, (its, prev, local) => {
+    local.forEach(it => BPEND.save.set(it.id, it));
+    const done = () => its.forEach(it => { if(BPEND.save.get(it.id) && local.includes(BPEND.save.get(it.id))) BPEND.save.delete(it.id); });
+    return bgSend('band', () => api('bandSave', {pin:B.pin, items:its}).then(r => { done(); bMerge(r.items); bCacheSave(); }), err => { done(); revertSave(B.items, its, prev, renderBand, err); });
+  });
 }
 function bDel(id){
   const i = B.items.findIndex(x => x.id === id); if(i < 0) return;
-  const old = B.items[i]; B.items.splice(i, 1); renderBand();
-  bgSend('band', () => api('bandDelete', {pin:B.pin, id}), err => { B.items.push(old); renderBand(); alert('המחיקה לא הצליחה: ' + err.message); });
+  const old = B.items[i]; B.items.splice(i, 1); BPEND.del.add(id); renderBand();
+  bgSend('band', () => api('bandDelete', {pin:B.pin, id}).then(() => { BPEND.del.delete(id); bCacheSave(); }), err => { BPEND.del.delete(id); B.items.push(old); renderBand(); alert('המחיקה לא הצליחה: ' + err.message); });
 }
 async function saveSetlist(order){ await bSave([{id:'setlist', kind:'setlist', data:{order}}]); }
 async function bandLogin(pin, silent){
   $('#vb-err').textContent = ''; autoStart('#vb-login', '#vb-go', silent);
   try{
     const r = await apiRetry('bandLogin', {pin}, silent);
-    B.pin = pin; B.member = r.member; B.members = r.members; B.items = r.items;
-    store.set('pritah.bandpin', pin); LC.set('b', {member:r.member, members:r.members, items:r.items});
+    B.pin = pin; B.member = r.member; B.members = r.members; B.items = r.items; bApplyPending();
+    store.set('pritah.bandpin', pin); bCacheSave();
     updateBandTab(); renderBand();
   }catch(e){ if(!silent) $('#vb-err').textContent = e.message; else if(isAuthErr(e)){ LC.del('b'); if(B.member) bandLogout(); else store.del('pritah.bandpin'); } else if(B.member && B.pin === pin){} else { $('#vb-err').textContent = 'לא הצלחנו להתחבר אוטומטית. נסו שוב.'; $('#vb-pin').value = pin; } }
   finally{ autoEnd('#vb-login', '#vb-go'); }
@@ -5718,7 +5760,8 @@ async function bandLogin(pin, silent){
 function bandLogout(){ LC.del('b'); Object.assign(B, {pin:null, member:null, members:[], items:[], songId:null}); store.del('pritah.bandpin'); $('#vb-pin').value = ''; updateBandTab(); renderBand(); }
 function updateBandTab(){ updateAreas(); if(currentView === 'home') renderHomeState(); }
 
-function renderBand(){
+function renderBand(){ const pk = inlPark(); try{ return renderBand0(); } finally{ inlRestore(pk); } }
+function renderBand0(){
   inlHome();
   const logged = !!B.member;
   $('#vb-login').hidden = logged; $('#vb-dash').hidden = !logged;
@@ -5795,7 +5838,7 @@ function bandDetailsHTML(d, isNew){
   const rec = d.recordings || {};
   const part = pt => `<div class="part-row"><input class="pt-label" list="role-list" maxlength="30" placeholder="כלי, למשל בס" value="${esc(pt.label || '')}" aria-label="כלי"><input class="pt-url" dir="ltr" placeholder="https://drive.google.com/..." value="${esc(pt.url || '')}" aria-label="קישור להקלטה"><button type="button" class="btn ghost small danger" data-sd="del-part" aria-label="הסרה">✕</button></div>`;
   return `<div class="sub-panel sd-card" id="sd-card">
-    <div class="spread"><h3>${isNew ? 'שיר חדש' : 'פרטי השיר'}</h3><div class="row"><button type="button" class="btn small primary" data-sd="save">שמירה</button><button type="button" class="btn small ghost" data-sd="cancel">ביטול</button></div></div>
+    <div class="spread"><h3>${isNew ? 'שיר חדש' : 'פרטי השיר'}</h3><div class="row"><button type="button" class="btn small primary" data-sd="save">✓ סיום ושמירה</button><button type="button" class="btn small ghost" data-sd="cancel">ביטול</button></div></div>
     <div class="two">
       <label class="field">שם השיר<input id="sd-name" maxlength="80" value="${esc(d.name || '')}"></label>
       <label class="field">אמן <small>(לא חובה)</small><input id="sd-artist" maxlength="80" value="${esc(d.artist || '')}"></label>
@@ -6399,7 +6442,7 @@ function renderBandSong(){
           ${dirty ? '<button class="btn small primary" data-act="save-key">שמירה כסולם של הלהקה</button>' : ''}
           ${B.viewShift !== saved || saved ? `<button class="btn ghost small" data-act="key-band">לסולם של הלהקה</button>` : ''}
           <div class="seg"><button data-act="fs-down" aria-label="הקטנת טקסט">א−</button><button data-act="fs-up" aria-label="הגדלת טקסט">א+</button></div><button class="btn small as-start" data-as="start" type="button">גלילה אוטומטית</button>${degBtnHTML()}
-          <button class="btn small" data-fs="sheet" type="button" title="מסך מלא">⛶ מסך מלא</button><button class="btn small" data-print="1" type="button">הדפסה</button><button class="btn small primary" data-act="edit-sheet" type="button">עריכה</button>
+          <button class="btn small" data-fs="sheet" type="button" title="מסך מלא">⛶ מסך מלא</button><button class="btn small" data-print="1" type="button">הדפסה</button><button class="btn small primary" data-act="edit-sheet" type="button">✏️ עריכה</button>
         </div></div>
       <p class="muted">${saved ? `הלהקה מנגנת ב־${esc(bandKey(s, saved))}. המקור ב־${esc(orig)}.` : `הלהקה מנגנת בסולם המקורי${orig ? `, ${esc(orig)}` : ''}.`}${dirty ? ' השינוי שעשית עכשיו מוצג רק לך, עד שתשמור אותו.' : ''}</p>
       <div class="spread"><div class="seg" id="vb-nf">${[['all', 'כל ההערות'], ['mine', 'רק שלי'], ['pub', 'רק כלליות']].map(([v, l]) => `<button data-v="${v}" aria-pressed="${B.filter === v}">${l}</button>`).join('')}</div><span class="hint">לחיצה על שורה בשיר, או על שם של חלק, מוסיפה הערה לפניה, בתוך השיר.</span></div>
@@ -6527,7 +6570,9 @@ function openNoteDlg(n, line, lineText){
   let anchor = line >= 0 && sheet ? sheet.querySelector(`.ln[data-l="${line}"]`) : null;
   if(anchor) anchor.classList.add('ln-edit');
   if(!anchor){ const box = $(yo ? '#yo-song-notes' : '#vb-song-notes'); anchor = box ? box.previousElementSibling : null; }
-  inlDlg($('#dlg-note'), anchor, line >= 0 && anchor && anchor.classList.contains('ln') ? 'beforebegin' : 'afterend');
+  const sheetSel = yo ? '#yo-sheet' : NOTE_CTX === 'song' ? SN.cur.sel : '#vb-sheet', boxSel = yo ? '#yo-song-notes' : '#vb-song-notes';
+  inlDlg($('#dlg-note'), anchor, line >= 0 && anchor && anchor.classList.contains('ln') ? 'beforebegin' : 'afterend', ((sid, ctx) => () => { if(NOTE_CTX !== ctx || (ctx === 'band' && B.songId !== sid) || (ctx === 'youth' && Y.songId !== sid)) return false; if(line >= 0){ const l = document.querySelector(`${sheetSel} .ln[data-l="${line}"]`); if(l) return l; } const bx = $(boxSel); return bx ? bx.previousElementSibling : false; })(yo ? Y.songId : B.songId, NOTE_CTX));
+  if(line < 0 || !(anchor && anchor.classList.contains('ln'))) $('#dlg-note')._where = 'afterend';
   $('#nt-text').focus({preventScroll:true});
 }
 async function saveNote(e){
@@ -7147,7 +7192,8 @@ async function youthLogin(pin, silent){
 function youthLogout(){ LC.del('y'); $('#yo-fuck').hidden = true; Object.assign(Y, {pin:null, me:null, people:[], items:[], songId:null, rehId:null}); store.del('pritah.youthpin'); $('#yo-pin').value = ''; updateYouthTab(); renderYouth(); }
 function updateYouthTab(){ updateAreas(); if(currentView === 'home') renderHomeState(); }
 
-function renderYouth(){
+function renderYouth(){ const pk = inlPark(); try{ return renderYouth0(); } finally{ inlRestore(pk); } }
+function renderYouth0(){
   inlHome();
   const logged = !!Y.me;
   $('#yo-login').hidden = logged; $('#yo-dash').hidden = !logged;
@@ -7240,7 +7286,7 @@ function ySongsList(){
 }
 function youthDetailsHTML(d, isNew){
   return `<div class="sub-panel sd-card" id="sd-card">
-    <div class="spread"><h3>${isNew ? 'שיר חדש' : 'פרטי השיר'}</h3><div class="row"><button type="button" class="btn small primary" data-sd="save">שמירה</button><button type="button" class="btn small ghost" data-sd="cancel">ביטול</button></div></div>
+    <div class="spread"><h3>${isNew ? 'שיר חדש' : 'פרטי השיר'}</h3><div class="row"><button type="button" class="btn small primary" data-sd="save">✓ סיום ושמירה</button><button type="button" class="btn small ghost" data-sd="cancel">ביטול</button></div></div>
     <div class="two">
       <label class="field">שם השיר<input id="sd-name" maxlength="80" value="${esc(d.name || '')}"></label>
       <label class="field">אמן <small>(לא חובה)</small><input id="sd-artist" maxlength="80" value="${esc(d.artist || '')}"></label>
@@ -7292,7 +7338,7 @@ function ySongView(){
           ${yStaff() && Y.shift !== saved ? '<button class="btn small primary" data-act="save-key">שמירה כסולם של ההרכב</button>' : ''}
           ${Y.shift !== saved ? '<button class="btn ghost small" data-act="key-group">לסולם של ההרכב</button>' : ''}
           <div class="seg"><button data-act="fs-down" aria-label="הקטנת טקסט">א−</button><button data-act="fs-up" aria-label="הגדלת טקסט">א+</button></div><button class="btn small as-start" data-as="start" type="button">גלילה אוטומטית</button>${degBtnHTML()}
-          <button class="btn small" data-fs="sheet" type="button" title="מסך מלא">⛶ מסך מלא</button><button class="btn small" data-print="1" type="button">הדפסה</button>${ySongEdit() ? '<button class="btn small primary" data-act="edit-sheet" type="button">עריכה</button>' : ''}
+          <button class="btn small" data-fs="sheet" type="button" title="מסך מלא">⛶ מסך מלא</button><button class="btn small" data-print="1" type="button">הדפסה</button>${ySongEdit() ? '<button class="btn small primary" data-act="edit-sheet" type="button">✏️ עריכה</button>' : ''}
         </div></div>
       <p class="muted">${saved ? `ההרכב מנגן ב־${esc(bandKey(s, saved))}. המקור ב־${esc(orig)}.` : `ההרכב מנגן בסולם המקורי${orig ? `, ${esc(orig)}` : ''}.`}</p>
       <div class="spread"><div class="seg" id="yo-nf">${[['all', 'כל ההערות'], ['mine', 'שלי'], ['pub', 'כלליות'], ['tome', 'אליי']].map(([v, l]) => `<button data-v="${v}" aria-pressed="${(Y.noteF || 'all') === v}">${l}</button>`).join('')}</div><span class="hint">לחיצה על שורה בשיר, או על שם של חלק, מוסיפה הערה או מרקר לפניה, בתוך השיר.</span></div>
@@ -7894,24 +7940,34 @@ const INL = {ctx:'', id:'', text:'', dir:'', key:'', dirty:false, orig:''};
 const COMMON_CHORDS = ['C','D','E','F','G','A','B','Am','Dm','Em','Bm','C7','D7','E7','G7','A7'];
 function startInline(ctx, id, d){
   SPASTE.open = false;
-  Object.assign(INL, {ctx, id, text:d.sheet || '', dir:d.dir || '', key:d.key || '', dirty:false, orig:d.sheet || '', mode:(d.sheet || '').trim() ? 'visual' : 'text'});
+  Object.assign(INL, {ctx, id, text:d.sheet || '', dir:d.dir || '', key:d.key || '', dirty:false, orig:d.sheet || '', mode:'visual'});
+  VE.edLine = null;
 }
 const inlineOn = (ctx, id) => INL.ctx === ctx && INL.id === id;
 function inlineEditorHTML(){
   const dir = INL.dir || (hasHebrew(INL.text) || !INL.text ? 'rtl' : 'ltr');
   return `<div class="ied" id="ied">
     <div class="ied-bar">
-      <div class="row" style="gap:10px"><h3>עריכת מילים ואקורדים</h3><div class="seg" id="ied-mode"><button type="button" data-v="visual" aria-pressed="${INL.mode !== 'text'}">עריכה בלחיצה</button><button type="button" data-v="text" aria-pressed="${INL.mode === 'text'}">טקסט</button></div><span class="muted" id="ied-state">${INL.dirty ? 'יש שינויים שלא נשמרו' : ''}</span></div>
+      <div class="row" style="gap:10px"><h3>עריכת מילים ואקורדים</h3><span class="muted" id="ied-state">${INL.dirty ? 'יש שינויים שלא נשמרו' : ''}</span></div>
       <div class="row">
         <label class="row" style="gap:6px;font-weight:600">סולם<select id="ied-key" style="width:auto;min-height:36px;padding:4px 8px">${keySelectHTML(INL.text, INL.key)}</select></label>
         <div class="seg" title="העברת כל האקורדים בשיר"><button type="button" data-ie="tr-down" aria-label="כל האקורדים חצי טון למטה">−½</button><button type="button" data-ie="tr-up" aria-label="כל האקורדים חצי טון למעלה">+½</button></div>
         <div class="seg" id="ied-dir"><button type="button" data-v="rtl" aria-pressed="${dir === 'rtl'}">עברית</button><button type="button" data-v="ltr" aria-pressed="${dir === 'ltr'}">אנגלית</button></div>
-        <button type="button" class="btn primary small" data-ie="save">שמירה</button>
+        <button type="button" class="btn primary small" data-ie="save">✓ סיום ושמירה</button>
         <button type="button" class="btn ghost small" data-ie="cancel">ביטול</button>
       </div>
+      <div class="row ied-more" style="gap:6px;width:100%">
+        <button type="button" class="btn small" data-ie="spaste">📋 הדבקה מאתר</button>
+        <button type="button" class="btn small" data-ie="pdf">📄 ייבוא מ־PDF</button><input type="file" id="ied-pdf" accept="application/pdf,.pdf" hidden>
+        <button type="button" class="btn small ghost" data-ie="pdf-rev" hidden>העברית יצאה הפוכה</button>
+        <span class="muted" id="ied-pdf-msg"></span>
+        <span style="flex:1"></span>
+        <button type="button" class="btn small ghost" data-ie="textmode" id="ied-tm" aria-pressed="${INL.mode === 'text'}">${INL.mode === 'text' ? '↩ חזרה לעריכה בדף' : '⌨ כל השיר כטקסט'}</button>
+      </div>
     </div>
+    <div id="ied-spaste-slot">${SPASTE.open ? spasteHTML() : ''}</div>
     <div class="ied-visual" ${INL.mode === 'text' ? 'hidden' : ''}>
-      <p class="hint"><b>לחיצה על אות</b> מוסיפה אקורד מעליה. <b>לחיצה על אקורד</b> משנה, מזיזה או מוחקת אותו. אפשר גם <b>לגרור אקורד</b> לאורך השורה, והוא נצמד לאות שמתחתיו. <b>לחיצה על שם של חלק או על הערה</b> משנה או מוחקת אותם. את המילים עצמן עורכים במצב "טקסט".</p>
+      <p class="hint">הכול נערך כאן, ישר על הדף: <b>לחיצה על אות</b> מוסיפה אקורד מעליה, <b>לחיצה על אקורד</b> משנה או מוחקת אותו, ואפשר <b>לגרור</b> אותו. <b>✎ בתחילת שורה</b> עורך את המילים שלה (Enter מאשר וממשיך לשורה הבאה). <b>לחיצה על שם של חלק או על הערה</b> משנה אותם.</p>
       <div class="ve-tools" id="ve-tools"><button type="button" class="btn small" data-vt="sec">+ חלק בשיר</button><button type="button" class="btn small" data-vt="txt">+ הערה בתוך השיר</button><button type="button" class="btn small" data-vt="link">+ קישור להקלטה</button><span class="ve-tmsg" id="ve-tmsg"></span></div>
       <div class="ied-ve-wrap" id="ied-ve-wrap"><div class="ied-ve" id="ied-ve"></div></div>
     </div>
@@ -7921,14 +7977,8 @@ function inlineEditorHTML(){
       <div class="ied-chips" id="ied-chips"></div>
       <input id="ied-custom" dir="ltr" placeholder="אקורד אחר" maxlength="12" aria-label="אקורד אחר">
       <button type="button" class="btn small" data-ie="custom">הוספה</button>
-      <span class="ied-sep"></span>
-      <button type="button" class="btn small primary" data-ie="spaste">הדבקה חכמה מאתר</button>
-      <button type="button" class="btn small" data-ie="pdf">ייבוא מ־PDF</button><input type="file" id="ied-pdf" accept="application/pdf,.pdf" hidden>
-      <button type="button" class="btn small ghost" data-ie="pdf-rev" hidden>העברית יצאה הפוכה</button>
-      <span class="muted" id="ied-pdf-msg"></span>
     </div>
     <p class="hint">שמים את הסמן ממש לפני המילה, ולוחצים על אקורד. הוא ייכנס כך: [Am]מילה, ויוצג בדיוק מעליה. אפשר גם לכתוב אקורדים בשורה נפרדת מעל המילים. כותרת כמו "פזמון:" מסומנת אוטומטית. שמירה: Ctrl+S.</p>
-    <div id="ied-spaste-slot">${SPASTE.open ? spasteHTML() : ''}</div>
     <div class="ied-split">
       <div class="ied-col"><span class="ied-lbl">טקסט</span><textarea id="ied-ta" dir="${dir}" spellcheck="false">${esc(INL.text)}</textarea></div>
       <div class="ied-col"><span class="ied-lbl">כך זה ייראה</span><div class="sheet ied-prev" id="ied-prev" dir="${dir}"></div></div>
@@ -7986,12 +8036,14 @@ function wireInline(onSave, onClose){
     if(b.dataset.ie === 'custom'){ const v = $('#ied-custom').value.trim(); if(!parseChord(v)){ $('#ied-state').textContent = 'זה לא נראה כמו אקורד.'; return; } inlineInsert(v); $('#ied-custom').value = ''; }
     if(b.dataset.ie === 'cancel'){ if(INL.dirty && !confirm('לצאת בלי לשמור את השינויים?')) return; INL.ctx = ''; onClose(); }
     if(b.dataset.ie === 'save') doSave();
+    if(b.dataset.ie === 'textmode') setMode(INL.mode === 'text' ? 'visual' : 'text');
     if(b.dataset.ie === 'pdf') $('#ied-pdf').click();
     if(b.dataset.ie === 'spaste'){ SPASTE.open = true; SPASTE.raw = ''; $('#ied-spaste-slot').innerHTML = spasteHTML(); attachSmartPaste($('#sp-raw')); spasteUpdate(); $('#sp-raw').focus(); }
     if(b.dataset.ie === 'tr-up' || b.dataset.ie === 'tr-down'){ ta.value = transposeText(ta.value, b.dataset.ie === 'tr-up' ? 1 : -1); inlinePreview(); if(INL.mode === 'visual') veEnter(); const sel = $('#ied-key'), d = b.dataset.ie === 'tr-up' ? 1 : -1, cur = sel.value ? detectKey('', sel.value) : null; sel.innerHTML = keySelectHTML(ta.value, ''); if(cur){ const pc = (cur.pc + d + 12) % 12, opt = KEY_OPTIONS.find(o => { const k = detectKey('', o); return k.pc === pc && k.minor === cur.minor; }); sel.value = opt || ''; INL.key = sel.value; } }
-    if(b.dataset.ie === 'pdf-rev' && INL.pdfLines){ INL.pdfRev = !INL.pdfRev; ta.value = buildSheetFromLines(INL.pdfLines, {reverse:INL.pdfRev}).sheet; inlinePreview(); }
+    if(b.dataset.ie === 'pdf-rev' && INL.pdfLines){ INL.pdfRev = !INL.pdfRev; ta.value = buildSheetFromLines(INL.pdfLines, {reverse:INL.pdfRev}).sheet; inlinePreview(); if(INL.mode === 'visual') veEnter(); }
   });
   const doSave = async () => {
+    veEdApply();
     const btn = root.querySelector('[data-ie="save"]'); btn.disabled = true; $('#ied-state').textContent = 'שומר…';
     try{ await onSave({sheet:ta.value.replace(/\s+$/, ''), dir:INL.dir, key:$('#ied-key').value}); INL.ctx = ''; toast('המילים והאקורדים נשמרו'); onClose(); }
     catch(err){ btn.disabled = false; $('#ied-state').textContent = 'השמירה נכשלה: ' + (err.message || ''); }
@@ -8014,8 +8066,8 @@ function wireInline(onSave, onClose){
     SPASTE.open = false; $('#ied-spaste-slot').innerHTML = ''; inlinePreview(); setMode('visual'); toast('השיר נכנס. לחיצה על אות מוסיפה אקורד, ולחיצה על אקורד מתקנת אותו.');
   });
   if(SPASTE.open){ attachSmartPaste($('#sp-raw')); spasteUpdate(); }
-  const setMode = m => { INL.mode = m; $$('#ied-mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === m)); root.querySelector('.ied-visual').hidden = m !== 'visual'; root.querySelector('.ied-textmode').hidden = m === 'visual'; if(m === 'visual') veEnter(); };
-  $('#ied-mode').addEventListener('click', e => { const b = e.target.closest('button'); if(b) setMode(b.dataset.v); });
+  const setMode = m => { if(m === 'text') veEdApply(); INL.mode = m; const tm = $('#ied-tm'); if(tm){ tm.setAttribute('aria-pressed', m === 'text'); tm.textContent = m === 'text' ? '↩ חזרה לעריכה בדף' : '⌨ כל השיר כטקסט'; } root.querySelector('.ied-visual').hidden = m !== 'visual'; root.querySelector('.ied-textmode').hidden = m === 'visual'; if(m === 'visual') veEnter(); else { inlinePreview(); ta.focus(); } };
+  VE.setMode = setMode;
   $('#ied-pdf').addEventListener('change', async e => {
     const f = e.target.files[0]; e.target.value = ''; if(!f) return;
     if(ta.value.trim() && !confirm('להחליף את הטקסט שכבר כתוב בטקסט מהקובץ?')) return;
@@ -8025,7 +8077,7 @@ function wireInline(onSave, onClose){
       if(!INL.pdfLines.some(Boolean)) throw new Error('לא נמצא טקסט בקובץ. כנראה שזה PDF סרוק.');
       const bs = buildSheetFromLines(INL.pdfLines, {}); ta.value = bs.sheet;
       INL.dir = bs.dir; ta.dir = bs.dir; $('#ied-prev').dir = bs.dir; $$('#ied-dir button').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === bs.dir));
-      inlinePreview(); if(INL.mode === 'visual') veEnter();
+      inlinePreview(); setMode('visual');
       root.querySelector('[data-ie="pdf-rev"]').hidden = !INL.pdfLines.some(l => l && lineIsRTL(l));
       msg.textContent = 'נקלט. כדאי לעבור על התוצאה לפני השמירה.';
     }catch(err){ msg.textContent = err.message; }
@@ -8402,7 +8454,8 @@ function pianoPlay(ms, arp){ const t0 = ac().currentTime + .03; ms.slice().sort(
 function rangeFor(ms){ const lo = Math.min(...ms), hi = Math.max(...ms); let from = Math.floor(lo / 12) * 12, to = Math.ceil((hi + 1) / 12) * 12 - 1; if(to - from < 23) to = from + 23; return {from, to}; }
 const rootMidi = r => 48 + r;
 
-function renderPiano(){
+function renderPiano(){ const pk = inlPark(); try{ return renderPiano0(); } finally{ inlRestore(pk); } }
+function renderPiano0(){
   inlHome();
   const ok = !!T.data;
   $('#pn-locked').hidden = ok; $('#pn-dash').hidden = !ok;
@@ -10544,7 +10597,8 @@ function veRender(){
   const slot = at => VE.place ? `<button type="button" class="ve-slot" data-at="${at}">+ כאן</button>` : '';
   el.classList.toggle('placing', !!VE.place);
   el.innerHTML = VE.model.map((m, li) => slot(li) + (() => {
-    if(m.t === 'empty') return '<div class="ve-gap"></div>';
+    if(VE.edLine === li) return `<div class="ve-edrow" data-li="${li}"><input class="ve-edin" dir="${VE.dir}" value="${esc(VE.edVal != null ? VE.edVal : (m.text || ''))}" placeholder="כתבו את השורה…" aria-label="מילים של השורה"><button type="button" class="btn small primary" data-le="ok" title="אישור (Enter)">✓</button><button type="button" class="btn small" data-le="add" title="שורה חדשה מתחת">+ שורה</button><button type="button" class="btn small ghost danger" data-le="del" title="מחיקת השורה">🗑</button><button type="button" class="btn small ghost" data-le="esc" title="ביטול (Esc)">✕</button></div>`;
+    if(m.t === 'empty') return `<div class="ve-gap ve-gl"><button type="button" class="ve-ed" data-ed="${li}" title="כתיבה בשורה הריקה" aria-label="כתיבה בשורה הריקה">✎</button></div>`;
     if(m.t === 'raw') return m.note ? `<div class="ve-raw ve-note"><button type="button" class="ve-nb" data-raw="${li}" title="לחיצה לשינוי או מחיקה">${esc(m.text.trim().slice(1, -1))}</button></div>` : `<div class="ve-raw"><button type="button" class="ve-nb link" data-raw="${li}" title="לחיצה למחיקה">${esc(m.text)}</button></div>`;
     if(m.t === 'sec') return `<div class="ve-sec"><button type="button" class="ve-sb" data-sec="${li}" title="לחיצה לשינוי השם או מחיקה">${esc(veSecName(m.text))}</button></div>`;
     if(m.t === 'chords') return `<div class="ve-cline" data-li="${li}">${m.toks.map((x, ti) => x.chord ? `<button type="button" class="ve-chip" data-li="${li}" data-ti="${ti}" dir="ltr">${esc(x.name)}</button>` : `<span class="muted">${esc(x.name)}</span>`).join('')}<button type="button" class="ve-chip add" data-li="${li}" data-ti="new" aria-label="הוספת אקורד לשורה">+</button></div>`;
@@ -10559,8 +10613,10 @@ function veRender(){
       h += `<span class="ve-seg"><span class="ve-chs">${labels}</span><span class="ve-tx">${chars || '&nbsp;'}</span></span>`;
     });
     h += `<span class="ve-seg ve-endseg"><span class="ve-chs"><b class="ve-ch none">&nbsp;</b></span><span class="ve-tx"><span class="ve-c ve-end" data-li="${li}" data-i="${m.text.length}" title="אקורד בסוף השורה">+</span></span></span>`;
-    return `<div class="ve-line" data-li="${li}">${h}</div>`;
-  })()).join('') + slot(VE.model.length) || '<p class="muted">אין עדיין טקסט. כתבו או הדביקו את השיר במצב "טקסט", ואז חזרו לכאן.</p>';
+    return `<div class="ve-line" data-li="${li}"><button type="button" class="ve-ed" data-ed="${li}" title="עריכת המילים בשורה" aria-label="עריכת המילים בשורה">✎</button>${h}</div>`;
+  })()).join('') + slot(VE.model.length) + (VE.model.length ? `<button type="button" class="ve-addend" data-ed="new">+ שורה בסוף השיר</button>` : '') || `<div class="ve-start"><p><b>השיר עוד ריק.</b> כותבים או מדביקים כאן את המילים (אפשר עם אקורדים מעל השורות), או משתמשים ב"הדבקה מאתר" / "ייבוא מ־PDF" למעלה.</p><textarea id="ve-start-ta" rows="8" dir="${VE.dir}" placeholder="שורה ראשונה של השיר…"></textarea><button type="button" class="btn primary small" data-le="start">המשך</button></div>`;
+  const inp = el.querySelector('.ve-edin');
+  if(inp){ inp.focus(); const n = inp.value.length; if(VE.edCaret != null){ const c = Math.min(VE.edCaret, n); inp.setSelectionRange(c, c); VE.edCaret = null; } else inp.setSelectionRange(n, n); }
 }
 function veSecName(t){ return String(t || '').trim().replace(/^\[|\]$/g, '').replace(/:\s*$/, ''); }
 function veToolHTML(ctx){
@@ -10620,6 +10676,56 @@ function veToolDel(){
   veClose(); veCommit();
 }
 function veCommit(){ const ta = $('#ied-ta'); ta.value = veSerialize(VE.model); inlinePreview(); veRender(); }
+/* עריכת מילים של שורה בתוך הדף: האקורדים נשארים מעל אותן מילים */
+function veRemap(oldT, newT, pos){
+  let p = 0; const mn = Math.min(oldT.length, newT.length);
+  while(p < mn && oldT[p] === newT[p]) p++;
+  let q = 0; while(q < mn - p && oldT[oldT.length - 1 - q] === newT[newT.length - 1 - q]) q++;
+  if(pos <= p) return Math.min(pos, newT.length);
+  if(pos >= oldT.length - q) return Math.max(0, Math.min(newT.length, pos + newT.length - oldT.length));
+  const oc = oldT.length - q - p, nc = newT.length - q - p;
+  return Math.min(newT.length, p + Math.round((pos - p) * (nc / (oc || 1))));
+}
+function veEdOpen(li){
+  if(VE.edLine != null && VE.edLine !== li){ const r = veEdApply(true); if(r >= 0 && r < li) li--; }
+  veClose(); VE.edLine = li; VE.edVal = null; veRender();
+}
+function veEdSetText(m, val){
+  if(m.t === 'empty') Object.assign(m, {t:'lyric', text:'', chords:[]});
+  if(m.t === 'lyric'){ if(val === m.text) return; m.chords.forEach(c => { c.pos = veRemap(m.text, val, c.pos); }); m.text = val; m.dirty = true; if(!val.trim() && !m.chords.length){ m.t = 'empty'; delete m.orig; } }
+}
+function veEdApply(noRender){
+  if(VE.edLine == null || !VE.model) return false;
+  const inp = $('#ied-ve .ve-edin'), m = VE.model[VE.edLine];
+  const val = (inp ? inp.value : (VE.edVal != null ? VE.edVal : null));
+  const li = VE.edLine; VE.edLine = null; VE.edVal = null;
+  if(m && val != null) veEdSetText(m, val.replace(/\s+$/, ''));
+  let removed = -1;
+  if(m && m.fresh){ if(m.t === 'empty'){ VE.model.splice(li, 1); removed = li; } else delete m.fresh; }
+  if(noRender){ const ta = $('#ied-ta'); if(ta){ ta.value = veSerialize(VE.model); inlinePreview(); } } else veCommit();
+  return removed;
+}
+function veEdCancel(){
+  const li = VE.edLine, m = li != null && VE.model[li]; VE.edLine = null; VE.edVal = null;
+  if(m && m.fresh && m.t === 'empty'){ VE.model.splice(li, 1); veCommit(); } else veRender();
+}
+function veEdNextLyric(from){
+  for(let i = from + 1; i < VE.model.length; i++){ const t = VE.model[i].t; if(t === 'lyric' || t === 'empty') return i; }
+  return -1;
+}
+function veEdPaste(e){
+  const txt = (e.clipboardData || window.clipboardData).getData('text');
+  if(!/\n/.test(txt)) return;
+  e.preventDefault();
+  const inp = e.target, li = VE.edLine, a = inp.selectionStart, b = inp.selectionEnd;
+  const parts = txt.replace(/\r/g, '').split('\n');
+  const first = inp.value.slice(0, a) + parts[0], restTail = inp.value.slice(b);
+  const extra = veParse(parts.slice(1).join('\n') + restTail, ($('#ied-ve') || {}).clientWidth || 600, VE.dir, 18);
+  VE.edLine = null; VE.edVal = null;
+  veEdSetText(VE.model[li], first);
+  VE.model.splice(li + 1, 0, ...extra);
+  veCommit();
+}
 function veUsed(){ const s = new Set(); VE.model.forEach(m => { if(m.t === 'lyric') m.chords.forEach(c => s.add(c.name)); if(m.t === 'chords') m.toks.forEach(x => x.chord && s.add(x.name)); }); return [...s]; }
 function vePickerHTML(cur){
   const p = parseChord(cur || '') || {root:'', suf:'', bass:''};
@@ -10682,7 +10788,7 @@ function transposeText(text, n){
 function veEnter(){
   const ta = $('#ied-ta'), wrap = $('#ied-ve'); if(!ta || !wrap) return;
   VE.dir = INL.dir || (hasHebrew(ta.value) || !ta.value ? 'rtl' : 'ltr');
-  VE.model = veParse(ta.value, wrap.clientWidth || 600, VE.dir, 18);
+  VE.model = ta.value.trim() ? veParse(ta.value, wrap.clientWidth || 600, VE.dir, 18) : [];
   const ser = veSerialize(VE.model);
   if(ser !== ta.value.replace(/\s+$/, '')){ ta.value = ser; inlinePreview(); }
   veRender();
@@ -10724,8 +10830,46 @@ function wireVE(root){
     window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
   });
   root.addEventListener('click', e => { const t = e.target.closest('[data-vt]'); if(t) vePlace(t.dataset.vt); });
+  wrap.addEventListener('input', e => { if(e.target.classList.contains('ve-edin')) VE.edVal = e.target.value; });
+  wrap.addEventListener('paste', e => { if(e.target.classList.contains('ve-edin')) veEdPaste(e); });
+  wrap.addEventListener('keydown', e => {
+    if(!e.target.classList.contains('ve-edin')) return;
+    if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); veEdCancel(); return; }
+    if(e.key === 'Enter' && !e.isComposing){
+      e.preventDefault();
+      const li = VE.edLine, inp = e.target, cut = inp.selectionStart, val = inp.value;
+      if(!val.trim() && VE.model[li] && VE.model[li].fresh) return;
+      if(e.shiftKey){ /* פיצול השורה במקום הסמן */
+        const m = VE.model[li]; VE.edLine = null; VE.edVal = null;
+        veEdSetText(m, val);
+        const right = {t:'lyric', text:m.text.slice(cut), chords:m.chords.filter(c => c.pos >= cut && cut < m.text.length).map(c => ({pos:c.pos - cut, name:c.name})), dirty:true};
+        m.chords = m.chords.filter(c => !(c.pos >= cut && cut < m.text.length)); m.text = m.text.slice(0, cut).replace(/\s+$/, ''); m.dirty = true;
+        VE.model.splice(li + 1, 0, right); VE.edLine = li + 1; VE.edCaret = 0; veCommit(); return;
+      }
+      veEdApply(true);
+      let nx = veEdNextLyric(li);
+      if(nx < 0){ VE.model.splice(li + 1, 0, {t:'empty', fresh:true}); nx = li + 1; }
+      VE.edLine = nx; veCommit();
+    }
+  });
   wrap.addEventListener('click', e => {
     if(VE.suppressClick) return;
+    const ed = e.target.closest('[data-ed]');
+    if(ed){
+      if(ed.dataset.ed === 'new'){ veEdApply(true); VE.model.push({t:'empty', fresh:true}); VE.edLine = VE.model.length - 1; veCommit(); return; }
+      return veEdOpen(+ed.dataset.ed);
+    }
+    const le = e.target.closest('[data-le]');
+    if(le){
+      const a = le.dataset.le, li = VE.edLine;
+      if(a === 'start'){ const v = ($('#ve-start-ta') || {}).value || ''; if(!v.trim()) return; const ta = $('#ied-ta'); ta.value = v; if(!INL.dir){ INL.dir = hasHebrew(v) ? 'rtl' : 'ltr'; $$('#ied-dir button').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === INL.dir)); ta.dir = INL.dir; $('#ied-prev').dir = INL.dir; } inlinePreview(); veEnter(); return; }
+      if(a === 'ok'){ veEdApply(); return; }
+      if(a === 'esc'){ veEdCancel(); return; }
+      if(a === 'add'){ const r = veEdApply(true); if(r === li) return veEdOpen(li); VE.model.splice(li + 1, 0, {t:'empty', fresh:true}); VE.edLine = li + 1; veCommit(); return; }
+      if(a === 'del'){ const m = VE.model[li]; if(m && m.t === 'lyric' && m.chords.length && !confirm('למחוק את השורה עם האקורדים שלה?')) return; VE.edLine = null; VE.edVal = null; VE.model.splice(li, 1); veCommit(); return; }
+      return;
+    }
+    if(e.target.closest('.ve-edrow, .ve-start')) return;
     const tp = e.target.closest('.ve-pick[data-kind]');
     if(tp){
       const b = e.target.closest('button'); if(!b) return;
