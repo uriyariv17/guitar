@@ -812,6 +812,24 @@ th.g-name:hover .pg-g-acts, .pg-g-acts:focus-within{ opacity:1; }
 
 /* Payments & pricing */
 .lead-list{ display:grid; gap:8px; margin-top:8px; }
+.dg-list{ display:grid; gap:4px; }
+#th-degs .chk{ display:inline-flex; gap:4px; align-items:center; font-size:.9rem; }
+.dg-gh{ margin:10px 0 2px; font-size:.95rem; color:var(--ink-2); }
+.dg-row{ display:grid; grid-template-columns:64px 64px minmax(60px, 1fr) auto auto; align-items:center; gap:10px; padding:5px 10px; border:1px solid var(--line); border-radius:10px; background:var(--surface); }
+.dg-row.out{ border-color:color-mix(in srgb, var(--orange) 45%, var(--line)); }
+.dg-lab{ font-size:1.15rem; color:var(--blue); text-align:start; }
+.dg-row.out .dg-lab{ color:var(--orange); }
+.dg-lab .dq{ font-size:.68em; vertical-align:super; margin-inline-start:1px; }
+.dg-lab .doff{ font-size:.85em; margin-inline-start:1px; }
+.dg-ch{ font-weight:600; color:var(--ink-2); }
+.dg-bar{ height:8px; border-radius:4px; background:color-mix(in srgb, var(--blue) 10%, transparent); overflow:hidden; }
+.dg-bar i{ display:block; height:100%; background:var(--blue); border-radius:4px; }
+.dg-n{ font-size:.85rem; white-space:nowrap; }
+.dg-acts{ display:flex; gap:2px; }
+.dg-songs{ grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:6px; padding:4px 0 2px; }
+.dg-song{ cursor:pointer; border:1px solid var(--line); }
+.dg-song:hover{ border-color:var(--blue); }
+@media (max-width:640px){ .dg-row{ grid-template-columns:56px 1fr auto; } .dg-bar{ display:none; } .dg-n{ grid-column:1 / -1; order:5; } }
 .yc-badge{ display:inline-block; min-width:18px; padding:0 5px; margin-inline-start:4px; border-radius:9px; background:var(--orange); color:#fff; font-size:.75em; line-height:18px; text-align:center; }
 .cand.yc-new{ border-color:color-mix(in srgb, var(--orange) 55%, var(--line)); }
 .cand.yc-no{ opacity:.65; }
@@ -1629,6 +1647,7 @@ body.prog-sel-on .sheet .ch[data-c]{ cursor:crosshair; outline:1px dashed #8b5cf
         <div class="key-chords" id="th-chords"></div>
       </div>
       <div class="panel stack" id="th-progs"></div>
+      <div class="panel stack" id="th-degs"></div>
       <div class="info-grid">
         <div class="panel">
           <h3>שמות התווים</h3>
@@ -3029,7 +3048,7 @@ function voicingFor(ch){
 function playChord(ch, when){ const v = voicingFor(ch); v.frets ? strumFrets(v.frets, when) : strumMidi(v.midi, when); }
 /* ================== רצפי אקורדים: סימון בדף שיר, שמירה כדרגות, ספרייה עם דירוג לפי דמיון ================== */
 const PROG = {sel:false, a:null, b:null, sheet:null, ref:null, q:'', playing:null};
-const progs = () => libOf('prog').slice().sort((a, b) => String(b.data.at || '').localeCompare(String(a.data.at || '')));
+const progs = () => libOf('prog').filter(i => !i.data.sys).slice().sort((a, b) => String(b.data.at || '').localeCompare(String(a.data.at || '')));
 const progQ = suf => { const s = String(suf || ''); return /^(dim|°)/.test(s) ? 'dim' : /^(aug|\+)/.test(s) ? 'aug' : /^(m(?!aj)|min|-)/.test(s) ? 'm' : /^sus/.test(s) ? 'sus' : ''; };
 /* אקורד → טוקן ביחס לטוניקה: מרווח, איכות בסיסית, הרחבה ובס */
 function progTok(name, tonic){
@@ -3194,6 +3213,110 @@ function progOpenSong(sg){
   }catch(err){ toast('לא הצלחתי לפתוח את השיר.'); }
 }
 
+/* ===== מאגר הדרגות: כל הדרגות שמופיעות בשירים (מורה, פסנתר, VELVET), כל אחת פעם אחת ===== */
+const DGL = {full:false, q:'', src:{t:true, p:true, v:true}, open:null, showHidden:false};
+function sheetChordNames(text){
+  const out = [];
+  String(text || '').split('\n').forEach(raw => {
+    const line = raw.replace(/\{\{[^{}]*\}\}/g, ' ').replace(/https?:\/\/\S+/g, ' ');
+    const inl = [...line.matchAll(/\[([^\]\s]{1,14})\]/g)].map(m => m[1]).filter(parseChord);
+    (inl.length ? inl : (isChordLine(line) ? line.trim().split(/\s+/).filter(t => parseChord(t) && !NOISE_RE.test(t)) : [])).forEach(t => out.push(t));
+  });
+  return out;
+}
+function degSongs(){
+  const out = [];
+  if(DGL.src.t && T.data) libOf('song').forEach(i => out.push({src:'t', view:'songs', id:i.id, name:i.data.name, sheet:i.data.sheet, key:i.data.key}));
+  if(DGL.src.p && T.data) pSongs().forEach(i => out.push({src:'p', view:'piano', id:i.id, name:i.data.name, sheet:i.data.sheet, key:i.data.key}));
+  if(DGL.src.v && B.member) (B.items || []).filter(i => i.kind === 'bsong').forEach(i => out.push({src:'v', view:'velvet', id:i.id, name:i.data.name, sheet:i.data.sheet, key:i.data.key}));
+  return out.filter(x => String(x.sheet || '').trim());
+}
+const DG_SRC = {t:'השירים שלי', p:'פסנתר', v:'VELVET'};
+const dgQ = q => q === 'sus' ? 'sus4' : q;
+function degScan(){
+  const map = new Map(), keep = DEG.ctx;
+  try{
+    degSongs().forEach(sg => {
+      const k0 = detectKey(sg.sheet, sg.key); if(!k0) return;
+      const ctx = {pc:(k0.pc + (k0.minor && DEG.rel ? 3 : 0)) % 12, minor:k0.minor && !DEG.rel};
+      ctx.tl = String(spellForKey(k0, 0)[ctx.pc] || '')[0] || '';
+      DEG.ctx = ctx;
+      sheetChordNames(sg.sheet).forEach(name => {
+        const c = parseChord(name); if(!c || NOTE_IDX[c.root] == null) return;
+        const r = degOf(c.root); if(!r) return;
+        const q = progQ(c.suf), full = DGL.full;
+        const fl = full ? degLabel(name) : null;
+        const label = full ? fl.t : degTxt(r) + q, html = full ? (fl.html || esc(fl.t)) : degPart(r) + (q ? `<span class="dq">${esc(q)}</span>` : '');
+        const key = (ctx.minor ? 'n:' : 'j:') + label;
+        let e = map.get(key);
+        if(!e){ e = {key, label, html, minor:ctx.minor, out:r.out, iv:(NOTE_IDX[c.root] - ctx.pc + 12) % 12, s:full ? c.suf : dgQ(q), b:full && c.bass && NOTE_IDX[c.bass] != null ? (NOTE_IDX[c.bass] - ctx.pc + 12) % 12 : null, n:0, songs:new Map()}; map.set(key, e); }
+        e.n++;
+        const sk = sg.src + ':' + sg.id, se = e.songs.get(sk) || {sg, n:0}; se.n++; e.songs.set(sk, se);
+      });
+    });
+  } finally { DEG.ctx = keep; }
+  return [...map.values()].sort((a, b) => b.songs.size - a.songs.size || b.n - a.n || a.label.localeCompare(b.label));
+}
+function degHidden(){
+  const it = libOf('prog').find(i => i.data.sys === 'deghide');
+  return {it, set:new Set(it && Array.isArray(it.data.hide) ? it.data.hide : [])};
+}
+async function degSetHidden(set){
+  const {it} = degHidden();
+  await saveItems([{id:it ? it.id : '', kind:'prog', data:{sys:'deghide', name:'דרגות מוסתרות', hide:[...set]}}]);
+}
+function renderDegLib(){
+  const box = $('#th-degs'); if(!box) return;
+  if(!T.data){ box.innerHTML = '<h3>הדרגות בשירים שלי</h3><p class="muted">כאן מופיעות כל הדרגות שיש בשירים שלך, כל אחת פעם אחת, מהנפוצה לנדירה. צריך להיות מחובר כמורה כדי לראות אותן.</p>'; return; }
+  const all = degScan(), hid = degHidden().set, q = DGL.q.trim().toLowerCase();
+  const vis = all.filter(e => !hid.has(e.key)), hidden = all.filter(e => hid.has(e.key));
+  const list = q ? vis.filter(e => (e.label + ' ' + [...e.songs.values()].map(x => x.sg.name).join(' ')).toLowerCase().includes(q)) : vis;
+  const max = Math.max(1, ...vis.map(e => e.songs.size)), nSongs = degSongs().length;
+  const thMin = TH.mode === 'minor';
+  const chordOf = e => { const tonic = progTonicFor({minor:e.minor}); return progChordsIn({toks:[{iv:e.iv, s:e.s, b:e.b}]}, tonic, e.minor)[0]; };
+  const row = e => `<div class="dg-row${e.out ? ' out' : ''}" data-dk="${esc(e.key)}">
+      <b class="dg-lab" dir="ltr">${e.html}</b>
+      <span class="dg-ch" dir="ltr" title="באקורדים של הסולם שבחרת למעלה">${esc(chordOf(e))}</span>
+      <span class="dg-bar" aria-hidden="true"><i style="width:${Math.round(e.songs.size / max * 100)}%"></i></span>
+      <span class="muted dg-n">ב־${e.songs.size} ${e.songs.size === 1 ? 'שיר' : 'שירים'} · ${e.n} פעמים</span>
+      <span class="dg-acts"><button type="button" class="btn small ghost" data-dl="play" title="ניגון">▶</button><button type="button" class="btn small ghost" data-dl="songs" aria-expanded="${DGL.open === e.key}">באילו שירים</button><button type="button" class="btn small ghost danger" data-dl="hide" title="מחיקה מהרשימה">✕</button></span>
+      ${DGL.open === e.key ? `<div class="dg-songs">${[...e.songs.values()].sort((a, b) => b.n - a.n).map(x => `<button type="button" class="chip dg-song" data-dl="open" data-sv="${esc(x.sg.view)}" data-sid="${esc(x.sg.id)}">${esc(x.sg.name || 'בלי שם')} <small class="muted">${DG_SRC[x.sg.src]}${x.n > 1 ? ' · ' + x.n + ' פעמים' : ''}</small></button>`).join('')}</div>` : ''}
+    </div>`;
+  const groups = DEG.rel ? [['', list]] : [['שירים במז׳ור', list.filter(e => !e.minor)], ['שירים במינור', list.filter(e => e.minor)]].filter(g => g[1].length);
+  box.innerHTML = `<div class="spread"><h3>הדרגות בשירים שלי <small class="muted">(${vis.length})</small></h3><input type="search" id="dg-q" placeholder="חיפוש דרגה או שיר" value="${esc(DGL.q)}" style="max-width:220px"></div>
+    <p class="muted" style="margin:0">כל דרגה שמופיעה בשירים מופיעה כאן פעם אחת, מהנפוצה ביותר (בהכי הרבה שירים) לנדירה. נסרקו ${nSongs} שירים עם אקורדים. האקורד שליד כל דרגה מוצג בסולם שבחרת למעלה, ו־▶ מנגן אותו.</p>
+    <div class="row" style="gap:8px">
+      <div class="seg"><button type="button" data-dl="full" data-v="0" aria-pressed="${!DGL.full}">רק הדרגה</button><button type="button" data-dl="full" data-v="1" aria-pressed="${DGL.full}">עם הרחבות ובס</button></div>
+      <button type="button" class="btn small deg-tog" data-dl="rel" aria-pressed="${DEG.rel}" title="שירים במינור נספרים לפי המז׳ור היחסי, וכך כל הדרגות ברשימה אחת">מינור לפי המז׳ור היחסי</button>
+      ${Object.entries(DG_SRC).map(([k, l]) => `<label class="chk"><input type="checkbox" data-dl="src" data-v="${k}" ${DGL.src[k] ? 'checked' : ''}> ${l}</label>`).join('')}
+    </div>
+    ${!B.member && DGL.src.v ? '<p class="muted" style="margin:0;font-size:.85rem">שירי VELVET ייכנסו אחרי התחברות ל־VELVET.</p>' : ''}
+    ${groups.map(([t, l]) => `${t ? `<h4 class="dg-gh">${t}</h4>` : ''}<div class="dg-list">${l.map(row).join('')}</div>`).join('') || `<p class="muted">${all.length ? 'אין דרגות שמתאימות לחיפוש.' : 'לא נמצאו אקורדים בשירים.'}</p>`}
+    ${hidden.length ? `<details class="dg-hid"${DGL.showHidden ? ' open' : ''}><summary>דרגות שמחקת מהרשימה (${hidden.length})</summary><div class="row" style="gap:6px;margin-top:6px">${hidden.map(e => `<span class="chip" data-dk="${esc(e.key)}"><b class="dg-lab" dir="ltr">${e.html}</b>${!DEG.rel ? ` <small class="muted">${e.minor ? 'מינור' : 'מז׳ור'}</small>` : ''} <button type="button" class="lnk" data-dl="unhide">החזרה</button></span>`).join('')}</div></details>` : ''}`;
+}
+async function onDegLib(e){
+  if(e.type === 'input'){ if(e.target.id === 'dg-q'){ DGL.q = e.target.value; const pos = e.target.selectionStart; renderDegLib(); const q = $('#dg-q'); q.focus(); q.setSelectionRange(pos, pos); } return; }
+  if(e.type === 'toggle'){ if(e.target.classList && e.target.classList.contains('dg-hid')) DGL.showHidden = e.target.open; return; }
+  const b = e.target.closest('[data-dl]'); if(!b) return;
+  const a = b.dataset.dl, dk = b.closest('[data-dk]'), key = dk ? dk.dataset.dk : null;
+  if(a === 'src'){ if(e.type !== 'change') return; DGL.src[b.dataset.v] = b.checked; return renderDegLib(); }
+  if(e.type !== 'click') return;
+  if(a === 'full'){ DGL.full = b.dataset.v === '1'; DGL.open = null; return renderDegLib(); }
+  if(a === 'rel'){ DEG.rel = !DEG.rel; try{ localStorage.setItem('pritah.degrel', DEG.rel ? '1' : '0'); }catch(err){} DGL.open = null; return renderDegLib(); }
+  if(a === 'songs'){ DGL.open = DGL.open === key ? null : key; return renderDegLib(); }
+  if(a === 'open') return progOpenSong({view:b.dataset.sv, id:b.dataset.sid});
+  const e0 = degScan().find(x => x.key === key);
+  if(a === 'play' && e0){ const tonic = progTonicFor({minor:e0.minor}); progPlay(progChordsIn({toks:[{iv:e0.iv, s:e0.s, b:e0.b}]}, tonic, e0.minor)); }
+  if(a === 'hide' || a === 'unhide'){
+    const set = degHidden().set;
+    if(a === 'hide'){ if(!confirm(`למחוק את הדרגה ${e0 ? e0.label : ''} מהרשימה? (השירים עצמם לא משתנים, ואפשר להחזיר אותה בהמשך)`)) return; set.add(key); } else set.delete(key);
+    if(DGL.open === key) DGL.open = null;
+    try{ await degSetHidden(set); }catch(err){ toast('השמירה נכשלה.'); }
+    renderDegLib();
+  }
+}
+['click', 'input', 'change'].forEach(t => document.addEventListener(t, e => { if(e.target.closest && e.target.closest('#th-degs')) onDegLib(e); }));
+document.addEventListener('toggle', e => { if(e.target.closest && e.target.closest('#th-degs')) onDegLib(e); }, true);
 document.addEventListener('click', e => { if(e.target.closest('#th-progs')) onProgLib(e); });
 document.addEventListener('input', e => { if(e.target.closest('#th-progs')) onProgLib(e); });
 function renderTheory(){
@@ -3205,7 +3328,7 @@ function renderTheory(){
   $$('#th-mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === TH.mode));
   const chords = diatonic();
   $('#th-chords').innerHTML = chords.map((c, i) => `<button class="kc" data-i="${i}" aria-label="אקורד ${esc(c.name)}"><small>${c.rn}</small><b>${esc(c.name)}</b></button>`).join('');
-  renderProgLib();
+  renderProgLib(); renderDegLib();
 }
 let progTimers = [];
 function playProg(k){
