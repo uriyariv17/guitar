@@ -3058,7 +3058,7 @@ function progTok(name, tonic){
 }
 function progLabelOf(p){
   // תווית דרגות ביחס לסולם שבו נשמר הרצף (מינור: 1m 6 7…)
-  const keep = DEG.ctx; DEG.ctx = {pc:0, minor:!!p.minor};
+  const keep = DEG.ctx; DEG.ctx = {pc:p.minor ? 3 : 0, minor:false};
   const out = p.toks.map(t => { const nm = NOTES[t.iv] + t.s + (t.b != null ? '/' + NOTES[t.b] : ''); return degLabel(nm).t; });
   DEG.ctx = keep; return out;
 }
@@ -3238,7 +3238,7 @@ function degScan(){
   try{
     degSongs().forEach(sg => {
       const k0 = detectKey(sg.sheet, sg.key); if(!k0) return;
-      const ctx = {pc:(k0.pc + (k0.minor && DEG.rel ? 3 : 0)) % 12, minor:k0.minor && !DEG.rel};
+      const ctx = {pc:(k0.pc + (k0.minor ? 3 : 0)) % 12, minor:false};
       ctx.tl = String(spellForKey(k0, 0)[ctx.pc] || '')[0] || '';
       DEG.ctx = ctx;
       sheetChordNames(sg.sheet).forEach(name => {
@@ -3282,17 +3282,16 @@ function renderDegLib(){
       <span class="dg-acts"><button type="button" class="btn small ghost" data-dl="play" title="ניגון">▶</button><button type="button" class="btn small ghost" data-dl="songs" aria-expanded="${DGL.open === e.key}">באילו שירים</button><button type="button" class="btn small ghost danger" data-dl="hide" title="מחיקה מהרשימה">✕</button></span>
       ${DGL.open === e.key ? `<div class="dg-songs">${[...e.songs.values()].sort((a, b) => b.n - a.n).map(x => `<button type="button" class="chip dg-song" data-dl="open" data-sv="${esc(x.sg.view)}" data-sid="${esc(x.sg.id)}">${esc(x.sg.name || 'בלי שם')} <small class="muted">${DG_SRC[x.sg.src]}${x.n > 1 ? ' · ' + x.n + ' פעמים' : ''}</small></button>`).join('')}</div>` : ''}
     </div>`;
-  const groups = DEG.rel ? [['', list]] : [['שירים במז׳ור', list.filter(e => !e.minor)], ['שירים במינור', list.filter(e => e.minor)]].filter(g => g[1].length);
+  const groups = [['', list]];
   box.innerHTML = `<div class="spread"><h3>הדרגות בשירים שלי <small class="muted">(${vis.length})</small></h3><input type="search" id="dg-q" placeholder="חיפוש דרגה או שיר" value="${esc(DGL.q)}" style="max-width:220px"></div>
-    <p class="muted" style="margin:0">כל דרגה שמופיעה בשירים מופיעה כאן פעם אחת, מהנפוצה ביותר (בהכי הרבה שירים) לנדירה. נסרקו ${nSongs} שירים עם אקורדים. האקורד שליד כל דרגה מוצג בסולם שבחרת למעלה, ו־▶ מנגן אותו.</p>
+    <p class="muted" style="margin:0">כל דרגה שמופיעה בשירים מופיעה כאן פעם אחת (שירים במינור נספרים לפי המז׳ור היחסי), מהנפוצה ביותר (בהכי הרבה שירים) לנדירה. נסרקו ${nSongs} שירים עם אקורדים. האקורד שליד כל דרגה מוצג בסולם שבחרת למעלה, ו־▶ מנגן אותו.</p>
     <div class="row" style="gap:8px">
       <div class="seg"><button type="button" data-dl="full" data-v="0" aria-pressed="${!DGL.full}">רק הדרגה</button><button type="button" data-dl="full" data-v="1" aria-pressed="${DGL.full}">עם הרחבות ובס</button></div>
-      <button type="button" class="btn small deg-tog" data-dl="rel" aria-pressed="${DEG.rel}" title="שירים במינור נספרים לפי המז׳ור היחסי, וכך כל הדרגות ברשימה אחת">מינור לפי המז׳ור היחסי</button>
       ${Object.entries(DG_SRC).map(([k, l]) => `<label class="chk"><input type="checkbox" data-dl="src" data-v="${k}" ${DGL.src[k] ? 'checked' : ''}> ${l}</label>`).join('')}
     </div>
     ${!B.member && DGL.src.v ? '<p class="muted" style="margin:0;font-size:.85rem">שירי VELVET ייכנסו אחרי התחברות ל־VELVET.</p>' : ''}
     ${groups.map(([t, l]) => `${t ? `<h4 class="dg-gh">${t}</h4>` : ''}<div class="dg-list">${l.map(row).join('')}</div>`).join('') || `<p class="muted">${all.length ? 'אין דרגות שמתאימות לחיפוש.' : 'לא נמצאו אקורדים בשירים.'}</p>`}
-    ${hidden.length ? `<details class="dg-hid"${DGL.showHidden ? ' open' : ''}><summary>דרגות שמחקת מהרשימה (${hidden.length})</summary><div class="row" style="gap:6px;margin-top:6px">${hidden.map(e => `<span class="chip" data-dk="${esc(e.key)}"><b class="dg-lab" dir="ltr">${e.html}</b>${!DEG.rel ? ` <small class="muted">${e.minor ? 'מינור' : 'מז׳ור'}</small>` : ''} <button type="button" class="lnk" data-dl="unhide">החזרה</button></span>`).join('')}</div></details>` : ''}`;
+    ${hidden.length ? `<details class="dg-hid"${DGL.showHidden ? ' open' : ''}><summary>דרגות שמחקת מהרשימה (${hidden.length})</summary><div class="row" style="gap:6px;margin-top:6px">${hidden.map(e => `<span class="chip" data-dk="${esc(e.key)}"><b class="dg-lab" dir="ltr">${e.html}</b> <button type="button" class="lnk" data-dl="unhide">החזרה</button></span>`).join('')}</div></details>` : ''}`;
 }
 async function onDegLib(e){
   if(e.type === 'input'){ if(e.target.id === 'dg-q'){ DGL.q = e.target.value; const pos = e.target.selectionStart; renderDegLib(); const q = $('#dg-q'); q.focus(); q.setSelectionRange(pos, pos); } return; }
@@ -5361,18 +5360,18 @@ function firstChord(text){
 const LINK_RE = /\{\{([^|{}]{0,60})\|\s*(https?:\/\/[^\s{}]+)\s*\}\}|(https?:\/\/[^\s{}]+)/g;
 const PH_RE = /\u0000(\d+)\u0000/g;
 /* תצוגת דרגות: במקום שם האקורד, הדרגה שלו בסולם של השיר */
-const DEG = {on:(() => { try{ return localStorage.getItem('pritah.deg') === '1'; }catch(e){ return false; } })(), rel:(() => { try{ return localStorage.getItem('pritah.degrel') === '1'; }catch(e){ return false; } })(), ctx:null};
+const DEG = {on:(() => { try{ return localStorage.getItem('pritah.deg') === '1'; }catch(e){ return false; } })(), rel:true, ctx:null}; /* שירים במינור: הדרגות תמיד לפי המז׳ור היחסי (לה מינור = לפי דו מז׳ור) */
 const SCALE_STEPS = {maj:[0, 2, 4, 5, 7, 9, 11], min:[0, 2, 3, 5, 7, 8, 10]};
 function degOf(note){
   const k = DEG.ctx; if(!k || NOTE_IDX[note] == null) return null;
   const iv = (NOTE_IDX[note] - k.pc + 120) % 12, st = SCALE_STEPS[k.minor ? 'min' : 'maj'];
-  /* לפי האות של שם האקורד: Bb בדו מז׳ור הוא 7b, ו־A# הוא 6#. חצי טון: # או b, טון: ## או bb */
+  /* אקורד בתוך הסולם: רק המספר. מחוץ לסולם: # או b אחד, לפי האות של שם האקורד (Bb בדו מז׳ור הוא 7b, A# הוא 6#) */
   const L = 'CDEFGAB', li = L.indexOf(note[0]), ti = k.tl ? L.indexOf(k.tl) : -1;
+  const i = st.indexOf(iv); if(i >= 0) return {d:String(i + 1), acc:'', out:false};
   if(li >= 0 && ti >= 0){
     const dg = (li - ti + 7) % 7, diff = ((iv - st[dg] + 18) % 12) - 6;
-    if(Math.abs(diff) <= 2) return {d:String(dg + 1), acc:diff > 0 ? '#'.repeat(diff) : 'b'.repeat(-diff), out:diff !== 0};
+    if(Math.abs(diff) === 1) return {d:String(dg + 1), acc:diff > 0 ? '#' : 'b', out:true};
   }
-  const i = st.indexOf(iv); if(i >= 0) return {d:String(i + 1), acc:'', out:false};
   if(k.minor ? iv !== 1 : iv === 6){ let lo = 0; st.forEach((v, j) => { if(v < iv) lo = j; }); return {d:String(lo + 1), acc:'#', out:true}; }
   const hi = st.findIndex(v => v > iv); return {d:String(hi + 1), acc:'b', out:true};
 }
@@ -5387,7 +5386,7 @@ function degLabel(name){
   return {t, html, out:r.out || !!(b && b.out)};
 }
 const chordSpan = name => { if(!DEG.ctx) return `<b class="ch" data-c="${esc(name)}">${esc(name)}</b>`; const l = degLabel(name); return `&lrm;<b class="ch deg${l.out ? ' out' : ''}" data-c="${esc(name)}" title="${esc(name)}">${l.html || esc(l.t)}</b>`; };
-const degBtnHTML = () => `<button class="btn small deg-tog" data-deg type="button" aria-pressed="${DEG.on}" title="הצגת דרגת כל אקורד בסולם של השיר">${DEG.on ? 'הצגת אקורדים' : 'הצגת דרגות'}</button><button class="btn small deg-tog" data-degrel type="button" aria-pressed="${DEG.rel}" ${DEG.on ? '' : 'hidden'} title="בשיר במינור: ספירת הדרגות לפי הסולם המז׳ורי היחסי (למשל בלה מינור, Am היא דרגה 6 כמו בדו מז׳ור)">לפי המז׳ור היחסי</button><button class="btn small prog-tog" data-progsel type="button" aria-pressed="${PROG.sel}" title="מסמנים רצף אקורדים בשיר ושומרים אותו כרצף דרגות">סימון רצף</button>`;
+const degBtnHTML = () => `<button class="btn small deg-tog" data-deg type="button" aria-pressed="${DEG.on}" title="הצגת דרגת כל אקורד בסולם של השיר">${DEG.on ? 'הצגת אקורדים' : 'הצגת דרגות'}</button><button class="btn small prog-tog" data-progsel type="button" aria-pressed="${PROG.sel}" title="מסמנים רצף אקורדים בשיר ושומרים אותו כרצף דרגות">סימון רצף</button>`;
 document.addEventListener('click', e => {
   const rel = e.target.closest('[data-degrel]');
   if(!e.target.closest('[data-deg]') && !rel) return;
