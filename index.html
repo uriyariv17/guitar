@@ -1037,7 +1037,7 @@ dialog.inl-dlg form{ max-height:none; overflow:visible; }
 /* .deg הוא גם שם של תגית עגולה (inline-block); בדף מילים זה הפך כל דרגה ל"אי" נפרד והפך את הסדר בשורה מימין לשמאל */
 .sheet .ch.deg{ font-variant-numeric:tabular-nums; display:inline; padding:0; font-size:inherit; border-radius:4px; }
 .sheet .ch.deg .dq{ font-size:.72em; vertical-align:super; line-height:0; margin-inline-start:1px; font-weight:600; }
-.sheet .ch.deg .doff{ font-size:.8em; font-weight:700; margin-inline-end:1px; }
+.sheet .ch.deg .doff{ font-size:.8em; font-weight:700; margin-inline-start:1px; }
 .sheet .ch.deg.out{ background:#ffe066; color:#5a4300; padding:0 3px; border-radius:4px; }
 .deg-tog[aria-pressed="true"]{ background:var(--blue); color:#fff; border-color:var(--blue); }
 .pr-ntools{ margin:10px 0 6px; align-items:center; }
@@ -5243,7 +5243,7 @@ const SCALE_STEPS = {maj:[0, 2, 4, 5, 7, 9, 11], min:[0, 2, 3, 5, 7, 8, 10]};
 function degOf(note){
   const k = DEG.ctx; if(!k || NOTE_IDX[note] == null) return null;
   const iv = (NOTE_IDX[note] - k.pc + 120) % 12, st = SCALE_STEPS[k.minor ? 'min' : 'maj'];
-  /* לפי האות של שם האקורד: Bb בדו מז׳ור הוא b7, ו־A# הוא #6. חצי טון: # או b, טון: ## או bb */
+  /* לפי האות של שם האקורד: Bb בדו מז׳ור הוא 7b, ו־A# הוא 6#. חצי טון: # או b, טון: ## או bb */
   const L = 'CDEFGAB', li = L.indexOf(note[0]), ti = k.tl ? L.indexOf(k.tl) : -1;
   if(li >= 0 && ti >= 0){
     const dg = (li - ti + 7) % 7, diff = ((iv - st[dg] + 18) % 12) - 6;
@@ -5253,8 +5253,8 @@ function degOf(note){
   if(k.minor ? iv !== 1 : iv === 6){ let lo = 0; st.forEach((v, j) => { if(v < iv) lo = j; }); return {d:String(lo + 1), acc:'#', out:true}; }
   const hi = st.findIndex(v => v > iv); return {d:String(hi + 1), acc:'b', out:true};
 }
-const degTxt = r => (r.acc || '') + r.d;
-const degPart = r => (r.acc ? `<span class="doff">${esc(r.acc)}</span>` : '') + esc(r.d);
+const degTxt = r => r.d + (r.acc || '');
+const degPart = r => esc(r.d) + (r.acc ? `<span class="doff">${esc(r.acc)}</span>` : '');
 function degLabel(name){
   const c = parseChord(name); if(!c || !DEG.ctx) return {t:name, out:false};
   const r = degOf(c.root); if(!r) return {t:name, out:false};
