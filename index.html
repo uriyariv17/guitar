@@ -813,6 +813,47 @@ th.g-name:hover .pg-g-acts, .pg-g-acts:focus-within{ opacity:1; }
 /* Payments & pricing */
 .lead-list{ display:grid; gap:8px; margin-top:8px; }
 .dg-list{ display:grid; gap:4px; }
+.ear{ display:grid; gap:12px; padding:14px; border:2px solid color-mix(in srgb, var(--blue) 35%, var(--line)); border-radius:14px; background:color-mix(in srgb, var(--blue) 4%, var(--surface)); }
+.ear-set{ display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; padding-top:8px; font-size:.9rem; }
+.ear-set label{ display:inline-flex; gap:6px; align-items:center; }
+.ear-set select, .ear-set input[type=number]{ width:auto; padding:4px 8px; }
+.ear-cfg summary, .ear-stats summary{ cursor:pointer; font-weight:700; }
+.ear-start{ display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+.ear-head{ display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+.ear-head > span{ margin-inline-end:6px; }
+.ear-slots{ display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
+.ear-slot{ appearance:none; position:relative; min-width:74px; min-height:64px; display:grid; place-items:center; gap:0; padding:8px 10px 6px; border:2px dashed var(--line); border-radius:12px; background:var(--surface); color:var(--ink); font:inherit; cursor:default; transition:transform .12s, box-shadow .12s; }
+.ear-slot b{ font-size:1.35rem; color:var(--blue); }
+.ear-slot small{ color:var(--ink-2); font-weight:600; }
+.ear-slot em{ position:absolute; top:3px; left:7px; font-style:normal; font-size:.7rem; color:var(--ink-2); }
+.ear-slot .dq{ font-size:.7em; vertical-align:super; }
+.ear-slot.cur{ border-style:solid; border-color:var(--blue); }
+.ear-slot.ok{ border-style:solid; border-color:var(--green); background:color-mix(in srgb, var(--green) 10%, var(--surface)); cursor:pointer; }
+.ear-slot.fix{ border-style:solid; border-color:var(--orange); background:color-mix(in srgb, var(--orange) 10%, var(--surface)); cursor:pointer; }
+.ear-slot.gave{ border-style:solid; border-color:var(--red, #c0392b); background:color-mix(in srgb, var(--red, #c0392b) 9%, var(--surface)); cursor:pointer; }
+.ear-slot.playing, .ear-tonic.playing{ transform:translateY(-3px); box-shadow:0 0 0 3px color-mix(in srgb, var(--blue) 45%, transparent); }
+.ear-fb{ margin:0; font-weight:700; text-align:center; }
+.ear-fb.ok{ color:var(--green); } .ear-fb.no{ color:var(--red, #c0392b); }
+.ear-pick{ display:grid; gap:8px; justify-items:center; }
+.ear-pick-t{ font-weight:700; }
+.ear-opts{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
+.ear-opts .btn{ min-width:52px; font-size:1.05rem; }
+.ear-done{ display:flex; gap:14px; align-items:center; justify-content:center; flex-wrap:wrap; font-size:1.1rem; }
+.ear-tiles{ display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:8px; margin-top:10px; }
+.ear-tile{ display:grid; gap:2px; padding:10px 12px; border:1px solid var(--line); border-radius:12px; background:var(--surface); }
+.ear-tile b{ font-size:1.6rem; }
+.ear-tile span{ font-size:.82rem; color:var(--ink-2); }
+.ear-tile em{ font-style:normal; font-weight:700; } .ear-tile em.up{ color:var(--green); } .ear-tile em.down{ color:var(--orange); }
+.ear-chart{ margin-top:12px; display:grid; gap:6px; }
+.ear-ch-t{ font-size:.85rem; color:var(--ink-2); }
+.ear-bars{ display:flex; gap:4px; align-items:flex-end; height:110px; padding-bottom:18px; border-bottom:1px solid var(--line); direction:ltr; }
+.ear-bar{ position:relative; flex:0 1 26px; height:100%; display:flex; align-items:flex-end; }
+.ear-bar i{ display:block; width:100%; background:var(--blue); border-radius:4px 4px 0 0; }
+.ear-bar:hover i{ filter:brightness(1.15); }
+.ear-bar small{ position:absolute; bottom:-17px; left:50%; transform:translateX(-50%); font-size:.62rem; color:var(--ink-2); white-space:nowrap; }
+.ear-cols{ display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:14px; margin-top:12px; }
+.ear-dg{ display:grid; grid-template-columns:52px 1fr auto; gap:8px; align-items:center; padding:3px 0; font-size:.9rem; }
+.ear-cols > div > .ear-dg:has(> span:first-child b){ grid-template-columns:1fr auto; }
 #th-degs .chk{ display:inline-flex; gap:4px; align-items:center; font-size:.9rem; }
 .dg-gh{ margin:10px 0 2px; font-size:.95rem; color:var(--ink-2); }
 .dg-row{ display:grid; grid-template-columns:64px 64px minmax(60px, 1fr) auto auto; align-items:center; gap:10px; padding:5px 10px; border:1px solid var(--line); border-radius:10px; background:var(--surface); }
@@ -3249,7 +3290,7 @@ function degScan(){
         const label = full ? fl.t : degTxt(r) + q, html = full ? (fl.html || esc(fl.t)) : degPart(r) + (q ? `<span class="dq">${esc(q)}</span>` : '');
         const key = (ctx.minor ? 'n:' : 'j:') + label;
         let e = map.get(key);
-        if(!e){ e = {key, label, html, minor:ctx.minor, out:r.out, iv:(NOTE_IDX[c.root] - ctx.pc + 12) % 12, s:full ? c.suf : dgQ(q), b:full && c.bass && NOTE_IDX[c.bass] != null ? (NOTE_IDX[c.bass] - ctx.pc + 12) % 12 : null, n:0, songs:new Map()}; map.set(key, e); }
+        if(!e){ e = {key, label, html, rl:degTxt(r), bq:q, minor:ctx.minor, out:r.out, iv:(NOTE_IDX[c.root] - ctx.pc + 12) % 12, s:full ? c.suf : dgQ(q), b:full && c.bass && NOTE_IDX[c.bass] != null ? (NOTE_IDX[c.bass] - ctx.pc + 12) % 12 : null, n:0, songs:new Map()}; map.set(key, e); }
         e.n++;
         const sk = sg.src + ':' + sg.id, se = e.songs.get(sk) || {sg, n:0}; se.n++; e.songs.set(sk, se);
       });
@@ -3284,6 +3325,8 @@ function renderDegLib(){
     </div>`;
   const groups = [['', list]];
   box.innerHTML = `<div class="spread"><h3>הדרגות בשירים שלי <small class="muted">(${vis.length})</small></h3><input type="search" id="dg-q" placeholder="חיפוש דרגה או שיר" value="${esc(DGL.q)}" style="max-width:220px"></div>
+    <div class="row" style="gap:8px"><button type="button" class="btn ${EAR.open ? '' : 'primary'} small" data-ea="toggle" aria-expanded="${EAR.open}">🎧 ${EAR.open ? 'סגירת משחק השמיעה' : 'משחק שמיעה: לזהות רצפים מהדרגות שלי'}</button></div>
+    <div id="th-ear"${EAR.open ? '' : ' hidden'}></div>
     <p class="muted" style="margin:0">כל דרגה שמופיעה בשירים מופיעה כאן פעם אחת (שירים במינור נספרים לפי המז׳ור היחסי), מהנפוצה ביותר (בהכי הרבה שירים) לנדירה. נסרקו ${nSongs} שירים עם אקורדים. האקורד שליד כל דרגה מוצג בסולם שבחרת למעלה, ו־▶ מנגן אותו.</p>
     <div class="row" style="gap:8px">
       <div class="seg"><button type="button" data-dl="full" data-v="0" aria-pressed="${!DGL.full}">רק הדרגה</button><button type="button" data-dl="full" data-v="1" aria-pressed="${DGL.full}">עם הרחבות ובס</button></div>
@@ -3292,8 +3335,204 @@ function renderDegLib(){
     ${!B.member && DGL.src.v ? '<p class="muted" style="margin:0;font-size:.85rem">שירי VELVET ייכנסו אחרי התחברות ל־VELVET.</p>' : ''}
     ${groups.map(([t, l]) => `${t ? `<h4 class="dg-gh">${t}</h4>` : ''}<div class="dg-list">${l.map(row).join('')}</div>`).join('') || `<p class="muted">${all.length ? 'אין דרגות שמתאימות לחיפוש.' : 'לא נמצאו אקורדים בשירים.'}</p>`}
     ${hidden.length ? `<details class="dg-hid"${DGL.showHidden ? ' open' : ''}><summary>דרגות שמחקת מהרשימה (${hidden.length})</summary><div class="row" style="gap:6px;margin-top:6px">${hidden.map(e => `<span class="chip" data-dk="${esc(e.key)}"><b class="dg-lab" dir="ltr">${e.html}</b> <button type="button" class="lnk" data-dl="unhide">החזרה</button></span>`).join('')}</div></details>` : ''}`;
+  earRender();
+}
+/* ===== משחק שמיעה: רצף אקראי מתוך הדרגות שלי, מנחשים דרגה ואז הרמוניה ===== */
+const EAR = Object.assign({open:false, inst:'piano', key:'rand', bpm:80, beats:2, len:4, top:0, intro:true, smart:true, round:null, timers:[]}, (() => { try{ return JSON.parse(localStorage.getItem('pritah.ear') || '{}'); }catch(e){ return {}; } })(), {round:null, timers:[], open:false});
+const EAR_Q = [['', 'מז׳ור'], ['m', 'מינור'], ['dim', 'מוקטן'], ['aug', 'מוגדל'], ['sus', 'מושהה']];
+const EAR_IV = {'':[0, 4, 7], m:[0, 3, 7], dim:[0, 3, 6], aug:[0, 4, 8], sus:[0, 5, 7]};
+const EAR_KEYS = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
+function earPrefs(){ try{ const {inst, key, bpm, beats, len, top, intro, smart} = EAR; localStorage.setItem('pritah.ear', JSON.stringify({inst, key, bpm, beats, len, top, intro, smart})); }catch(e){} }
+function earPool(){
+  const keep = DGL.full; DGL.full = false;
+  let all; try{ all = degScan(); } finally { DGL.full = keep; }
+  const hid = degHidden().set;
+  const list = all.filter(e => !hid.has(e.key));
+  return EAR.top ? list.slice(0, EAR.top) : list;
+}
+/* --- הסטטיסטיקה נשמרת בשרת (פריט מערכת בספריית הרצפים), כך שהיא זמינה בכל מכשיר --- */
+function earStItem(){ return libOf('prog').find(i => i.data.sys === 'eartrain'); }
+function earSt(){
+  if(!EAR.st){ const it = earStItem(), d = it ? it.data : {}; EAR.st = {deg:Object.assign({}, d.deg), conf:Object.assign({}, d.conf), days:Object.assign({}, d.days), rounds:(d.rounds || []).slice()}; }
+  return EAR.st;
+}
+let earSaveT = null;
+function earSave(now){
+  clearTimeout(earSaveT);
+  const go = async () => { const it = earStItem(), st = earSt(); try{ await saveItems([{id:it ? it.id : '', kind:'prog', data:{sys:'eartrain', name:'אימון שמיעה', deg:st.deg, conf:st.conf, days:st.days, rounds:st.rounds.slice(-300)}}]); }catch(e){} };
+  if(now) go(); else earSaveT = setTimeout(go, 2500);
+}
+const earDay = () => new Date().toLocaleDateString('en-CA');
+function earRecord(ch, first){
+  const st = earSt(), d = st.deg[ch.label] || (st.deg[ch.label] = {n:0, ok:0, root:0});
+  d.n++; if(first.ok) d.ok++; if(first.root) d.root++;
+  const day = st.days[earDay()] || (st.days[earDay()] = {n:0, ok:0, r:0}); day.n++; if(first.ok) day.ok++;
+  earSave();
+}
+function earConf(actual, guess){ const st = earSt(), k = actual + '>' + guess; st.conf[k] = (st.conf[k] || 0) + 1; }
+/* --- צליל --- */
+function earVoice(pc, q, inst, prev){
+  const iv = EAR_IV[q] || EAR_IV[''], center = inst === 'guitar' ? 58 : 65;
+  let best = null;
+  for(let inv = 0; inv < 3; inv++) for(let oct = -1; oct <= 1; oct++){
+    const ns = iv.map((x, i) => 48 + pc + x + (i < inv ? 12 : 0) + oct * 12);
+    const avg = ns.reduce((a, b) => a + b, 0) / ns.length;
+    const cost = Math.abs(avg - (prev || center)) + (prev ? Math.abs(avg - center) * .5 : 0);
+    if(!best || cost < best.cost) best = {ns, cost, avg};
+  }
+  const bass = (inst === 'guitar' ? 40 : 36) + ((pc - (inst === 'guitar' ? 4 : 0) + 12) % 12);
+  return {notes:[bass].concat(best.ns.sort((a, b) => a - b)), avg:best.avg};
+}
+function earPlayChord(pc, q, dur, prev){
+  const v = earVoice(pc, q, EAR.inst, prev);
+  if(EAR.inst === 'guitar') strumMidi(v.notes.concat(v.notes[v.notes.length - 2] + 12));
+  else { const t = ac().currentTime + .03; v.notes.forEach((m, i) => pianoTone(m, t + i * .01, Math.max(.6, dur), i ? .14 : .18)); }
+  return v.avg;
+}
+function earStop(){ EAR.timers.forEach(clearTimeout); EAR.timers = []; earMarkPlaying(-1); }
+function earMarkPlaying(i){ $$('#th-ear .ear-slot').forEach((el, k) => el.classList.toggle('playing', k === i)); const t = $('#th-ear .ear-tonic'); if(t) t.classList.toggle('playing', i === -2); }
+function earPlaySeq(list, withIntro){
+  earStop();
+  if(EAR.inst === 'piano' && SAMP.state === 'idle') loadPianoSamples();
+  const R = EAR.round, slot = EAR.beats * 60 / EAR.bpm;
+  const steps = (withIntro ? [{pc:R.tonic, q:'', i:-2}, null] : []).concat(list.map(i => ({pc:(R.tonic + R.prog[i].iv) % 12, q:R.prog[i].bq, i})));
+  let prev = null;
+  steps.forEach((st, k) => { EAR.timers.push(setTimeout(() => { if(!st){ earMarkPlaying(-1); return; } earMarkPlaying(st.i); prev = earPlayChord(st.pc, st.q, slot, prev); }, k * slot * 1000)); });
+  EAR.timers.push(setTimeout(() => earMarkPlaying(-1), steps.length * slot * 1000));
+}
+/* --- משחק --- */
+function earNew(){
+  const pool = earPool(); if(pool.length < 2){ toast('צריך לפחות 2 דרגות ברשימה כדי לשחק.'); return; }
+  const st = earSt(), w = e => { let x = Math.sqrt(e.songs.size); if(EAR.smart){ const d = st.deg[e.label]; x *= d && d.n >= 2 ? 1 + 2.5 * (1 - d.ok / d.n) : 1.6; } return x; };
+  const prog = [];
+  for(let i = 0; i < EAR.len; i++){
+    const cand = pool.filter(e => !prog.length || e.key !== prog[prog.length - 1].key), tot = cand.reduce((a, e) => a + w(e), 0);
+    let r = Math.random() * tot, pick = cand[cand.length - 1];
+    for(const e of cand){ r -= w(e); if(r <= 0){ pick = e; break; } }
+    prog.push(pick);
+  }
+  const tonic = EAR.key === 'rand' ? Math.floor(Math.random() * 12) : EAR_KEYS.indexOf(EAR.key);
+  EAR.round = {prog, tonic, idx:0, stage:'root', miss:{root:0, qual:0}, res:[], fb:null, roots:[...new Map(pool.map(e => [e.rl, e.iv])).entries()].sort((a, b) => a[1] - b[1] || a[0].localeCompare(b[0])).map(x => x[0]), at:new Date().toISOString()};
+  earRender(); earPlaySeq(prog.map((_, i) => i), EAR.intro);
+}
+function earFinishChord(ok, gaveUp){
+  const R = EAR.round, ch = R.prog[R.idx];
+  const first = {ok:ok && !R.miss.root && !R.miss.qual, root:!R.miss.root && !gaveUp};
+  R.res.push({ok:first.ok, gaveUp:!!gaveUp, miss:R.miss.root + R.miss.qual});
+  earRecord(ch, first);
+  R.idx++; R.stage = 'root'; R.miss = {root:0, qual:0};
+  if(R.idx >= R.prog.length){
+    const st = earSt(), nOk = R.res.filter(x => x.ok).length;
+    st.rounds.push({at:R.at, len:R.prog.length, ok:nOk, key:EAR_KEYS[R.tonic], bpm:EAR.bpm, top:EAR.top});
+    const day = st.days[earDay()] || (st.days[earDay()] = {n:0, ok:0, r:0}); day.r = (day.r || 0) + 1;
+    earSave(true);
+  }
+}
+function earGuess(kind, v){
+  const R = EAR.round; if(!R || R.idx >= R.prog.length) return;
+  const ch = R.prog[R.idx], slot = EAR.beats * 60 / EAR.bpm;
+  if(kind === 'root'){
+    if(v === ch.rl){ R.stage = 'qual'; R.fb = {ok:true, t:`נכון, דרגה ${v}! עכשיו בוחרים את ההרמוניה.`}; }
+    else { R.miss.root++; earConf(ch.rl, v); R.fb = {ok:false, t:`לא ${v}. נסו שוב.`}; }
+  } else {
+    if(v === ch.bq){ R.fb = {ok:true, t:`נכון! ${ch.label}`}; earPlayChord((R.tonic + ch.iv) % 12, ch.bq, slot); earFinishChord(true); }
+    else { R.miss.qual++; earConf(ch.label, ch.rl + v); R.fb = {ok:false, t:`לא ${ch.rl}${v || ' (מז׳ור)'}. נסו שוב.`}; }
+  }
+  earRender();
+}
+function earStatsHTML(){
+  const st = earSt(), degs = Object.entries(st.deg), tot = degs.reduce((a, [, d]) => a + d.n, 0);
+  if(!tot) return '<p class="muted">עוד אין נתונים. אחרי כמה רצפים יופיעו כאן אחוזי ההצלחה, הדרגות שהכי קשות לך וההתקדמות לאורך זמן.</p>';
+  const ok = degs.reduce((a, [, d]) => a + d.ok, 0), pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+  const days = Object.entries(st.days).sort((a, b) => a[0].localeCompare(b[0]));
+  const since = n => { const d = new Date(); d.setDate(d.getDate() - n); return d.toLocaleDateString('en-CA'); };
+  const sum = (from, to) => days.filter(([k]) => k > from && k <= to).reduce((a, [, d]) => ({n:a.n + d.n, ok:a.ok + d.ok}), {n:0, ok:0});
+  const w1 = sum(since(7), earDay()), w0 = sum(since(14), since(7));
+  let streak = 0; { const d = new Date(); if(!st.days[earDay()]) d.setDate(d.getDate() - 1); while(st.days[d.toLocaleDateString('en-CA')]){ streak++; d.setDate(d.getDate() - 1); } }
+  const trend = w1.n && w0.n ? pct(w1.ok, w1.n) - pct(w0.ok, w0.n) : null;
+  const last = days.slice(-21);
+  const rated = degs.filter(([, d]) => d.n >= 3).map(([l, d]) => ({l, n:d.n, p:pct(d.ok, d.n), r:pct(d.root, d.n)}));
+  const weak = rated.slice().sort((a, b) => a.p - b.p || b.n - a.n).slice(0, 6), strong = rated.slice().sort((a, b) => b.p - a.p || b.n - a.n).slice(0, 4);
+  const conf = Object.entries(st.conf).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  return `<div class="ear-tiles">
+      <div class="ear-tile"><b>${pct(ok, tot)}%</b><span>הצלחה בניסיון הראשון</span></div>
+      <div class="ear-tile"><b>${w1.n ? pct(w1.ok, w1.n) + '%' : '-'}</b><span>ב־7 הימים האחרונים${trend != null ? ` <em class="${trend >= 0 ? 'up' : 'down'}">${trend >= 0 ? '▲' : '▼'} ${Math.abs(trend)}%</em>` : ''}</span></div>
+      <div class="ear-tile"><b>${tot}</b><span>אקורדים זוהו · ${st.rounds.length} רצפים</span></div>
+      <div class="ear-tile"><b>${streak}</b><span>${streak === 1 ? 'יום' : 'ימים'} ברצף של תרגול</span></div>
+    </div>
+    <div class="ear-chart" role="img" aria-label="אחוז הצלחה בניסיון הראשון בכל יום תרגול">
+      <span class="ear-ch-t">הצלחה בניסיון הראשון, לפי יום תרגול</span>
+      <div class="ear-bars">${last.map(([k, d]) => `<span class="ear-bar" title="${k.split('-').reverse().join('.')}: ${pct(d.ok, d.n)}% (${d.ok} מתוך ${d.n})"><i style="height:${Math.max(4, pct(d.ok, d.n))}%"></i><small>${Number(k.slice(8))}/${Number(k.slice(5, 7))}</small></span>`).join('')}</div>
+    </div>
+    <div class="ear-cols">
+      <div><b>הכי קשות לך</b>${weak.length ? weak.map(x => `<div class="ear-dg"><span dir="ltr">${esc(x.l)}</span><span class="dg-bar"><i style="width:${x.p}%"></i></span><span class="muted">${x.p}% · ${x.n} פעמים</span></div>`).join('') : '<p class="muted">צריך לפחות 3 פעמים לכל דרגה.</p>'}</div>
+      <div><b>הכי חזקות</b>${strong.map(x => `<div class="ear-dg"><span dir="ltr">${esc(x.l)}</span><span class="dg-bar"><i style="width:${x.p}%"></i></span><span class="muted">${x.p}%</span></div>`).join('') || '<p class="muted">-</p>'}</div>
+      <div><b>בלבולים נפוצים</b>${conf.length ? conf.map(([k, n]) => { const [a, g] = k.split('>'); return `<div class="ear-dg"><span>שמעת <b dir="ltr">${esc(a)}</b> וענית <b dir="ltr">${esc(g)}</b></span><span class="muted">${n} פעמים</span></div>`; }).join('') : '<p class="muted">אין עדיין.</p>'}</div>
+    </div>
+    <button type="button" class="lnk" data-ea="reset" style="font-size:.85rem">איפוס הנתונים</button>`;
+}
+function earRender(){
+  const box = $('#th-ear'); if(!box) return;
+  if(!EAR.open){ box.hidden = true; return; }
+  box.hidden = false;
+  const R = EAR.round, pool = earPool(), done = R && R.idx >= R.prog.length;
+  const sel = (k, opts) => `<select data-ea="set" data-k="${k}">${opts.map(([v, l]) => `<option value="${v}" ${String(EAR[k]) === String(v) ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
+  const settings = `<div class="ear-set">
+      <label>כלי <div class="seg"><button type="button" data-ea="inst" data-v="piano" aria-pressed="${EAR.inst === 'piano'}">🎹 פסנתר</button><button type="button" data-ea="inst" data-v="guitar" aria-pressed="${EAR.inst === 'guitar'}">🎸 גיטרה</button></div></label>
+      <label>סולם ${sel('key', [['rand', 'אקראי']].concat(EAR_KEYS.map(k => [k, k])))}</label>
+      <label>קצב <input type="number" data-ea="set" data-k="bpm" min="30" max="220" value="${EAR.bpm}" style="width:70px"> BPM</label>
+      <label>פעמות לאקורד ${sel('beats', [[1, '1'], [2, '2'], [3, '3'], [4, '4']])}</label>
+      <label>אורך הרצף ${sel('len', [2, 3, 4, 5, 6, 8].map(n => [n, n + ' אקורדים']))}</label>
+      <label>מאילו דרגות ${sel('top', [[0, `כל הרשימה (${pool.length})`], [3, '3 הנפוצות'], [5, '5 הנפוצות'], [7, '7 הנפוצות'], [10, '10 הנפוצות'], [15, '15 הנפוצות']])}</label>
+      <label class="chk"><input type="checkbox" data-ea="set" data-k="intro" ${EAR.intro ? 'checked' : ''}> קודם להשמיע את הטוניקה (1)</label>
+      <label class="chk"><input type="checkbox" data-ea="set" data-k="smart" ${EAR.smart ? 'checked' : ''}> תרגול חכם: יותר מהדרגות שקשות לי</label>
+    </div>`;
+  let game = '';
+  if(!R) game = `<div class="ear-start"><button type="button" class="btn primary" data-ea="new">▶ רצף חדש</button><span class="muted">המחשב מגריל ${EAR.len} אקורדים מתוך ${pool.length} הדרגות, ומנגן אותם. מנחשים כל אקורד לפי הסדר: קודם הדרגה, ואז ההרמוניה.</span></div>`;
+  else {
+    const ch = R.prog[R.idx];
+    game = `<div class="ear-head"><span>סולם: <b dir="ltr">${EAR_KEYS[R.tonic]}</b></span><button type="button" class="btn small ear-tonic" data-ea="tonic">טוניקה (1)</button><button type="button" class="btn small" data-ea="replay">🔁 כל הרצף</button>${!done ? `<button type="button" class="btn small" data-ea="one">▶ רק האקורד הנוכחי</button><button type="button" class="btn small ghost" data-ea="give">ויתור על האקורד</button>` : ''}<button type="button" class="btn small ghost" data-ea="stop">■ עצירה</button></div>
+      <div class="ear-slots" dir="ltr">${R.prog.map((e, i) => { const r = R.res[i]; return `<button type="button" class="ear-slot${i === R.idx && !done ? ' cur' : ''}${r ? (r.ok ? ' ok' : r.gaveUp ? ' gave' : ' fix') : ''}" data-ea="slot" data-i="${i}" title="${r ? 'לחיצה משמיעה את האקורד' : ''}">${r ? `<b>${e.html}</b><small dir="ltr">${esc(chordName(R.tonic, e))}</small>` : i === R.idx && !done && R.stage === 'qual' ? `<b>${esc(e.rl)}<span class="dq">?</span></b>` : '<b>?</b>'}<em>${i + 1}</em></button>`; }).join('')}</div>
+      ${R.fb ? `<p class="ear-fb ${R.fb.ok ? 'ok' : 'no'}">${R.fb.ok ? '✓' : '✗'} ${esc(R.fb.t)}</p>` : ''}
+      ${done ? (() => { const n = R.res.filter(x => x.ok).length; return `<div class="ear-done"><b>${n === R.prog.length ? '🎉 מושלם! ' : ''}${n} מתוך ${R.prog.length} בניסיון הראשון</b><button type="button" class="btn primary" data-ea="new">▶ רצף חדש</button></div>`; })()
+        : R.stage === 'root' ? `<div class="ear-pick"><span class="ear-pick-t">אקורד ${R.idx + 1}: מה הדרגה?</span><div class="ear-opts" dir="ltr">${R.roots.map(r => `<button type="button" class="btn" data-ea="root" data-v="${esc(r)}">${esc(r)}</button>`).join('')}</div></div>`
+        : `<div class="ear-pick"><span class="ear-pick-t">דרגה ${esc(ch.rl)}: איזו הרמוניה?</span><div class="ear-opts">${EAR_Q.map(([v, l]) => `<button type="button" class="btn" data-ea="qual" data-v="${v}"><b dir="ltr">${esc(ch.rl)}${v === 'sus' ? 'sus4' : v}</b> ${l}</button>`).join('')}</div></div>`}`;
+  }
+  box.innerHTML = `<div class="ear">
+    <h4 style="margin:0">🎧 משחק שמיעה</h4>
+    ${pool.length < 2 ? '<p class="muted">צריך לפחות 2 דרגות ברשימה כדי לשחק.</p>' : game}
+    <details class="ear-cfg"${R && !done ? '' : ' open'}><summary>הגדרות</summary>${settings}</details>
+    <details class="ear-stats"><summary>📈 ההתקדמות שלי</summary>${earStatsHTML()}</details>
+  </div>`;
+  const sd = box.querySelector('.ear-stats'); if(EAR.statsOpen) sd.open = true;
+  sd.addEventListener('toggle', () => { EAR.statsOpen = sd.open; });
+}
+const chordName = (tonic, e) => { const sp = spellForKey({pc:tonic, minor:false}, 0); return sp[(tonic + e.iv) % 12] + (e.bq === 'sus' ? 'sus4' : e.bq); };
+function earEvent(e, b){
+  const a = b.dataset.ea;
+  if(a === 'set'){
+    if(e.type !== 'change') return;
+    const k = b.dataset.k; EAR[k] = b.type === 'checkbox' ? b.checked : (['key'].includes(k) ? b.value : Number(b.value) || 0);
+    if(k === 'bpm') EAR.bpm = clamp(EAR.bpm || 80, 30, 220);
+    earPrefs(); if(k !== 'bpm') earRender(); return;
+  }
+  if(e.type !== 'click') return;
+  const R = EAR.round, slot = EAR.beats * 60 / EAR.bpm;
+  if(a === 'toggle'){ EAR.open = !EAR.open; if(!EAR.open) earStop(); b.setAttribute('aria-expanded', EAR.open); b.classList.toggle('primary', !EAR.open); b.textContent = '🎧 ' + (EAR.open ? 'סגירת משחק השמיעה' : 'משחק שמיעה: לזהות רצפים מהדרגות שלי'); return earRender(); }
+  if(a === 'inst'){ EAR.inst = b.dataset.v; earPrefs(); if(EAR.inst === 'piano' && SAMP.state === 'idle') loadPianoSamples(); return earRender(); }
+  if(a === 'new') return earNew();
+  if(a === 'reset'){ if(!confirm('לאפס את כל נתוני ההתקדמות במשחק השמיעה?')) return; EAR.st = {deg:{}, conf:{}, days:{}, rounds:[]}; earSave(true); return earRender(); }
+  if(!R) return;
+  if(a === 'stop') return earStop();
+  if(a === 'replay') return earPlaySeq(R.prog.map((_, i) => i), false);
+  if(a === 'tonic'){ earStop(); earMarkPlaying(-2); earPlayChord(R.tonic, '', slot); return; }
+  if(a === 'one') return earPlaySeq([R.idx], false);
+  if(a === 'slot'){ const i = +b.dataset.i; if(R.res[i]) earPlaySeq([i], false); return; }
+  if(a === 'give'){ const ch = R.prog[R.idx]; R.fb = {ok:false, t:`זה היה ${ch.label}.`}; earPlayChord((R.tonic + ch.iv) % 12, ch.bq, slot); earFinishChord(false, true); return earRender(); }
+  if(a === 'root' || a === 'qual') return earGuess(a, b.dataset.v);
 }
 async function onDegLib(e){
+  const ea = e.target.closest && e.target.closest('[data-ea]'); if(ea){ if(e.type !== 'input') earEvent(e, ea); return; }
   if(e.type === 'input'){ if(e.target.id === 'dg-q'){ DGL.q = e.target.value; const pos = e.target.selectionStart; renderDegLib(); const q = $('#dg-q'); q.focus(); q.setSelectionRange(pos, pos); } return; }
   if(e.type === 'toggle'){ if(e.target.classList && e.target.classList.contains('dg-hid')) DGL.showHidden = e.target.open; return; }
   const b = e.target.closest('[data-dl]'); if(!b) return;
