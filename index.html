@@ -6560,6 +6560,8 @@ function noteHTML_old(n){
     ${n.data.lineText && n.data.orphan ? `<div class="muted bnote-q">“\u2068${esc(n.data.lineText)}\u2069”</div>` : ''}
     <div class="bnote-t">${esc(n.data.text)}</div></div>`;
 }
+/* המפתח של שורה בשביל הערות: המילים, ובשורה של אקורדים בלבד (למשל סולו) - האקורדים */
+const noteLineKey = raw => plainLine(raw) || (String(raw || '').match(/\[([^\]\s]{1,14})\]/g) || []).map(x => x.slice(1, -1)).join(' ');
 const plainLine = t => String(t || '').replace(/\{\{[^{}]*\}\}/g, '').replace(/https?:\/\/\S+/g, '').replace(/\[([^\]\s]{1,14})\]/g, '').trim();
 function bandDetailsHTML(d, isNew){
   const rec = d.recordings || {};
@@ -7184,8 +7186,8 @@ function renderBandSong(){
   notes.forEach(n => {
     n.data.orphan = false;
     if(n.data.line === undefined || n.data.line < 0){ n._at = -1; return; }
-    if(plainLine(lines[n.data.line]) === n.data.lineText) n._at = n.data.line;
-    else { const j = lines.findIndex(l => plainLine(l) === n.data.lineText); n._at = j; if(j < 0) n.data.orphan = true; }
+    if(noteLineKey(lines[n.data.line]) === n.data.lineText) n._at = n.data.line;
+    else { const j = lines.findIndex(l => noteLineKey(l) === n.data.lineText); n._at = j; if(j < 0) n.data.orphan = true; }
   });
   if(d.sheet && d.sheet.trim()){
     const {html, used} = renderSheetHTML(d.sheet, B.viewShift, d.key);
@@ -7226,7 +7228,7 @@ async function onBandMain(e){
     if(qln){
       if(!qln.isConnected) qln = $(`#vb-sheet .ln[data-l="${qln.dataset.l}"]`);
       const raw = String(bGet(B.songId).data.sheet || '').split('\n')[Number(qln.dataset.l)];
-      if(qln && plainLine(raw)) qnOpen(null, qln, qnIndexAt(qln, e.clientX, e.clientY), e.clientX, e.clientY);
+      if(qln && noteLineKey(raw)) qnOpen(null, qln, qnIndexAt(qln, e.clientX, e.clientY), e.clientX, e.clientY);
       return;
     }
   }
@@ -8442,8 +8444,8 @@ function yRenderNotes(s){
   notes.forEach(n => {
     n.data.orphan = false;
     if(n.data.line === undefined || n.data.line < 0){ n._at = -1; return; }
-    if(plainLine(lines[n.data.line]) === n.data.lineText) n._at = n.data.line;
-    else { const j = lines.findIndex(l => plainLine(l) === n.data.lineText); n._at = j; if(j < 0) n.data.orphan = true; }
+    if(noteLineKey(lines[n.data.line]) === n.data.lineText) n._at = n.data.line;
+    else { const j = lines.findIndex(l => noteLineKey(l) === n.data.lineText); n._at = j; if(j < 0) n.data.orphan = true; }
   });
   Y.byLine = {};
   if(el){
@@ -8488,7 +8490,7 @@ function snApply(sel, songId, sheetText, render){
   const lines = String(sheetText || '').split('\n'), by = {};
   snFor(songId).forEach(n => {
     let at = -1;
-    if(plainLine(lines[n.data.line]) === n.data.lineText) at = n.data.line; else at = lines.findIndex(l => plainLine(l) === n.data.lineText);
+    if(noteLineKey(lines[n.data.line]) === n.data.lineText) at = n.data.line; else at = lines.findIndex(l => noteLineKey(l) === n.data.lineText);
     if(at >= 0) (by[at] = by[at] || []).push(n);
   });
   Object.keys(by).forEach(li => {
@@ -8551,7 +8553,11 @@ document.addEventListener('click', e => {
 let NOTE_CTX = 'band';
 /* ===== חץ מעל נקודה מדויקת בשורה (למשל "כאן נכנס הברייק") ===== */
 function lnTextNodes(ln){
-  const chordLine = ln.classList.contains('chords'), out = [];
+  const out0 = lnTextNodes0(ln, ln.classList.contains('chords'));
+  return out0.map(t => t.nodeValue).join('').trim() ? out0 : lnTextNodes0(ln, true);
+}
+function lnTextNodes0(ln, chordLine){
+  const out = [];
   const w = document.createTreeWalker(ln, NodeFilter.SHOW_TEXT, {acceptNode:t => t.parentElement.closest('.nmk') || (!chordLine && t.parentElement.closest('.ch')) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT});
   for(let t; (t = w.nextNode());) out.push(t);
   return out;
@@ -8575,8 +8581,9 @@ function nmkApply(root, notes){
   const lines = [...root.querySelectorAll('.ln')];
   notes.forEach(n => {
     if(n.data.pos == null || n.data.pos < 0 || !n.data.lineText) return;
-    const want = String(n.data.lineText).replace(/\s+/g, ' ').trim();
-    const ln = lines.find(l => lnPlain(l).replace(/\s+/g, ' ').trim() === want); if(!ln) return;
+    const want = String(n.data.lineText).replace(/\s+/g, '');
+    const at = n._at >= 0 ? root.querySelector(`.ln[data-l="${n._at}"]`) : null, same = l => lnPlain(l).replace(/\s+/g, '') === want;
+    const ln = (at && same(at) ? at : null) || lines.find(same) || at; if(!ln) return;
     nmkInsert(ln, n.data.pos, n.data.tag || '', n.data.color, n.id);
   });
 }
@@ -8637,7 +8644,7 @@ function qnOpen(n, ln, pos, x, y){
   if(!el){ el = document.createElement('div'); el.id = 'qn'; el.className = 'qn'; document.body.appendChild(el); qnWire(el); }
   el.innerHTML = qnHTML(); el.hidden = false; el.dir = 'rtl';
   const li = Number(ln.dataset.l), raw = String(bGet(B.songId).data.sheet || '').split('\n')[li];
-  Object.assign(QN, {open:true, item:n, li, lineText:n ? n.data.lineText : plainLine(raw), pos:n ? n.data.pos : pos, color:n ? n.data.color || 'orange' : (B.lastColor || 'orange'), vis:n ? n.data.visibility || 'all' : (B.lastVis || 'all'), to:n ? (n.data.to || []).slice() : (B.lastTo || []).slice()});
+  Object.assign(QN, {open:true, item:n, li, lineText:n ? n.data.lineText : noteLineKey(raw), pos:n ? n.data.pos : pos, color:n ? n.data.color || 'orange' : (B.lastColor || 'orange'), vis:n ? n.data.visibility || 'all' : (B.lastVis || 'all'), to:n ? (n.data.to || []).slice() : (B.lastTo || []).slice()});
   if(!n){ const had = ln.classList.contains('has-nmk'); nmkInsert(ln, pos, '', QN.color); if(!had) ln.classList.remove('has-nmk'); const m = ln.querySelector('.nmk:not([data-nid])'); if(m) m.classList.add('qn-tmp'); } /* בלי ריווח נוסף לשורה: שום דבר לא זז */
   ln.classList.add('qn-ln');
   $('#qn-in').value = n ? n.data.text || n.data.tag || '' : '';
