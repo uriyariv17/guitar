@@ -813,6 +813,8 @@ th.g-name:hover .pg-g-acts, .pg-g-acts:focus-within{ opacity:1; }
 /* Payments & pricing */
 .lead-list{ display:grid; gap:8px; margin-top:8px; }
 .dg-list{ display:grid; gap:4px; }
+.pg-lyr{ font-size:.9rem; color:var(--ink-2); font-style:italic; }
+.pn-prev{ display:grid; gap:2px; padding:10px 12px; border:1px dashed var(--line); border-radius:10px; min-height:46px; }
 .ear{ display:grid; gap:12px; padding:14px; border:2px solid color-mix(in srgb, var(--blue) 35%, var(--line)); border-radius:14px; background:color-mix(in srgb, var(--blue) 4%, var(--surface)); }
 .ear-set{ display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; padding-top:8px; font-size:.9rem; }
 .ear-set label{ display:inline-flex; gap:6px; align-items:center; }
@@ -839,6 +841,19 @@ th.g-name:hover .pg-g-acts, .pg-g-acts:focus-within{ opacity:1; }
 .ear-opts{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
 .ear-opts .btn{ min-width:52px; font-size:1.05rem; }
 .ear-done{ display:flex; gap:14px; align-items:center; justify-content:center; flex-wrap:wrap; font-size:1.1rem; }
+.ear-inc{ margin-top:10px; }
+.ear-inc summary{ cursor:pointer; font-weight:700; }
+.ear-inc-b{ display:grid; gap:8px; padding-top:8px; }
+.ear-inc-cols{ display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:16px; }
+.ear-inc-acts{ font-size:.85rem; margin:2px 0 4px; }
+.ear-inc-list{ display:grid; gap:2px; max-height:220px; overflow:auto; padding:6px 8px; border:1px solid var(--line); border-radius:10px; background:var(--surface); }
+.ear-inc-list.off{ opacity:.45; pointer-events:none; }
+.ear-inc-list .chk{ display:flex; gap:6px; align-items:center; font-size:.9rem; }
+.ear-tempo{ display:inline-flex; gap:3px; align-items:center; margin-inline-start:auto; font-size:.9rem; }
+.ear-tempo input{ width:62px; padding:3px 6px; text-align:center; }
+.ear-quote{ display:grid; gap:6px; padding:12px 14px; border:1px solid var(--line); border-radius:12px; background:var(--surface); }
+.ear-q-sheet{ font-size:16px; margin:0; }
+.ear-q-k{ font-size:.85rem; }
 .ear-tiles{ display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:8px; margin-top:10px; }
 .ear-tile{ display:grid; gap:2px; padding:10px 12px; border:1px solid var(--line); border-radius:12px; background:var(--surface); }
 .ear-tile b{ font-size:1.6rem; }
@@ -3216,6 +3231,7 @@ function progRowHTML(it, s, mini){
   return `<div class="pg-row${mini ? ' mini' : ''}" data-pid="${esc(it.id)}">
     ${s != null ? `<span class="pg-sim" style="--s:${Math.round(s * 100)}">${Math.round(s * 100)}%</span>` : ''}
     <div class="pg-body"><div class="pg-top"><b class="pg-name" dir="auto">${esc(d.name || '')}</b><span class="pg-deg" dir="ltr">${esc(progLabelOf(d).join('  '))}</span></div>
+    ${d.lyric ? `<div class="pg-lyr" dir="auto">"${esc(d.lyric)}"</div>` : ''}
     <div class="pg-sub"><span dir="ltr">${esc((d.chords || []).join('  '))}</span> · ${d.song && d.song.name ? `${d.song.id ? `<button type="button" class="lnk" data-pg="open">${esc(d.song.name)}</button>` : esc(d.song.name)}` : 'בלי שיר'} · סולם מקורי <bdi dir="ltr">${esc(d.key || '')}</bdi>${d.note ? ` · <i dir="auto">${esc(d.note)}</i>` : ''}</div>
     ${mini ? '' : (() => { const t = progTonicFor(d); return `<div class="pg-in">בסולם <bdi dir="ltr">${esc(spellForKey({pc:t, minor:!!d.minor}, 0)[t] + (d.minor ? 'm' : ''))}</bdi>: <b dir="ltr">${esc(progChordsIn(d, t, d.minor).join('  '))}</b></div>`; })()}</div>
     ${mini ? '' : `<div class="pg-acts"><button type="button" class="btn small" data-pg="play" aria-label="השמעה">▶</button><button type="button" class="btn ghost small" data-pg="sim">דומים לזה</button><button type="button" class="btn ghost small" data-pg="ren">שינוי שם</button><button type="button" class="btn ghost small danger" data-pg="del" aria-label="מחיקה">✕</button></div>`}
@@ -3228,11 +3244,83 @@ function renderProgLib(){
   let list = all.map(it => ({it, s:ref ? (it.id === ref.id ? 2 : progSim(ref.data, it.data)) : null}));
   if(q) list = list.filter(x => [x.it.data.name, x.it.data.song && x.it.data.song.name, (x.it.data.chords || []).join(' '), progLabelOf(x.it.data).join(' '), x.it.data.note].join(' ').toLowerCase().includes(q));
   if(ref) list.sort((a, b) => b.s - a.s);
-  box.innerHTML = `<div class="spread"><h3>הרצפים שלי <small class="muted">(${all.length})</small></h3><input type="search" id="pg-q" placeholder="חיפוש לפי שם, שיר, אקורד או דרגות" value="${esc(PROG.q)}" style="max-width:280px"></div>
-    <p class="muted" style="margin:0">מסמנים רצף בדף של שיר בכפתור "סימון רצף" (ליד "הצגת דרגות"), ושומרים. ${all.length ? `האקורדים בשורה התחתונה של כל רצף מוצגים בסולם שבחרת למעלה.` : ''}</p>
+  box.innerHTML = `<div class="spread"><h3>הרצפים שלי <small class="muted">(${all.length})</small></h3><div class="row" style="gap:8px"><button type="button" class="btn primary small" data-pgn="new">+ רצף חדש</button><input type="search" id="pg-q" placeholder="חיפוש לפי שם, שיר, אקורד או דרגות" value="${esc(PROG.q)}" style="max-width:260px"></div></div>
+    <p class="muted" style="margin:0">מסמנים רצף בדף של שיר בכפתור "סימון רצף" (ליד "הצגת דרגות"), או מוסיפים ידנית ב"+ רצף חדש", גם משיר שלא נמצא באתר. ${all.length ? `האקורדים בשורה התחתונה של כל רצף מוצגים בסולם שבחרת למעלה.` : ''}</p>
     ${ref ? `<div class="pg-refbar">ממוין לפי דמיון ל: <b dir="ltr">${esc(progLabelOf(ref.data).join('  '))}</b> ${ref.data.name ? `(${esc(ref.data.name)})` : ''}<button type="button" class="lnk" data-pg="unref">ביטול המיון</button></div>` : ''}
     <div class="pg-list">${list.map(x => progRowHTML(x.it, ref && x.it.id !== ref.id ? x.s : null)).join('') || '<p class="muted">עוד אין רצפים שמורים.</p>'}</div>`;
 }
+/* ---- הוספת רצף ידנית: אקורדים (C G Am F) או דרגות (1 5 6m 4), עם שיר מהאתר או שם של שיר שלא באתר ---- */
+const PG_DEG_RE = /^([b#]?)([1-7])([b#]?)(.*)$/;
+function pgParseInput(txt, keyStr){
+  const toks0 = String(txt || '').replace(/[|,–-]+/g, ' ').trim().split(/\s+/).filter(Boolean);
+  if(!toks0.length) return {err:'כתבו אקורדים או דרגות.'};
+  const MAJ = [0, 2, 4, 5, 7, 9, 11];
+  if(toks0.every(t => PG_DEG_RE.test(t) && !parseChord(t))){
+    const toks = toks0.map(t => { const m = t.match(PG_DEG_RE), acc = (m[1] || m[3]) === '#' ? 1 : (m[1] || m[3]) === 'b' ? -1 : 0; let suf = m[4] || ''; if(suf === 'sus') suf = 'sus4'; return {iv:(MAJ[+m[2] - 1] + acc + 12) % 12, q:progQ(suf), s:suf, b:null}; });
+    const sp = spellForKey({pc:0, minor:false}, 0);
+    return {toks, minor:false, key:'C', chords:toks.map(t => sp[t.iv] + t.s), mode:'deg'};
+  }
+  const bad = toks0.filter(t => !parseChord(t)); if(bad.length) return {err:`לא הבנתי: ${bad.join(' ')}. כותבים אקורדים (C G Am F) או דרגות (1 5 6m 4), עם רווח ביניהם.`};
+  const k0 = keyStr ? detectKey('', keyStr) : detectKey('[' + toks0.join('] [') + ']', '');
+  if(!k0) return {err:'לא הצלחתי לזהות סולם. בחרו סולם.'};
+  const toks = toks0.map(n => progTok(n, k0.pc)).filter(Boolean);
+  return {toks, minor:!!k0.minor, key:keyLabel(k0, 0), chords:toks0, mode:'ch', auto:!keyStr};
+}
+function pgAllSongs(){
+  const out = [];
+  if(T.data){ libOf('song').forEach(i => out.push({name:i.data.name, artist:i.data.artist || '', view:'songs', id:i.id, sheet:i.data.sheet, key:i.data.key})); pSongs().forEach(i => out.push({name:i.data.name, artist:'', view:'piano', id:i.id, sheet:i.data.sheet, key:i.data.key})); }
+  if(B.member) (B.items || []).filter(i => i.kind === 'bsong').forEach(i => out.push({name:i.data.name, artist:i.data.artist || '', view:'velvet', id:i.id, sheet:i.data.sheet, key:i.data.key}));
+  return out;
+}
+function pgNewOpen(){
+  let dl = $('#dlg-pgnew');
+  if(!dl){
+    dl = document.createElement('dialog'); dl.id = 'dlg-pgnew'; document.body.appendChild(dl);
+    dl.addEventListener('input', () => pgNewPreview());
+    dl.addEventListener('change', () => pgNewPreview());
+    dl.addEventListener('click', async e => {
+      if(e.target === dl) return dl.close();
+      const b = e.target.closest('[data-pn]'); if(!b) return;
+      if(b.dataset.pn === 'close') dl.close();
+      if(b.dataset.pn === 'play'){ const r = pgParseInput($('#pn-in').value, $('#pn-key').value); if(r.toks){ const t = r.mode === 'deg' ? 0 : detectKey('', r.key).pc; progPlay(progChordsIn(r, t, r.minor)); } }
+      if(b.dataset.pn === 'save'){
+        const r = pgParseInput($('#pn-in').value, $('#pn-key').value);
+        if(r.err){ $('#pn-err').textContent = r.err; return; }
+        const nm = $('#pn-song').value.trim(), hit = nm && pgAllSongs().find(x => x.name.trim() === nm);
+        const d = {toks:r.toks, minor:r.minor, key:r.key, chords:r.chords, song:hit ? {name:hit.name, artist:hit.artist, view:hit.view, id:hit.id} : {name:nm, artist:$('#pn-artist').value.trim(), view:'', id:''}, name:$('#pn-name').value.trim(), note:$('#pn-note').value.trim(), lyric:$('#pn-lyric').value.trim(), manual:true, at:new Date().toISOString()};
+        try{ await saveItems([{id:'', kind:'prog', data:d}], $('#pn-err')); dl.close(); renderProgLib(); toast('הרצף נשמר.'); }catch(err){}
+      }
+    });
+  }
+  const songs = pgAllSongs();
+  dl.innerHTML = `<div class="ar-dlg"><h3>רצף חדש</h3>
+    <label class="field">אקורדים או דרגות<input id="pn-in" dir="ltr" placeholder="C G Am F   או   1 5 6m 4" autocomplete="off"></label>
+    <label class="field">סולם <small>(לאקורדים בלבד)</small><select id="pn-key"><option value="">זיהוי אוטומטי</option>${KEY_OPTIONS.map(k => `<option value="${k}">${k}</option>`).join('')}</select></label>
+    <div class="pn-prev" id="pn-prev"><span class="muted">כאן תופיע התצוגה המקדימה.</span></div>
+    <div class="two">
+      <label class="field">מאיזה שיר <small>(לא חובה)</small><input id="pn-song" list="pn-songs" placeholder="שיר מהאתר, או כל שם אחר"><datalist id="pn-songs">${[...new Set(songs.map(x => x.name))].map(n => `<option value="${esc(n)}">`).join('')}</datalist></label>
+      <label class="field">אמן <small>(לא חובה)</small><input id="pn-artist" maxlength="60"></label>
+    </div>
+    <p class="muted" id="pn-songmsg" style="margin:-6px 0 0;font-size:.85rem"></p>
+    <label class="field">השורה מהשיר <small>(לא חובה, מופיעה בסוף המשחק)</small><input id="pn-lyric" dir="auto" maxlength="160" placeholder="המילים שעליהן מנגנים את הרצף"></label>
+    <div class="two">
+      <label class="field">שם לרצף <small>(לא חובה)</small><input id="pn-name" maxlength="60"></label>
+      <label class="field">הערה <small>(לא חובה)</small><input id="pn-note" maxlength="200"></label>
+    </div>
+    <p class="err" id="pn-err"></p>
+    <div class="row"><button type="button" class="btn primary" data-pn="save">שמירה</button><button type="button" class="btn" data-pn="play">▶ השמעה</button><button type="button" class="btn ghost" data-pn="close">ביטול</button></div></div>`;
+  dl.showModal(); $('#pn-in').focus();
+}
+function pgNewPreview(){
+  const r = pgParseInput($('#pn-in').value, $('#pn-key').value), box = $('#pn-prev');
+  $('#pn-err').textContent = '';
+  if(!$('#pn-in').value.trim()) box.innerHTML = '<span class="muted">כאן תופיע התצוגה המקדימה.</span>';
+  else if(r.err) box.innerHTML = `<span class="muted">${esc(r.err)}</span>`;
+  else box.innerHTML = `<b dir="ltr" class="pd-deg">${esc(progLabelOf(r).join('  '))}</b><span dir="ltr" class="pd-ch">${esc(r.chords.join('  '))}</span><span class="muted">${r.mode === 'deg' ? 'דרגות (מוצג בדו מז׳ור)' : `סולם: <bdi dir="ltr">${esc(r.key)}</bdi>${r.auto ? ' (זוהה אוטומטית)' : ''}`}</span>`;
+  const nm = $('#pn-song').value.trim(), hit = nm && pgAllSongs().find(x => x.name.trim() === nm);
+  $('#pn-songmsg').textContent = !nm ? '' : hit ? '✓ השיר נמצא באתר, הרצף יקושר אליו.' : 'השיר לא נמצא באתר. יישמר רק השם.';
+}
+document.addEventListener('click', e => { if(e.target.closest('[data-pgn="new"]')) pgNewOpen(); });
 async function onProgLib(e){
   if(e.type === 'input'){ if(e.target.id === 'pg-q'){ PROG.q = e.target.value; const pos = e.target.selectionStart; renderProgLib(); const q = $('#pg-q'); q.focus(); q.setSelectionRange(pos, pos); } return; }
   const b = e.target.closest('[data-pg]'); if(!b) return;
@@ -3338,11 +3426,119 @@ function renderDegLib(){
   earRender();
 }
 /* ===== משחק שמיעה: רצף אקראי מתוך הדרגות שלי, מנחשים דרגה ואז הרמוניה ===== */
-const EAR = Object.assign({open:false, inst:'piano', key:'rand', bpm:80, beats:2, len:4, top:0, intro:true, smart:true, round:null, timers:[]}, (() => { try{ return JSON.parse(localStorage.getItem('pritah.ear') || '{}'); }catch(e){ return {}; } })(), {round:null, timers:[], open:false});
+const EAR = Object.assign({open:false, src:'songs', inst:'piano', key:'rand', bpm:80, beats:2, len:4, top:0, intro:true, smart:true, round:null, timers:[]}, (() => { try{ return JSON.parse(localStorage.getItem('pritah.ear') || '{}'); }catch(e){ return {}; } })(), {round:null, timers:[], open:false});
 const EAR_Q = [['', 'מז׳ור'], ['m', 'מינור'], ['dim', 'מוקטן'], ['aug', 'מוגדל'], ['sus', 'מושהה']];
 const EAR_IV = {'':[0, 4, 7], m:[0, 3, 7], dim:[0, 3, 6], aug:[0, 4, 8], sus:[0, 5, 7]};
 const EAR_KEYS = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
-function earPrefs(){ try{ const {inst, key, bpm, beats, len, top, intro, smart} = EAR; localStorage.setItem('pritah.ear', JSON.stringify({inst, key, bpm, beats, len, top, intro, smart})); }catch(e){} }
+const EAR_CFG_KEYS = ['src', 'inst', 'key', 'bpm', 'beats', 'len', 'top', 'intro', 'smart', 'inc'];
+const EAR_INC0 = () => ({songs:true, mine:true, t:true, p:true, v:true, exS:[], exP:[]});
+if(!EAR.inc) EAR.inc = EAR_INC0();
+function earCfg(){ const o = {}; EAR_CFG_KEYS.forEach(k => { o[k] = EAR[k]; }); return o; }
+function earPrefs(){ try{ localStorage.setItem('pritah.ear', JSON.stringify(earCfg())); }catch(e){} if(T.data){ earSt().cfg = earCfg(); earSave(); } }
+/* ההגדרות נשמרות גם בשרת, כך שהן זהות בטלפון ובמחשב */
+function earLoadCfg(){
+  if(EAR.cfgLoaded || !T.data) return; EAR.cfgLoaded = true;
+  const it = earStItem(), c = it && it.data.cfg; if(!c) return;
+  EAR_CFG_KEYS.forEach(k => { if(c[k] !== undefined) EAR[k] = c[k]; });
+  EAR.inc = Object.assign(EAR_INC0(), EAR.inc || {});
+  try{ localStorage.setItem('pritah.ear', JSON.stringify(earCfg())); }catch(e){}
+}
+const earSongKey = sg => sg.view + ':' + sg.id;
+function earIncSongs(){ const I = EAR.inc, ex = new Set(I.exS || []); return pgAllSongs().map(sg => Object.assign(sg, {src:sg.view === 'songs' ? 't' : sg.view === 'piano' ? 'p' : 'v'})).filter(sg => String(sg.sheet || '').trim()); }
+function earGameSongs(){ const I = EAR.inc, ex = new Set(I.exS || []); return I.songs ? earIncSongs().filter(sg => I[sg.src] && !ex.has(earSongKey(sg))) : []; }
+function earGameProgs(){ const I = EAR.inc, ex = new Set(I.exP || []); return I.mine ? progs().filter(it => !ex.has(it.id)) : []; }
+function earIncHTML(){
+  const I = EAR.inc, q = (EAR.incQ || '').trim().toLowerCase(), exS = new Set(I.exS || []), exP = new Set(I.exP || []);
+  const songs = earIncSongs(), pr = progs();
+  const nS = earGameSongs().length, nP = earGameProgs().length;
+  const sList = songs.filter(sg => I[sg.src] && (!q || String(sg.name).toLowerCase().includes(q)));
+  const pList = pr.filter(it => { const d = it.data; return !q || [d.name, d.song && d.song.name, (d.chords || []).join(' '), progLabelOf(d).join(' ')].join(' ').toLowerCase().includes(q); });
+  return `<details class="ear-inc"${EAR.incOpen ? ' open' : ''}><summary>אילו רצפים נכללים במשחק <small class="muted">(${nS} שירים · ${nP} רצפים)</small></summary>
+    <div class="ear-inc-b">
+      <input type="search" data-ea="incq" placeholder="חיפוש שיר או רצף" value="${esc(EAR.incQ || '')}" style="max-width:240px">
+      <div class="ear-inc-cols">
+        <div>
+          <label class="chk"><input type="checkbox" data-ea="inc" data-k="songs" ${I.songs ? 'checked' : ''}> <b>קטעים מהשירים</b></label>
+          <div class="row" style="gap:10px;margin:4px 0">${Object.entries(DG_SRC).map(([k, l]) => `<label class="chk"><input type="checkbox" data-ea="inc" data-k="${k}" ${I[k] ? 'checked' : ''} ${I.songs ? '' : 'disabled'}> ${l}</label>`).join('')}</div>
+          <div class="ear-inc-acts"><button type="button" class="lnk" data-ea="incall" data-w="s" data-on="1">סימון הכול</button> · <button type="button" class="lnk" data-ea="incall" data-w="s" data-on="0">ניקוי הכול</button></div>
+          <div class="ear-inc-list${I.songs ? '' : ' off'}">${sList.map(sg => `<label class="chk"><input type="checkbox" data-ea="exs" data-v="${esc(earSongKey(sg))}" ${exS.has(earSongKey(sg)) ? '' : 'checked'}> ${esc(sg.name || 'בלי שם')} <small class="muted">${DG_SRC[sg.src]}</small></label>`).join('') || '<p class="muted">אין שירים.</p>'}</div>
+        </div>
+        <div>
+          <label class="chk"><input type="checkbox" data-ea="inc" data-k="mine" ${I.mine ? 'checked' : ''}> <b>הרצפים שלי</b></label>
+          <div class="ear-inc-acts"><button type="button" class="lnk" data-ea="incall" data-w="p" data-on="1">סימון הכול</button> · <button type="button" class="lnk" data-ea="incall" data-w="p" data-on="0">ניקוי הכול</button></div>
+          <div class="ear-inc-list${I.mine ? '' : ' off'}">${pList.map(it => { const d = it.data; return `<label class="chk"><input type="checkbox" data-ea="exp" data-v="${esc(it.id)}" ${exP.has(it.id) ? '' : 'checked'}> <span dir="ltr">${esc(progLabelOf(d).join(' '))}</span> <small class="muted">${esc(d.name || (d.song && d.song.name) || '')}</small></label>`; }).join('') || '<p class="muted">אין רצפים שמורים.</p>'}</div>
+        </div>
+      </div>
+    </div></details>`;
+}
+/* רצפים אמיתיים: קטע של אקורדים רצופים משיר, או רצף שמור מ"הרצפים שלי" */
+function sheetChordSeq(text){
+  const out = [];
+  String(text || '').split('\n').forEach((raw, li) => {
+    const line = raw.replace(/\{\{[^{}]*\}\}/g, ' ').replace(/https?:\/\/\S+/g, ' ');
+    const inl = [...line.matchAll(/\[([^\]\s]{1,14})\]/g)].map(m => m[1]).filter(parseChord);
+    (inl.length ? inl : (isChordLine(line) ? line.trim().split(/\s+/).filter(t => parseChord(t) && !NOISE_RE.test(t)) : [])).forEach(t => { if(NOTE_IDX[parseChord(t).root] != null) out.push({name:t, line:li}); });
+  });
+  return out.filter((c, i) => !i || c.name !== out[i - 1].name);
+}
+function earEntry(name, ctx){
+  const keep = DEG.ctx; DEG.ctx = ctx;
+  try{
+    const c = parseChord(name); if(!c || NOTE_IDX[c.root] == null) return null;
+    const r = degOf(c.root); if(!r) return null;
+    const q = progQ(c.suf), rl = degTxt(r);
+    return {key:'j:' + rl + q, label:rl + q, html:degPart(r) + (q ? `<span class="dq">${esc(q)}</span>` : ''), rl, bq:q, iv:(NOTE_IDX[c.root] - ctx.pc + 12) % 12, out:r.out};
+  } finally { DEG.ctx = keep; }
+}
+const earCtxOf = k0 => { const ctx = {pc:(k0.pc + (k0.minor ? 3 : 0)) % 12, minor:false}; ctx.tl = String(spellForKey(k0, 0)[ctx.pc] || '')[0] || ''; return ctx; };
+function earFindLines(sheet, names){
+  const seq = sheetChordSeq(sheet), norm = n => { const c = parseChord(n); return c ? NOTE_IDX[c.root] + ':' + progQ(c.suf) : n; }, want = names.map(norm);
+  if(!want.length) return null;
+  for(let i = 0; i + want.length <= seq.length; i++) if(want.every((w, j) => norm(seq[i + j].name) === w)) return [seq[i].line, seq[i + want.length - 1].line];
+  return null;
+}
+function earFromSongs(){
+  const songs = earGameSongs(), pr = earGameProgs();
+  if(!songs.length && !pr.length) return null;
+  for(let t = 0; t < 40; t++){
+    const pick = Math.random() * (songs.length + pr.length);
+    if(pick < songs.length){
+      const sg = songs[Math.floor(pick)], k0 = detectKey(sg.sheet, sg.key); if(!k0) continue;
+      const seq = sheetChordSeq(sg.sheet); if(seq.length < EAR.len) continue;
+      const st = Math.floor(Math.random() * (seq.length - EAR.len + 1)), win = seq.slice(st, st + EAR.len), ctx = earCtxOf(k0);
+      const prog = win.map(c => earEntry(c.name, ctx)); if(prog.some(x => !x)) continue;
+      return {prog, from:{name:sg.name, src:DG_SRC[sg.src], view:sg.view, id:sg.id, sheet:sg.sheet, key:sg.key, k0, lines:[win[0].line, win[win.length - 1].line]}};
+    } else {
+      const it = pr[Math.floor(pick - songs.length)], d = it.data; if(!d.toks || d.toks.length < 2) continue;
+      const k0 = {pc:d.minor ? 9 : 0, minor:!!d.minor}, ctx = earCtxOf(k0), names = progChordsIn(d, k0.pc, d.minor).slice(0, 8);
+      const prog = names.map(n => earEntry(n, ctx)); if(prog.some(x => !x)) continue;
+      const from = {name:(d.song && d.song.name) || d.name || 'רצף מהרצפים שלי', src:'הרצפים שלי', progName:d.name, lyric:d.lyric || '', chords:d.chords || [], key:d.key || '', k0:detectKey('', d.key || '') || k0};
+      const sg = d.song && d.song.id && pgAllSongs().find(x => x.id === d.song.id);
+      if(sg){ Object.assign(from, {view:sg.view, id:sg.id}); const ln = sg.sheet && earFindLines(sg.sheet, d.chords || []); if(ln) Object.assign(from, {sheet:sg.sheet, key:sg.key, k0:detectKey(sg.sheet, sg.key) || from.k0, lines:ln}); }
+      return {prog, from};
+    }
+  }
+  return null;
+}
+function earQuoteHTML(R){
+  const f = R.from; if(!f) return '';
+  const k0 = f.k0, ctx = k0 ? earCtxOf(k0) : null;
+  const shift = ctx && !R.quoteOrig ? ((R.tonic - ctx.pc + 18) % 12) - 6 : 0;
+  let txt = '';
+  if(f.sheet && f.lines){
+    const L = String(f.sheet).split('\n'), a = f.lines[0]; let b = f.lines[1];
+    if(isChordLine(L[b] || '') && L[b + 1] != null && L[b + 1].trim() && !isChordLine(L[b + 1])) b++;
+    txt = L.slice(a, Math.min(b + 1, a + 8)).join('\n');
+  } else txt = (f.chords || []).join('   ') + (f.lyric ? '\n' + f.lyric : '');
+  const keepOn = DEG.on; DEG.on = false;
+  let html = ''; try{ html = renderSheetHTML(txt, shift, f.key || (k0 ? keyLabel(k0, 0) : '')).html; } finally { DEG.on = keepOn; }
+  const origKey = k0 ? keyLabel(k0, 0) : '';
+  return `<div class="ear-quote">
+    <div class="ear-q-h">🎵 מתוך: <b dir="auto">${esc(f.name)}</b> <small class="muted">${esc(f.src)}${f.progName && f.progName !== f.name ? ' · ' + esc(f.progName) : ''}</small>${f.id ? ` <button type="button" class="lnk" data-ea="opensong">פתיחת השיר</button>` : ''}</div>
+    <div class="sheet ear-q-sheet" dir="${sheetDirOf(txt, '')}">${html}</div>
+    ${origKey ? `<div class="ear-q-k"><span class="muted">${R.quoteOrig ? `בסולם המקורי (${esc(origKey)})` : `בסולם של המשחק (${esc(EAR_KEYS[R.tonic])})`}</span> · <button type="button" class="lnk" data-ea="qkey">${R.quoteOrig ? `להציג בסולם של המשחק (${esc(EAR_KEYS[R.tonic])})` : `להציג בסולם המקורי (${esc(origKey)})`}</button></div>` : ''}
+  </div>`;
+}
 function earPool(){
   const keep = DGL.full; DGL.full = false;
   let all; try{ all = degScan(); } finally { DGL.full = keep; }
@@ -3353,13 +3549,13 @@ function earPool(){
 /* --- הסטטיסטיקה נשמרת בשרת (פריט מערכת בספריית הרצפים), כך שהיא זמינה בכל מכשיר --- */
 function earStItem(){ return libOf('prog').find(i => i.data.sys === 'eartrain'); }
 function earSt(){
-  if(!EAR.st){ const it = earStItem(), d = it ? it.data : {}; EAR.st = {deg:Object.assign({}, d.deg), conf:Object.assign({}, d.conf), days:Object.assign({}, d.days), rounds:(d.rounds || []).slice()}; }
+  if(!EAR.st){ const it = earStItem(), d = it ? it.data : {}; EAR.st = {deg:Object.assign({}, d.deg), conf:Object.assign({}, d.conf), days:Object.assign({}, d.days), rounds:(d.rounds || []).slice(), cfg:d.cfg || null}; }
   return EAR.st;
 }
 let earSaveT = null;
 function earSave(now){
   clearTimeout(earSaveT);
-  const go = async () => { const it = earStItem(), st = earSt(); try{ await saveItems([{id:it ? it.id : '', kind:'prog', data:{sys:'eartrain', name:'אימון שמיעה', deg:st.deg, conf:st.conf, days:st.days, rounds:st.rounds.slice(-300)}}]); }catch(e){} };
+  const go = async () => { const it = earStItem(), st = earSt(); try{ await saveItems([{id:it ? it.id : '', kind:'prog', data:{sys:'eartrain', name:'אימון שמיעה', deg:st.deg, conf:st.conf, days:st.days, rounds:st.rounds.slice(-300), cfg:st.cfg || earCfg()}}]); }catch(e){} };
   if(now) go(); else earSaveT = setTimeout(go, 2500);
 }
 const earDay = () => new Date().toLocaleDateString('en-CA');
@@ -3404,15 +3600,16 @@ function earPlaySeq(list, withIntro){
 function earNew(){
   const pool = earPool(); if(pool.length < 2){ toast('צריך לפחות 2 דרגות ברשימה כדי לשחק.'); return; }
   const st = earSt(), w = e => { let x = Math.sqrt(e.songs.size); if(EAR.smart){ const d = st.deg[e.label]; x *= d && d.n >= 2 ? 1 + 2.5 * (1 - d.ok / d.n) : 1.6; } return x; };
-  const prog = [];
-  for(let i = 0; i < EAR.len; i++){
+  let prog = [], from = null;
+  if(EAR.src === 'songs'){ const r = earFromSongs(); if(r){ prog = r.prog; from = r.from; } else toast('לא מצאתי קטע מתאים בשירים, אז הוגרל רצף מהדרגות.'); }
+  if(!prog.length) for(let i = 0; i < EAR.len; i++){
     const cand = pool.filter(e => !prog.length || e.key !== prog[prog.length - 1].key), tot = cand.reduce((a, e) => a + w(e), 0);
     let r = Math.random() * tot, pick = cand[cand.length - 1];
     for(const e of cand){ r -= w(e); if(r <= 0){ pick = e; break; } }
     prog.push(pick);
   }
   const tonic = EAR.key === 'rand' ? Math.floor(Math.random() * 12) : EAR_KEYS.indexOf(EAR.key);
-  EAR.round = {prog, tonic, idx:0, stage:'root', miss:{root:0, qual:0}, res:[], fb:null, roots:[...new Map(pool.map(e => [e.rl, e.iv])).entries()].sort((a, b) => a[1] - b[1] || a[0].localeCompare(b[0])).map(x => x[0]), at:new Date().toISOString()};
+  EAR.round = {prog, from, tonic, idx:0, stage:'root', miss:{root:0, qual:0}, res:[], fb:null, roots:[...new Map(pool.concat(prog).map(e => [e.rl, e.iv])).entries()].sort((a, b) => a[1] - b[1] || a[0].localeCompare(b[0])).map(x => x[0]), at:new Date().toISOString()};
   earRender(); earPlaySeq(prog.map((_, i) => i), EAR.intro);
 }
 function earFinishChord(ok, gaveUp){
@@ -3474,13 +3671,14 @@ function earStatsHTML(){
 function earRender(){
   const box = $('#th-ear'); if(!box) return;
   if(!EAR.open){ box.hidden = true; return; }
+  earLoadCfg();
   box.hidden = false;
   const R = EAR.round, pool = earPool(), done = R && R.idx >= R.prog.length;
   const sel = (k, opts) => `<select data-ea="set" data-k="${k}">${opts.map(([v, l]) => `<option value="${v}" ${String(EAR[k]) === String(v) ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
   const settings = `<div class="ear-set">
       <label>כלי <div class="seg"><button type="button" data-ea="inst" data-v="piano" aria-pressed="${EAR.inst === 'piano'}">🎹 פסנתר</button><button type="button" data-ea="inst" data-v="guitar" aria-pressed="${EAR.inst === 'guitar'}">🎸 גיטרה</button></div></label>
+      <label>מקור הרצפים ${sel('src', [['songs', 'קטעים אמיתיים מהשירים והרצפים שלי'], ['rand', 'הגרלה חופשית מהדרגות']])}</label>
       <label>סולם ${sel('key', [['rand', 'אקראי']].concat(EAR_KEYS.map(k => [k, k])))}</label>
-      <label>קצב <input type="number" data-ea="set" data-k="bpm" min="30" max="220" value="${EAR.bpm}" style="width:70px"> BPM</label>
       <label>פעמות לאקורד ${sel('beats', [[1, '1'], [2, '2'], [3, '3'], [4, '4']])}</label>
       <label>אורך הרצף ${sel('len', [2, 3, 4, 5, 6, 8].map(n => [n, n + ' אקורדים']))}</label>
       <label>מאילו דרגות ${sel('top', [[0, `כל הרשימה (${pool.length})`], [3, '3 הנפוצות'], [5, '5 הנפוצות'], [7, '7 הנפוצות'], [10, '10 הנפוצות'], [15, '15 הנפוצות']])}</label>
@@ -3488,22 +3686,25 @@ function earRender(){
       <label class="chk"><input type="checkbox" data-ea="set" data-k="smart" ${EAR.smart ? 'checked' : ''}> תרגול חכם: יותר מהדרגות שקשות לי</label>
     </div>`;
   let game = '';
-  if(!R) game = `<div class="ear-start"><button type="button" class="btn primary" data-ea="new">▶ רצף חדש</button><span class="muted">המחשב מגריל ${EAR.len} אקורדים מתוך ${pool.length} הדרגות, ומנגן אותם. מנחשים כל אקורד לפי הסדר: קודם הדרגה, ואז ההרמוניה.</span></div>`;
+  if(!R) game = `<div class="ear-start"><button type="button" class="btn primary" data-ea="new">▶ רצף חדש</button><span class="muted">${EAR.src === 'songs' ? `המחשב בוחר קטע של ${EAR.len} אקורדים רצופים מאחד השירים (או רצף מ"הרצפים שלי"), ומנגן אותו.` : `המחשב מגריל ${EAR.len} אקורדים מתוך ${pool.length} הדרגות, ומנגן אותם.`} מנחשים כל אקורד לפי הסדר: קודם הדרגה, ואז ההרמוניה.</span></div>`;
   else {
     const ch = R.prog[R.idx];
-    game = `<div class="ear-head"><span>סולם: <b dir="ltr">${EAR_KEYS[R.tonic]}</b></span><button type="button" class="btn small ear-tonic" data-ea="tonic">טוניקה (1)</button><button type="button" class="btn small" data-ea="replay">🔁 כל הרצף</button>${!done ? `<button type="button" class="btn small" data-ea="one">▶ רק האקורד הנוכחי</button><button type="button" class="btn small ghost" data-ea="give">ויתור על האקורד</button>` : ''}<button type="button" class="btn small ghost" data-ea="stop">■ עצירה</button></div>
+    game = `<div class="ear-head"><span>סולם: <b dir="ltr">${EAR_KEYS[R.tonic]}</b></span><button type="button" class="btn small ear-tonic" data-ea="tonic">טוניקה (1)</button><button type="button" class="btn small" data-ea="replay">🔁 כל הרצף</button>${!done ? `<button type="button" class="btn small" data-ea="one">▶ רק האקורד הנוכחי</button><button type="button" class="btn small ghost" data-ea="give">ויתור על האקורד</button>` : ''}<button type="button" class="btn small ghost" data-ea="stop">■ עצירה</button><button type="button" class="btn small" data-ea="new" title="מגריל רצף אחר במקום הזה">⏭ רצף אחר</button>
+        <span class="ear-tempo">קצב <button type="button" class="btn small ghost" data-ea="bpm" data-d="-5" aria-label="לאט יותר">−</button><input type="number" data-ea="set" data-k="bpm" min="30" max="220" value="${EAR.bpm}" aria-label="BPM"><button type="button" class="btn small ghost" data-ea="bpm" data-d="5" aria-label="מהר יותר">+</button> <small class="muted">BPM</small></span></div>
       <div class="ear-slots" dir="ltr">${R.prog.map((e, i) => { const r = R.res[i]; return `<button type="button" class="ear-slot${i === R.idx && !done ? ' cur' : ''}${r ? (r.ok ? ' ok' : r.gaveUp ? ' gave' : ' fix') : ''}" data-ea="slot" data-i="${i}" title="${r ? 'לחיצה משמיעה את האקורד' : ''}">${r ? `<b>${e.html}</b><small dir="ltr">${esc(chordName(R.tonic, e))}</small>` : i === R.idx && !done && R.stage === 'qual' ? `<b>${esc(e.rl)}<span class="dq">?</span></b>` : '<b>?</b>'}<em>${i + 1}</em></button>`; }).join('')}</div>
       ${R.fb ? `<p class="ear-fb ${R.fb.ok ? 'ok' : 'no'}">${R.fb.ok ? '✓' : '✗'} ${esc(R.fb.t)}</p>` : ''}
-      ${done ? (() => { const n = R.res.filter(x => x.ok).length; return `<div class="ear-done"><b>${n === R.prog.length ? '🎉 מושלם! ' : ''}${n} מתוך ${R.prog.length} בניסיון הראשון</b><button type="button" class="btn primary" data-ea="new">▶ רצף חדש</button></div>`; })()
+      ${done ? (() => { const n = R.res.filter(x => x.ok).length; return `<div class="ear-done"><b>${n === R.prog.length ? '🎉 מושלם! ' : ''}${n} מתוך ${R.prog.length} בניסיון הראשון</b><button type="button" class="btn primary" data-ea="new">▶ רצף חדש</button></div>${earQuoteHTML(R)}`; })()
         : R.stage === 'root' ? `<div class="ear-pick"><span class="ear-pick-t">אקורד ${R.idx + 1}: מה הדרגה?</span><div class="ear-opts" dir="ltr">${R.roots.map(r => `<button type="button" class="btn" data-ea="root" data-v="${esc(r)}">${esc(r)}</button>`).join('')}</div></div>`
         : `<div class="ear-pick"><span class="ear-pick-t">דרגה ${esc(ch.rl)}: איזו הרמוניה?</span><div class="ear-opts">${EAR_Q.map(([v, l]) => `<button type="button" class="btn" data-ea="qual" data-v="${v}"><b dir="ltr">${esc(ch.rl)}${v === 'sus' ? 'sus4' : v}</b> ${l}</button>`).join('')}</div></div>`}`;
   }
   box.innerHTML = `<div class="ear">
     <h4 style="margin:0">🎧 משחק שמיעה</h4>
     ${pool.length < 2 ? '<p class="muted">צריך לפחות 2 דרגות ברשימה כדי לשחק.</p>' : game}
-    <details class="ear-cfg"${R && !done ? '' : ' open'}><summary>הגדרות</summary>${settings}</details>
+    <details class="ear-cfg"${EAR.cfgOpen != null ? (EAR.cfgOpen ? ' open' : '') : (R && !done ? '' : ' open')}><summary>הגדרות</summary>${settings}${EAR.src === 'songs' ? earIncHTML() : ''}</details>
     <details class="ear-stats"><summary>📈 ההתקדמות שלי</summary>${earStatsHTML()}</details>
   </div>`;
+  const cd = box.querySelector('.ear-cfg'); cd.addEventListener('toggle', () => { EAR.cfgOpen = cd.open; });
+  const idd = box.querySelector('.ear-inc'); if(idd) idd.addEventListener('toggle', () => { EAR.incOpen = idd.open; });
   const sd = box.querySelector('.ear-stats'); if(EAR.statsOpen) sd.open = true;
   sd.addEventListener('toggle', () => { EAR.statsOpen = sd.open; });
 }
@@ -3512,27 +3713,47 @@ function earEvent(e, b){
   const a = b.dataset.ea;
   if(a === 'set'){
     if(e.type !== 'change') return;
-    const k = b.dataset.k; EAR[k] = b.type === 'checkbox' ? b.checked : (['key'].includes(k) ? b.value : Number(b.value) || 0);
+    const k = b.dataset.k; EAR[k] = b.type === 'checkbox' ? b.checked : (['key', 'src'].includes(k) ? b.value : Number(b.value) || 0);
     if(k === 'bpm') EAR.bpm = clamp(EAR.bpm || 80, 30, 220);
     earPrefs(); if(k !== 'bpm') earRender(); return;
   }
+  if(a === 'inc' || a === 'exs' || a === 'exp'){
+    if(e.type !== 'change') return;
+    const I = EAR.inc;
+    if(a === 'inc') I[b.dataset.k] = b.checked;
+    else { const k = a === 'exs' ? 'exS' : 'exP', set = new Set(I[k] || []); if(b.checked) set.delete(b.dataset.v); else set.add(b.dataset.v); I[k] = [...set]; }
+    earPrefs(); return earRender();
+  }
   if(e.type !== 'click') return;
+  if(a === 'incall'){
+    const I = EAR.inc, on = b.dataset.on === '1';
+    if(b.dataset.w === 's') I.exS = on ? [] : earIncSongs().map(earSongKey);
+    else I.exP = on ? [] : progs().map(it => it.id);
+    earPrefs(); return earRender();
+  }
   const R = EAR.round, slot = EAR.beats * 60 / EAR.bpm;
   if(a === 'toggle'){ EAR.open = !EAR.open; if(!EAR.open) earStop(); b.setAttribute('aria-expanded', EAR.open); b.classList.toggle('primary', !EAR.open); b.textContent = '🎧 ' + (EAR.open ? 'סגירת משחק השמיעה' : 'משחק שמיעה: לזהות רצפים מהדרגות שלי'); return earRender(); }
   if(a === 'inst'){ EAR.inst = b.dataset.v; earPrefs(); if(EAR.inst === 'piano' && SAMP.state === 'idle') loadPianoSamples(); return earRender(); }
   if(a === 'new') return earNew();
-  if(a === 'reset'){ if(!confirm('לאפס את כל נתוני ההתקדמות במשחק השמיעה?')) return; EAR.st = {deg:{}, conf:{}, days:{}, rounds:[]}; earSave(true); return earRender(); }
+  if(a === 'bpm'){ EAR.bpm = clamp(EAR.bpm + Number(b.dataset.d), 30, 220); earPrefs(); const i = $('#th-ear input[data-k="bpm"]'); if(i) i.value = EAR.bpm; return; }
+  if(a === 'reset'){ if(!confirm('לאפס את כל נתוני ההתקדמות במשחק השמיעה?')) return; EAR.st = {deg:{}, conf:{}, days:{}, rounds:[], cfg:earCfg()}; earSave(true); return earRender(); }
   if(!R) return;
   if(a === 'stop') return earStop();
   if(a === 'replay') return earPlaySeq(R.prog.map((_, i) => i), false);
   if(a === 'tonic'){ earStop(); earMarkPlaying(-2); earPlayChord(R.tonic, '', slot); return; }
   if(a === 'one') return earPlaySeq([R.idx], false);
+  if(a === 'qkey'){ R.quoteOrig = !R.quoteOrig; return earRender(); }
+  if(a === 'opensong'){ earStop(); return progOpenSong({view:R.from.view, id:R.from.id}); }
   if(a === 'slot'){ const i = +b.dataset.i; if(R.res[i]) earPlaySeq([i], false); return; }
   if(a === 'give'){ const ch = R.prog[R.idx]; R.fb = {ok:false, t:`זה היה ${ch.label}.`}; earPlayChord((R.tonic + ch.iv) % 12, ch.bq, slot); earFinishChord(false, true); return earRender(); }
   if(a === 'root' || a === 'qual') return earGuess(a, b.dataset.v);
 }
 async function onDegLib(e){
-  const ea = e.target.closest && e.target.closest('[data-ea]'); if(ea){ if(e.type !== 'input') earEvent(e, ea); return; }
+  const ea = e.target.closest && e.target.closest('[data-ea]');
+  if(ea){
+    if(e.type === 'input'){ if(ea.dataset.ea === 'incq'){ EAR.incQ = ea.value; const pos = ea.selectionStart; earRender(); const q = $('#th-ear [data-ea="incq"]'); if(q){ q.focus(); q.setSelectionRange(pos, pos); } } return; }
+    earEvent(e, ea); return;
+  }
   if(e.type === 'input'){ if(e.target.id === 'dg-q'){ DGL.q = e.target.value; const pos = e.target.selectionStart; renderDegLib(); const q = $('#dg-q'); q.focus(); q.setSelectionRange(pos, pos); } return; }
   if(e.type === 'toggle'){ if(e.target.classList && e.target.classList.contains('dg-hid')) DGL.showHidden = e.target.open; return; }
   const b = e.target.closest('[data-dl]'); if(!b) return;
