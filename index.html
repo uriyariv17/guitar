@@ -850,6 +850,25 @@ th.g-name:hover .pg-g-acts, .pg-g-acts:focus-within{ opacity:1; }
 .ear-inc-list{ display:grid; gap:2px; max-height:220px; overflow:auto; padding:6px 8px; border:1px solid var(--line); border-radius:10px; background:var(--surface); }
 .ear-inc-list.off{ opacity:.45; pointer-events:none; }
 .ear-inc-list .chk{ display:flex; gap:6px; align-items:center; font-size:.9rem; }
+.ear-modes button{ font-size:.85rem; }
+.q2-cfg{ display:grid; gap:10px; padding-top:8px; font-size:.9rem; }
+.q2-cfg select{ width:auto; padding:4px 8px; }
+.q2-set{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+.q2-chip{ display:inline-flex; gap:5px; align-items:center; padding:4px 10px; border:1px solid var(--line); border-radius:999px; background:var(--surface); cursor:pointer; font-weight:700; }
+.q2-chip input{ margin:0; }
+.q2-chip.on{ border-color:var(--blue); background:color-mix(in srgb, var(--blue) 10%, var(--surface)); }
+.q2-chip em{ font-style:normal; font-size:.75em; color:var(--ink-2); font-weight:600; }
+.q2-chip .dq{ font-size:.7em; vertical-align:super; }
+.q2-slots{ display:flex; gap:12px; align-items:center; justify-content:center; }
+.q2-slot{ min-width:96px; min-height:70px; display:grid; place-items:center; padding:8px 12px; border:2px dashed var(--line); border-radius:12px; background:var(--surface); transition:transform .12s, box-shadow .12s; }
+.q2-slot b{ font-size:1.5rem; color:var(--blue); }
+.q2-slot b .dq{ font-size:.65em; vertical-align:super; }
+.q2-slot small{ color:var(--ink-2); font-weight:600; }
+.q2-slot.ref{ border-style:solid; border-color:var(--ink-2); }
+.q2-slot.ok{ border-style:solid; border-color:var(--green); background:color-mix(in srgb, var(--green) 10%, var(--surface)); }
+.q2-slot.playing{ transform:translateY(-3px); box-shadow:0 0 0 3px color-mix(in srgb, var(--blue) 45%, transparent); }
+.q2-arrow{ font-size:1.4rem; color:var(--ink-2); }
+.ear-opts .btn .dq{ font-size:.7em; vertical-align:super; }
 .ear-tempo{ display:inline-flex; gap:3px; align-items:center; margin-inline-start:auto; font-size:.9rem; }
 .ear-tempo input{ width:62px; padding:3px 6px; text-align:center; }
 .ear-quote{ display:grid; gap:6px; padding:12px 14px; border:1px solid var(--line); border-radius:12px; background:var(--surface); }
@@ -1016,6 +1035,26 @@ th.g-name:hover .pg-g-acts, .pg-g-acts:focus-within{ opacity:1; }
 .nmk.c-red{ color:#b91c1c; }
 .pb-chip{ background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; cursor:pointer; font:inherit; font-weight:700; }
 .pb-song{ margin-bottom:18px; }
+.tb-list{ display:grid; gap:14px; }
+.tb-card{ margin:0; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:#fff; }
+.tb-card figcaption{ display:flex; gap:8px; align-items:center; padding:6px 10px; background:var(--surface); border-bottom:1px solid var(--line); }
+.tb-title{ flex:1; min-width:0; border:1px solid transparent; background:transparent; font:700 1rem 'Assistant',Arial,sans-serif; padding:4px 6px; border-radius:6px; color:var(--ink); }
+.tb-title:hover, .tb-title:focus{ border-color:var(--line); background:var(--surface-2, #f3f5f9); }
+.tb-acts{ display:flex; gap:2px; }
+.tb-card img{ display:block; width:100%; height:auto; cursor:zoom-in; }
+.tb-dlg{ width:min(1100px, 96vw); max-width:none; padding:0; }
+.tb-dlg-in{ display:grid; gap:10px; padding:16px; }
+.tb-pages{ display:flex; flex-wrap:wrap; gap:6px; }
+.tb-stage{ position:relative; max-height:62vh; overflow:auto; border:1px solid var(--line); border-radius:10px; background:#f8fafc; touch-action:none; cursor:crosshair; user-select:none; }
+.tb-stage canvas{ display:block; width:100%; height:auto; }
+.tb-box{ position:absolute; border:2px solid var(--blue); background:color-mix(in srgb, var(--blue) 14%, transparent); pointer-events:none; border-radius:3px; }
+.tb-form{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+@media (max-width:560px){ .tb-form{ grid-template-columns:1fr; } }
+.tb-view{ position:fixed; inset:0; z-index:200; background:rgba(10,15,25,.92); display:flex; flex-direction:column; }
+.tb-vbar{ display:flex; gap:8px; align-items:center; padding:10px 14px; color:#fff; }
+.tb-vbar button{ appearance:none; border:1px solid rgba(255,255,255,.3); background:rgba(255,255,255,.1); color:#fff; border-radius:8px; min-width:40px; padding:6px 10px; font:700 1rem 'Assistant',Arial,sans-serif; cursor:pointer; }
+.tb-vscroll{ flex:1; overflow:auto; padding:0 10px 20px; }
+.tb-vscroll img{ display:block; width:100%; margin:0 auto; background:#fff; border-radius:6px; }
 .pb-song h3{ margin:0; }
 .pb-item{ display:grid; gap:6px; padding:10px 12px; margin-top:8px; border:1px solid #fca5a5; border-inline-start:4px solid #ef4444; border-radius:10px; background:var(--surface); }
 .pb-item.done{ border-color:var(--line); border-inline-start-color:var(--green); opacity:.7; }
@@ -3527,12 +3566,106 @@ function renderDegLib(){
     ${hidden.length ? `<details class="dg-hid"${DGL.showHidden ? ' open' : ''}><summary>דרגות שמחקת מהרשימה (${hidden.length})</summary><div class="row" style="gap:6px;margin-top:6px">${hidden.map(e => `<span class="chip" data-dk="${esc(e.key)}"><b class="dg-lab" dir="ltr">${e.html}</b> <button type="button" class="lnk" data-dl="unhide">החזרה</button></span>`).join('')}</div></details>` : ''}`;
   earRender();
 }
+/* ===== אימון זוגות: אקורד ראש ואחריו אקורד אחר, או צליל ראש ואחריו צליל אחר ===== */
+const EAR_NOTES = [['1', 0], ['2b', 1], ['2', 2], ['3b', 3], ['3', 4], ['4', 5], ['4#', 6], ['5', 7], ['6b', 8], ['6', 9], ['7b', 10], ['7', 11], ['8', 12]];
+const SOLF = ['דו', 'דו#', 'רה', 'רה#', 'מי', 'פה', 'פה#', 'סול', 'סול#', 'לה', 'לה#', 'סי'];
+function ear2Items(){
+  if(EAR.mode === 'note') return EAR_NOTES.map(([l, iv]) => ({label:l, iv}));
+  return earPool().map(e => ({label:e.label, iv:e.iv, bq:e.bq, html:e.html}));
+}
+function ear2Defaults(){
+  if(EAR.mode === 'note'){ if(!EAR.noteSet || !EAR.noteSet.length) EAR.noteSet = ['2', '3', '4', '5', '6', '7', '8']; if(!EAR.noteRef) EAR.noteRef = '1'; }
+  else { const pool = earPool(); if(!EAR.pairRef || !pool.some(e => e.label === EAR.pairRef)) EAR.pairRef = (pool.find(e => e.label === '1') || pool[0] || {}).label || '1'; if(!EAR.pairSet || !EAR.pairSet.length) EAR.pairSet = pool.filter(e => e.label !== EAR.pairRef).slice(0, 5).map(e => e.label); }
+}
+function ear2Sets(){ const items = ear2Items(), set = EAR.mode === 'note' ? EAR.noteSet : EAR.pairSet, refL = EAR.mode === 'note' ? EAR.noteRef : EAR.pairRef; return {items, ref:items.find(x => x.label === refL), targets:items.filter(x => set.includes(x.label))}; }
+function ear2Tonic(){ return EAR.key === 'rand' ? (EAR.q2 && EAR.q2.keep ? EAR.q2.tonic : Math.floor(Math.random() * 12)) : EAR_KEYS.indexOf(EAR.key); }
+function ear2Play(which){
+  const Q = EAR.q2; if(!Q) return;
+  earStop();
+  if(EAR.inst === 'piano' && SAMP.state === 'idle') loadPianoSamples();
+  const slot = Math.max(.5, EAR.beats * 60 / EAR.bpm), seq = which === 'ref' ? [Q.ref] : which === 'tgt' ? [Q.tgt] : [Q.ref, Q.tgt];
+  let prev = null;
+  seq.forEach((it, k) => EAR.timers.push(setTimeout(() => {
+    $$('#th-ear .q2-slot').forEach(el => el.classList.toggle('playing', el.dataset.w === (seq.length === 2 ? (k ? 'tgt' : 'ref') : which)));
+    if(EAR.mode === 'note'){
+      const base = 57 + ((Q.tonic - 9 + 12) % 12), m = base + it.iv;
+      if(EAR.inst === 'guitar') strumMidi([m]); else pianoTone(m, ac().currentTime + .02, slot * .95, .22);
+    } else prev = earPlayChord((Q.tonic + it.iv) % 12, it.bq, slot, prev);
+  }, k * slot * 1000)));
+  EAR.timers.push(setTimeout(() => $$('#th-ear .q2-slot').forEach(el => el.classList.remove('playing')), seq.length * slot * 1000));
+}
+function ear2New(){
+  ear2Defaults();
+  const {ref, targets} = ear2Sets();
+  if(!ref || !targets.length){ toast('בחרו ראש ולפחות יעד אחד.'); return; }
+  const last = EAR.q2 && EAR.q2.tgt && EAR.q2.tgt.label, pool = targets.length > 1 ? targets.filter(t => t.label !== last) : targets;
+  const tgt = pool[Math.floor(Math.random() * pool.length)];
+  const same = EAR.q2 && EAR.q2.mode === EAR.mode;
+  EAR.q2 = {mode:EAR.mode, ref, tgt, tonic:EAR.key === 'rand' ? Math.floor(Math.random() * 12) : EAR_KEYS.indexOf(EAR.key), tries:0, done:false, fb:null, n:same ? EAR.q2.n : 0, ok:same ? EAR.q2.ok : 0};
+  earRender(); ear2Play('both');
+}
+function ear2Guess(label){
+  const Q = EAR.q2; if(!Q || Q.done) return;
+  const st = earSt(), key = EAR.mode === 'note' ? 'note' : 'pair', bag = st[key] || (st[key] = {}), k = Q.ref.label + '>' + Q.tgt.label, rec = bag[k] || (bag[k] = {n:0, ok:0});
+  if(label === Q.tgt.label){
+    Q.done = true; Q.n++; if(!Q.tries){ Q.ok++; rec.ok++; } rec.n++;
+    const day = st.days[earDay()] || (st.days[earDay()] = {n:0, ok:0, r:0}); day.n++; if(!Q.tries) day.ok++;
+    earSave();
+    Q.fb = {ok:true, t:Q.tries ? `נכון, ${label}` : `נכון! ${label}`};
+    earRender(); ear2Play('tgt');
+    if(EAR.auto2) EAR.timers.push(setTimeout(() => { if(EAR.q2 === Q) ear2New(); }, 1600));
+  } else {
+    Q.tries++; earConf((EAR.mode === 'note' ? '♪' : '') + Q.tgt.label, label); Q.fb = {ok:false, t:`לא ${label}. נסו שוב.`}; earRender();
+  }
+}
+function ear2HTML(){
+  ear2Defaults();
+  const isN = EAR.mode === 'note', {items, ref, targets} = ear2Sets(), Q = EAR.q2 && EAR.q2.mode === EAR.mode ? EAR.q2 : null;
+  if(EAR.q2 && EAR.q2.mode !== EAR.mode) EAR.q2 = null;
+  const set = isN ? EAR.noteSet : EAR.pairSet, refL = isN ? EAR.noteRef : EAR.pairRef;
+  const st = earSt(), bag = st[isN ? 'note' : 'pair'] || {};
+  const lab = it => isN ? `${esc(it.label)} <small class="muted">${SOLF[(it.iv) % 12]}</small>` : (it.html || esc(it.label));
+  const acc = it => { const r = bag[refL + '>' + it.label]; return r && r.n ? Math.round(r.ok / r.n * 100) : null; };
+  const pick = `<div class="q2-cfg">
+      <label>הראש (תמיד מתנגן ראשון) <select data-ea="set" data-k="${isN ? 'noteRef' : 'pairRef'}">${items.map(it => `<option value="${esc(it.label)}" ${it.label === refL ? 'selected' : ''}>${esc(it.label)}${isN ? ' (' + SOLF[it.iv % 12] + ' בדו)' : ''}</option>`).join('')}</select></label>
+      <div class="q2-set"><span class="muted">${isN ? 'אילו צלילים יכולים לבוא אחריו' : 'אילו אקורדים יכולים לבוא אחריו'} (${targets.length}):</span>
+        ${items.filter(it => it.label !== refL).map(it => `<label class="q2-chip${set.includes(it.label) ? ' on' : ''}"><input type="checkbox" data-ea="q2set" data-v="${esc(it.label)}" ${set.includes(it.label) ? 'checked' : ''}><span dir="ltr">${lab(it)}</span>${acc(it) != null ? `<em>${acc(it)}%</em>` : ''}</label>`).join('')}
+      </div>
+      <label class="chk"><input type="checkbox" data-ea="set" data-k="auto2" ${EAR.auto2 ? 'checked' : ''}> אחרי תשובה נכונה לעבור לבא אוטומטית</label>
+    </div>`;
+  let game;
+  if(!Q) game = `<div class="ear-start"><button type="button" class="btn primary" data-ea="q2new">▶ התחלה</button><span class="muted">${isN ? `קודם מתנגן הצליל ${esc(refL)}, ואחריו צליל אחר. מנחשים מה הצליל השני.` : `קודם מתנגן האקורד ${esc(refL)}, ואחריו אקורד אחר. מנחשים מה האקורד השני.`}</span></div>`;
+  else game = `<div class="ear-head"><span>סולם: <b dir="ltr">${EAR_KEYS[Q.tonic]}</b>${isN ? ` <small class="muted">(1 = ${SOLF[Q.tonic]})</small>` : ''}</span><button type="button" class="btn small" data-ea="q2play" data-w="both">🔁 שניהם</button><button type="button" class="btn small" data-ea="q2play" data-w="ref">הראש</button><button type="button" class="btn small" data-ea="q2play" data-w="tgt">רק השני</button><button type="button" class="btn small" data-ea="q2new">⏭ אחר</button>
+      <span class="ear-tempo">קצב <button type="button" class="btn small ghost" data-ea="bpm" data-d="-5">−</button><input type="number" data-ea="set" data-k="bpm" min="30" max="220" value="${EAR.bpm}"><button type="button" class="btn small ghost" data-ea="bpm" data-d="5">+</button></span></div>
+    <div class="q2-slots" dir="ltr"><div class="q2-slot ref" data-w="ref"><b>${isN ? esc(Q.ref.label) : (Q.ref.html || esc(Q.ref.label))}</b><small>הראש</small></div><span class="q2-arrow">→</span><div class="q2-slot ${Q.done ? 'ok' : ''}" data-w="tgt"><b>${Q.done ? (isN ? esc(Q.tgt.label) : (Q.tgt.html || esc(Q.tgt.label))) : '?'}</b><small>${Q.done && isN ? SOLF[(Q.tonic + Q.tgt.iv) % 12] : Q.done ? esc(chordName(Q.tonic, Q.tgt)) : 'מה זה?'}</small></div></div>
+    ${Q.fb ? `<p class="ear-fb ${Q.fb.ok ? 'ok' : 'no'}">${Q.fb.ok ? '✓' : '✗'} ${esc(Q.fb.t)}</p>` : ''}
+    ${Q.done ? `<div class="ear-done"><button type="button" class="btn primary" data-ea="q2new">▶ הבא</button></div>` : `<div class="ear-opts" dir="ltr">${targets.map(it => `<button type="button" class="btn" data-ea="q2ans" data-v="${esc(it.label)}">${isN ? esc(it.label) : (it.html || esc(it.label))}</button>`).join('')}</div>`}
+    <p class="muted" style="text-align:center;margin:0">בסשן הזה: ${Q.ok} מתוך ${Q.n} בניסיון הראשון</p>`;
+  return game + `<details class="ear-cfg"${Q ? '' : ' open'}><summary>מה מתאמנים</summary>${pick}</details>`;
+}
+function ear2Event(e, b){
+  const a = b.dataset.ea;
+  if(a === 'q2set'){
+    if(e.type !== 'change') return true;
+    const k = EAR.mode === 'note' ? 'noteSet' : 'pairSet', set = new Set(EAR[k] || []);
+    if(b.checked) set.add(b.dataset.v); else set.delete(b.dataset.v);
+    EAR[k] = [...set]; b.closest('.q2-chip').classList.toggle('on', b.checked); earPrefs();
+    const sp = $('#th-ear .q2-set .muted'); if(sp) sp.textContent = sp.textContent.replace(/\(\d+\)/, `(${EAR[k].length})`);
+    return true;
+  }
+  if(e.type !== 'click') return false;
+  if(a === 'q2new'){ ear2New(); return true; }
+  if(a === 'q2ans'){ ear2Guess(b.dataset.v); return true; }
+  if(a === 'q2play'){ ear2Play(b.dataset.w); return true; }
+  return false;
+}
+
 /* ===== משחק שמיעה: רצף אקראי מתוך הדרגות שלי, מנחשים דרגה ואז הרמוניה ===== */
 const EAR = Object.assign({open:false, src:'songs', inst:'piano', key:'rand', bpm:80, beats:2, len:4, top:0, intro:true, smart:true, round:null, timers:[]}, (() => { try{ return JSON.parse(localStorage.getItem('pritah.ear') || '{}'); }catch(e){ return {}; } })(), {round:null, timers:[], open:false});
 const EAR_Q = [['', 'מז׳ור'], ['m', 'מינור'], ['dim', 'מוקטן'], ['aug', 'מוגדל'], ['sus', 'מושהה']];
 const EAR_IV = {'':[0, 4, 7], m:[0, 3, 7], dim:[0, 3, 6], aug:[0, 4, 8], sus:[0, 5, 7]};
 const EAR_KEYS = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
-const EAR_CFG_KEYS = ['src', 'inst', 'key', 'bpm', 'beats', 'len', 'top', 'intro', 'smart', 'inc'];
+const EAR_CFG_KEYS = ['src', 'inst', 'key', 'bpm', 'beats', 'len', 'top', 'intro', 'smart', 'inc', 'mode', 'pairRef', 'pairSet', 'noteRef', 'noteSet', 'auto2'];
 const EAR_INC0 = () => ({songs:true, mine:true, t:true, p:true, v:true, exS:[], exP:[]});
 if(!EAR.inc) EAR.inc = EAR_INC0();
 function earCfg(){ const o = {}; EAR_CFG_KEYS.forEach(k => { o[k] = EAR[k]; }); return o; }
@@ -3806,6 +3939,14 @@ function earRender(){
   if(!EAR.open){ box.hidden = true; return; }
   earLoadCfg();
   box.hidden = false;
+  const modeSeg = `<div class="seg ear-modes">${[['prog', '🎼 רצף אקורדים'], ['pair', '🎹 שני אקורדים'], ['note', '🎵 שני צלילים']].map(([v, l]) => `<button type="button" data-ea="mode" data-v="${v}" aria-pressed="${(EAR.mode || 'prog') === v}">${l}</button>`).join('')}</div>`;
+  if(EAR.mode === 'pair' || EAR.mode === 'note'){
+    const sel2 = (k, opts) => `<select data-ea="set" data-k="${k}">${opts.map(([v, l]) => `<option value="${v}" ${String(EAR[k]) === String(v) ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
+    box.innerHTML = `<div class="ear"><div class="spread"><h4 style="margin:0">🎧 משחק שמיעה</h4>${modeSeg}</div>
+      <div class="ear-set" style="padding-top:0"><label>כלי <div class="seg"><button type="button" data-ea="inst" data-v="piano" aria-pressed="${EAR.inst === 'piano'}">🎹 פסנתר</button><button type="button" data-ea="inst" data-v="guitar" aria-pressed="${EAR.inst === 'guitar'}">🎸 גיטרה</button></div></label><label>סולם ${sel2('key', [['rand', 'אקראי']].concat(EAR_KEYS.map(k => [k, k])))}</label><label>פעמות לכל אחד ${sel2('beats', [[1, '1'], [2, '2'], [3, '3'], [4, '4']])}</label></div>
+      ${ear2HTML()}</div>`;
+    return;
+  }
   const R = EAR.round, pool = earPool(), done = R && R.idx >= R.prog.length;
   const sel = (k, opts) => `<select data-ea="set" data-k="${k}">${opts.map(([v, l]) => `<option value="${v}" ${String(EAR[k]) === String(v) ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
   const settings = `<div class="ear-set">
@@ -3832,7 +3973,7 @@ function earRender(){
   }
   const keepSc = [...box.querySelectorAll('.ear-inc-list')].map(x => x.scrollTop);
   box.innerHTML = `<div class="ear">
-    <h4 style="margin:0">🎧 משחק שמיעה</h4>
+    <div class="spread"><h4 style="margin:0">🎧 משחק שמיעה</h4>${modeSeg}</div>
     ${pool.length < 2 ? '<p class="muted">צריך לפחות 2 דרגות ברשימה כדי לשחק.</p>' : game}
     <details class="ear-cfg"${EAR.cfgOpen != null ? (EAR.cfgOpen ? ' open' : '') : (R && !done ? '' : ' open')}><summary>הגדרות</summary>${settings}${EAR.src === 'songs' ? earIncHTML() : ''}</details>
     <details class="ear-stats"><summary>📈 ההתקדמות שלי</summary>${earStatsHTML()}</details>
@@ -3846,9 +3987,12 @@ function earRender(){
 const chordName = (tonic, e) => { const sp = spellForKey({pc:tonic, minor:false}, 0); return sp[(tonic + e.iv) % 12] + (e.bq === 'sus' ? 'sus4' : e.bq); };
 function earEvent(e, b){
   const a = b.dataset.ea;
+  if(ear2Event(e, b)) return;
+  if(a === 'mode'){ if(e.type !== 'click') return; earStop(); EAR.mode = b.dataset.v; earPrefs(); return earRender(); }
   if(a === 'set'){
     if(e.type !== 'change') return;
-    const k = b.dataset.k; EAR[k] = b.type === 'checkbox' ? b.checked : (['key', 'src'].includes(k) ? b.value : Number(b.value) || 0);
+    const k = b.dataset.k; EAR[k] = b.type === 'checkbox' ? b.checked : (['key', 'src', 'pairRef', 'noteRef'].includes(k) ? b.value : Number(b.value) || 0);
+    if(k === 'pairRef' || k === 'noteRef'){ EAR.q2 = null; const sk = k === 'pairRef' ? 'pairSet' : 'noteSet'; EAR[sk] = (EAR[sk] || []).filter(x => x !== EAR[k]); }
     if(k === 'bpm') EAR.bpm = clamp(EAR.bpm || 80, 30, 220);
     earPrefs(); if(k !== 'bpm') earRender(); return;
   }
@@ -4237,6 +4381,20 @@ function serverHandle(req, store, teacherPassword){
         if(it.kind === 'bsong') syncBandSong(id, it.data || {});
       });
       return {items:out};
+    }
+    if(a === 'bandUploadImage'){
+      const mime = String(req.mime || '').toLowerCase(), data = String(req.data || '');
+      if(!/^image\/(jpeg|png|webp)$/.test(mime)) throw new Error('אפשר להעלות רק תמונה.');
+      if(data.length > 11000000) throw new Error('התמונה גדולה מדי.');
+      if(typeof DriveApp === 'undefined'){
+        if(data.length > 2500000) throw new Error('במצב הדגמה אפשר לנסות רק תמונות קטנות.');
+        return {url:'data:' + mime + ';base64,' + data};
+      }
+      let folder = DriveApp.getRootFolder();
+      ['פריטה - טאבים של VELVET'].forEach(n => { const it = folder.getFoldersByName(n); folder = it.hasNext() ? it.next() : folder.createFolder(n); });
+      const file = folder.createFile(Utilities.newBlob(Utilities.base64Decode(data), mime, String(req.name || 'tab').slice(0, 80)));
+      file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+      return {url:'https://drive.google.com/thumbnail?id=' + file.getId() + '&sz=w2400', fileId:file.getId()};
     }
     if(a === 'bandDelete'){
       const id = String(req.id), raw = store.all('Band').find(x => String(x.id) === id);
@@ -7298,6 +7456,7 @@ function bandLiveRefresh(s){
   if(ta && !INL.dirty && (s.data.sheet || '') !== (INL.orig || '') && !(document.activeElement && document.activeElement.closest && document.activeElement.closest('#ied'))){ ta.value = s.data.sheet || ''; INL.orig = s.data.sheet || ''; veEnter(); }
   else if(document.activeElement && document.activeElement.closest && document.activeElement.closest('#ied-ve')) veLayoutAll(); else veRender();
   bandLiveStrip(); bandLiveGen(s); bandLiveClassic(s);
+  if(!(document.activeElement && document.activeElement.closest && document.activeElement.closest('#vb-tabs-panel'))) tabsRender();
 }
 function renderBandLive(s){
   if(!(INL.ctx === 'band' && INL.id === s.id && INL.live)){ startInline('band', s.id, s.data); INL.live = true; INL.orig = s.data.sheet || ''; bcHooks(true); }
@@ -7308,6 +7467,7 @@ function renderBandLive(s){
     <div id="vb-songtop">${bandLiveTopHTML(s)}</div>
     <div class="sub-panel live-panel" style="margin-top:12px">${inlineEditorHTML(det)}</div>
     <div class="sheet-wrap" id="vb-wrap" style="display:none"><div class="sheet bsheet" id="vb-sheet"></div><aside class="note-rail" id="vb-rail"></aside></div>
+    <div class="sub-panel tb-panel" id="vb-tabs-panel" style="margin-top:16px">${tabsPanelHTML(s)}</div>
     <div class="sub-panel" style="margin-top:16px"><div class="spread"><h3>הערות לשיר</h3><button class="btn small" data-act="new-note">הערה חדשה לכל השיר</button></div><div id="vb-song-notes" class="song-notes"></div></div>`;
   $('#ied').dataset.live = s.id;
   wireDetails();
@@ -7323,6 +7483,7 @@ function chordStripHTML(used){
 function openBandSong(id){ B.arr = null; B.songId = id; const s = bGet(id); B.viewShift = Number(s.data.shift) || 0; renderBand(); window.scrollTo(0, 0); }
 
 async function onBandMain(e){
+  if(e.target.closest && e.target.closest('#vb-tabs-panel') && onTabsPanel(e)) return;
   if(B.tab === 'probs' && !B.songId && (e.target.closest('[data-pb]') || e.target.id === 'pb-all')) return onProblems(e);
   if(e.target.closest('#arr')){ const c0 = e.target.closest('[data-c]'); if(c0){ playChordName(c0.dataset.c); return; } return onArr(e); }
   if(e.target.closest('[data-act="booklet"]')) return openBooklet();
@@ -11784,6 +11945,162 @@ function bcDecor(lineEl, li, m){
     if(rtl) el.style.right = (base.right - b.x - el.offsetWidth / 2) + 'px'; else el.style.left = (b.x - base.left - el.offsetWidth / 2) + 'px';
   });
 }
+/* ===== טאבים וסולואים בשיר: חיתוך מתוך PDF או תמונה (גם הדבקה של צילום מסך) ===== */
+const TB = {pages:[], page:0, img:null, sel:null, busy:false};
+function tabsPanelHTML(s){
+  const tabs = s.data.tabs || [];
+  return `<div class="spread"><h3>טאבים וסולואים <small class="muted">(${tabs.length})</small></h3><button class="btn small primary" data-tb="add">+ טאב מ־PDF או מתמונה</button></div>
+    <p class="muted" style="margin:4px 0 8px;font-size:.88rem">אפשר גם להעתיק צילום מסך של טאב ולהדביק כאן (Ctrl+V).</p>
+    ${tabs.length ? `<div class="tb-list">${tabs.map((t, i) => `<figure class="tb-card" data-tid="${esc(t.id)}">
+      <figcaption><input class="tb-title" data-tb="title" value="${esc(t.title || '')}" placeholder="שם, למשל: סולו" aria-label="שם הטאב">${t.sec ? `<span class="chip">${esc(t.sec)}</span>` : ''}<span class="tb-acts"><button class="btn small ghost" data-tb="up" ${i ? '' : 'disabled'} aria-label="למעלה">▲</button><button class="btn small ghost" data-tb="down" ${i < tabs.length - 1 ? '' : 'disabled'} aria-label="למטה">▼</button><button class="btn small ghost danger" data-tb="del" title="מחיקה">🗑</button></span></figcaption>
+      <img src="${esc(t.url)}" alt="${esc(t.title || 'טאב')}" loading="lazy" data-tb="view">
+    </figure>`).join('')}</div>` : '<p class="muted">עוד אין טאבים לשיר.</p>'}`;
+}
+function tabsRender(){ const el = $('#vb-tabs-panel'), s = B.songId && bGet(B.songId); if(el && s) el.innerHTML = tabsPanelHTML(s); }
+function tabsSave(tabs){ const s = bGet(B.songId); if(!s) return; return bSave([{id:s.id, kind:'bsong', data:Object.assign({}, s.data, {tabs})}]); }
+/* --- חלון ההוספה: בחירת קובץ, עמוד, וסימון האזור --- */
+function tbDlg(){
+  let dl = $('#dlg-tab');
+  if(dl) return dl;
+  dl = document.createElement('dialog'); dl.id = 'dlg-tab'; dl.className = 'tb-dlg'; document.body.appendChild(dl);
+  dl.innerHTML = `<div class="tb-dlg-in">
+    <div class="spread"><h3>הוספת טאב</h3><button class="btn small ghost" data-tbd="close" aria-label="סגירה">✕</button></div>
+    <div class="tb-step1"><div class="row" style="gap:8px"><button class="btn primary" data-tbd="pick">📄 בחירת PDF או תמונה</button><span class="muted">או מדביקים צילום מסך (Ctrl+V)</span></div><input type="file" id="tb-file" accept="application/pdf,.pdf,image/*" hidden></div>
+    <div class="tb-step2" hidden>
+      <div class="tb-pages" id="tb-pages"></div>
+      <p class="muted" style="margin:4px 0">גוררים מלבן סביב הקטע שרוצים. אפשר לשמור כמה קטעים מאותו עמוד, אחד אחרי השני.</p>
+      <div class="tb-stage" id="tb-stage"><canvas id="tb-cv"></canvas><div class="tb-box" id="tb-box" hidden></div></div>
+      <div class="tb-form">
+        <label class="field">שם<input id="tb-name" maxlength="60" placeholder="למשל: סולו פתיחה"></label>
+        <label class="field">באיזה חלק בשיר <small>(לא חובה)</small><select id="tb-sec"></select></label>
+      </div>
+      <p class="err" id="tb-err"></p>
+      <div class="row"><button class="btn primary" data-tbd="save">שמירת הקטע</button><button class="btn" data-tbd="whole">כל העמוד</button><span class="muted" id="tb-msg"></span></div>
+    </div></div>`;
+  dl.addEventListener('click', tbDlgClick);
+  $('#tb-file', dl).addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if(f) tbLoad(f); });
+  const cv = $('#tb-cv', dl), stage = $('#tb-stage', dl);
+  let drag = null;
+  stage.addEventListener('pointerdown', e => { if(!TB.img) return; e.preventDefault(); const r = cv.getBoundingClientRect(); drag = {x0:e.clientX - r.left, y0:e.clientY - r.top}; stage.setPointerCapture(e.pointerId); });
+  stage.addEventListener('pointermove', e => {
+    if(!drag) return; const r = cv.getBoundingClientRect();
+    const x1 = Math.max(0, Math.min(r.width, e.clientX - r.left)), y1 = Math.max(0, Math.min(r.height, e.clientY - r.top));
+    TB.sel = {x:Math.min(drag.x0, x1) / r.width, y:Math.min(drag.y0, y1) / r.height, w:Math.abs(x1 - drag.x0) / r.width, h:Math.abs(y1 - drag.y0) / r.height};
+    tbBox();
+  });
+  stage.addEventListener('pointerup', () => { drag = null; });
+  return dl;
+}
+function tbBox(){
+  const b = $('#tb-box'), cv = $('#tb-cv'); if(!b || !cv) return;
+  if(!TB.sel || TB.sel.w < .01 || TB.sel.h < .01){ b.hidden = true; return; }
+  b.hidden = false; b.style.left = (cv.offsetLeft + TB.sel.x * cv.clientWidth) + 'px'; b.style.top = (cv.offsetTop + TB.sel.y * cv.clientHeight) + 'px'; b.style.width = (TB.sel.w * cv.clientWidth) + 'px'; b.style.height = (TB.sel.h * cv.clientHeight) + 'px';
+}
+function tbOpen(file){
+  const dl = tbDlg(); TB.pages = []; TB.img = null; TB.sel = null;
+  dl.querySelector('.tb-step1').hidden = false; dl.querySelector('.tb-step2').hidden = true;
+  const s = bGet(B.songId), secs = String(s.data.sheet || '').split('\n').map(secHead).filter(Boolean).map(h => h.name);
+  $('#tb-sec').innerHTML = '<option value="">—</option>' + [...new Set(secs)].map(n => `<option>${esc(n)}</option>`).join('');
+  $('#tb-name').value = ''; $('#tb-err').textContent = ''; $('#tb-msg').textContent = '';
+  if(!dl.open) dl.showModal();
+  if(file) tbLoad(file);
+}
+async function tbLoad(file){
+  const dl = tbDlg(); $('#tb-err').textContent = '';
+  try{
+    TB.pages = [];
+    if(/pdf$/i.test(file.type) || /\.pdf$/i.test(file.name || '')){
+      $('#tb-msg').textContent = 'טוען את ה־PDF…';
+      const lib = await loadPdfJs(), pdf = await lib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
+      for(let p = 1; p <= Math.min(pdf.numPages, 30); p++){
+        const page = await pdf.getPage(p), vp = page.getViewport({scale:2.2}), c = document.createElement('canvas');
+        c.width = vp.width; c.height = vp.height; const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+        await page.render({canvasContext:ctx, viewport:vp}).promise; TB.pages.push(c);
+      }
+    } else if(/^image\//.test(file.type)){
+      const url = URL.createObjectURL(file), im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('לא הצלחתי לפתוח את התמונה.')); i.src = url; });
+      const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(im, 0, 0); TB.pages.push(c); URL.revokeObjectURL(url);
+    } else throw new Error('אפשר להעלות PDF או תמונה.');
+    $('#tb-msg').textContent = '';
+    dl.querySelector('.tb-step1').hidden = true; dl.querySelector('.tb-step2').hidden = false;
+    $('#tb-pages').innerHTML = TB.pages.length > 1 ? TB.pages.map((_, i) => `<button class="btn small" data-tbd="page" data-i="${i}">עמוד ${i + 1}</button>`).join('') : '';
+    tbShowPage(0);
+  }catch(e){ $('#tb-err').textContent = e.message; $('#tb-msg').textContent = ''; }
+}
+function tbShowPage(i){
+  TB.page = i; TB.img = TB.pages[i]; TB.sel = null;
+  const cv = $('#tb-cv'); cv.width = TB.img.width; cv.height = TB.img.height; cv.getContext('2d').drawImage(TB.img, 0, 0);
+  $$('#tb-pages [data-i]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.i === i));
+  tbBox();
+}
+async function tbSaveCrop(whole){
+  const sel = whole ? {x:0, y:0, w:1, h:1} : TB.sel;
+  if(!TB.img){ return; }
+  if(!sel || sel.w < .01 || sel.h < .01){ $('#tb-err').textContent = 'גוררים מלבן סביב הקטע, או לוחצים "כל העמוד".'; return; }
+  if(TB.busy) return; TB.busy = true; $('#tb-err').textContent = ''; $('#tb-msg').textContent = 'שומר…';
+  try{
+    const W = TB.img.width, H = TB.img.height, sx = Math.round(sel.x * W), sy = Math.round(sel.y * H), sw = Math.max(1, Math.round(sel.w * W)), sh = Math.max(1, Math.round(sel.h * H));
+    const scale = Math.min(1, 2000 / sw), c = document.createElement('canvas'); c.width = Math.round(sw * scale); c.height = Math.round(sh * scale);
+    const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(TB.img, sx, sy, sw, sh, 0, 0, c.width, c.height);
+    let blob = await new Promise(r => c.toBlob(r, 'image/png'));
+    if(blob.size > 900000) blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .88));
+    const data = await blobToB64(blob);
+    const r = await api('bandUploadImage', {pin:B.pin, mime:blob.type, data, name:($('#tb-name').value.trim() || 'טאב') + (blob.type === 'image/png' ? '.png' : '.jpg')});
+    const s = bGet(B.songId), tabs = (s.data.tabs || []).slice();
+    const n = tabs.length + 1, title = $('#tb-name').value.trim() || (tabs.some(t => /^סולו/.test(t.title || '')) || n > 1 ? 'קטע ' + n : 'סולו');
+    tabs.push({id:'t' + Date.now().toString(36), title, url:r.url, fileId:r.fileId || '', sec:$('#tb-sec').value, w:c.width, h:c.height, by:B.member.id, at:new Date().toISOString()});
+    await tabsSave(tabs);
+    TB.sel = null; tbBox(); $('#tb-name').value = '';
+    $('#tb-msg').textContent = `✓ "${title}" נשמר. אפשר לסמן עוד קטע, או לסגור.`;
+    tabsRender();
+  }catch(e){ $('#tb-err').textContent = e.message; $('#tb-msg').textContent = ''; }
+  TB.busy = false;
+}
+function tbDlgClick(e){
+  const dl = $('#dlg-tab'); if(e.target === dl) return dl.close();
+  const b = e.target.closest('[data-tbd]'); if(!b) return;
+  const a = b.dataset.tbd;
+  if(a === 'close') dl.close();
+  if(a === 'pick') $('#tb-file').click();
+  if(a === 'page') tbShowPage(+b.dataset.i);
+  if(a === 'save') tbSaveCrop(false);
+  if(a === 'whole') tbSaveCrop(true);
+}
+function tbView(t){
+  let ov = $('#tb-view');
+  if(!ov){ ov = document.createElement('div'); ov.id = 'tb-view'; ov.className = 'tb-view'; document.body.appendChild(ov);
+    ov.addEventListener('click', e => { const b = e.target.closest('[data-tv]'); if(!b){ if(e.target === ov) ov.hidden = true; return; } const im = ov.querySelector('img'); if(b.dataset.tv === 'x') ov.hidden = true; if(b.dataset.tv === 'in') TB.z = Math.min(4, (TB.z || 1) * 1.25); if(b.dataset.tv === 'out') TB.z = Math.max(.5, (TB.z || 1) / 1.25); if(b.dataset.tv === 'fit') TB.z = 1; im.style.width = (TB.z * 100) + '%'; });
+    document.addEventListener('keydown', e => { if(e.key === 'Escape' && !ov.hidden) ov.hidden = true; });
+  }
+  TB.z = 1;
+  ov.innerHTML = `<div class="tb-vbar"><b>${esc(t.title || 'טאב')}</b><span style="flex:1"></span><button data-tv="out">−</button><button data-tv="fit">100%</button><button data-tv="in">+</button><button data-tv="x">✕</button></div><div class="tb-vscroll"><img src="${esc(t.url)}" alt=""></div>`;
+  ov.hidden = false;
+}
+function onTabsPanel(e){
+  const b = e.target.closest('[data-tb]'); if(!b) return false;
+  const a = b.dataset.tb, s = bGet(B.songId); if(!s) return true;
+  const card = b.closest('[data-tid]'), tabs = (s.data.tabs || []).slice(), i = card ? tabs.findIndex(t => t.id === card.dataset.tid) : -1;
+  if(a === 'add'){ tbOpen(null); return true; }
+  if(a === 'view' && i >= 0){ tbView(tabs[i]); return true; }
+  if(a === 'del' && i >= 0){ if(!confirm(`למחוק את "${tabs[i].title || 'הטאב'}"?`)) return true; tabs.splice(i, 1); tabsSave(tabs); return true; }
+  if((a === 'up' || a === 'down') && i >= 0){ const j = a === 'up' ? i - 1 : i + 1; if(j < 0 || j >= tabs.length) return true; [tabs[i], tabs[j]] = [tabs[j], tabs[i]]; tabsSave(tabs); return true; }
+  return a === 'title';
+}
+document.addEventListener('change', e => {
+  const t = e.target.closest && e.target.closest('#vb-tabs-panel [data-tb="title"]'); if(!t) return;
+  const s = bGet(B.songId), card = t.closest('[data-tid]'); if(!s || !card) return;
+  const tabs = (s.data.tabs || []).map(x => x.id === card.dataset.tid ? Object.assign({}, x, {title:t.value.trim()}) : x);
+  tabsSave(tabs);
+});
+/* הדבקת צילום מסך בדף השיר */
+document.addEventListener('paste', e => {
+  if(currentView !== 'velvet' || !B.songId || !$('#vb-tabs-panel')) return;
+  if(e.target.closest && e.target.closest('.ve-txt, input, textarea, [contenteditable]') && !(e.target.closest('#dlg-tab'))) return;
+  const f = [...((e.clipboardData || {}).files || [])].find(x => /^image\//.test(x.type)); if(!f) return;
+  e.preventDefault();
+  const dl = $('#dlg-tab'); if(dl && dl.open) tbLoad(f); else tbOpen(f);
+});
+
 /* ===== קטעים בעייתיים: סימון מהיר בתוך שיר, ורשימה אחת של כל המקומות בכל השירים ===== */
 const noteVisibleToMe = n => { const d = n.data; return d.visibility === 'all' || !d.visibility || n.authorId === B.member.id || (d.visibility === 'to' && (d.to || []).includes(B.member.id)); };
 function bProblems(all){ return bOf('note').filter(n => n.data.problem && noteVisibleToMe(n) && bGet(n.data.songId) && (all || !n.data.resolved)); }
