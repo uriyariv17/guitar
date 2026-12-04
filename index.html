@@ -1009,6 +1009,22 @@ th.g-name:hover .pg-g-acts, .pg-g-acts:focus-within{ opacity:1; }
 .ve-nt.qn-tmp{ animation:qnPulse 1s ease-in-out infinite; }
 .vsel{ position:absolute; z-index:55; display:flex; gap:6px; align-items:center; padding:6px 8px; border:1px solid var(--line); border-radius:12px; background:var(--surface); box-shadow:0 10px 26px rgba(10,20,40,.18); }
 .vsel-t{ font-size:.78rem; color:var(--ink-2); }
+.vsel-sep{ width:1px; align-self:stretch; background:var(--line); margin:0 2px; }
+.vsel-ch{ background:color-mix(in srgb, var(--blue) 14%, var(--surface)) !important; color:var(--blue) !important; border-color:color-mix(in srgb, var(--blue) 40%, var(--line)) !important; }
+.vsel-pb{ background:#fee2e2 !important; color:#b91c1c !important; border-color:#fca5a5 !important; }
+.ve-nt.c-red{ color:#b91c1c; }
+.nmk.c-red{ color:#b91c1c; }
+.pb-chip{ background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; cursor:pointer; font:inherit; font-weight:700; }
+.pb-song{ margin-bottom:18px; }
+.pb-song h3{ margin:0; }
+.pb-item{ display:grid; gap:6px; padding:10px 12px; margin-top:8px; border:1px solid #fca5a5; border-inline-start:4px solid #ef4444; border-radius:10px; background:var(--surface); }
+.pb-item.done{ border-color:var(--line); border-inline-start-color:var(--green); opacity:.7; }
+.pb-q{ font-size:1.02rem; }
+.pb-q mark{ background:#fecaca; border-radius:4px; padding:0 2px; color:inherit; }
+.pb-t{ color:var(--ink-2); }
+.pb-m{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; font-size:.85rem; }
+.ve-line.pb-flash{ animation:pbFlash 1.8s ease; border-radius:8px; }
+@keyframes pbFlash{ 0%, 60%{ background:#fee2e2; } 100%{ background:transparent; } }
 .vsel-c{ width:22px; height:22px; border-radius:50%; border:1px solid rgba(0,0,0,.12); cursor:pointer; padding:0; }
 .vsel-b{ appearance:none; border:1px solid var(--line); background:var(--surface-2, #f3f5f9); border-radius:8px; padding:3px 9px; font:700 .82rem 'Assistant',Arial,sans-serif; cursor:pointer; color:var(--ink); }
 .ied-row1, .ied-row2{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
@@ -1937,7 +1953,7 @@ body.prog-sel-on .sheet .ch[data-c]{ cursor:crosshair; outline:1px dashed #8b5cf
     </div>
     <div id="vb-dash" hidden>
       <div class="spread" style="margin-bottom:14px">
-        <div class="seg" id="vb-tabs"><button data-v="setlist">סטליסט</button><button data-v="songs">כל השירים</button><button data-v="cands">מועמדים</button><button data-v="form">טופס מועמדות</button></div>
+        <div class="seg" id="vb-tabs"><button data-v="setlist">סטליסט</button><button data-v="songs">כל השירים</button><button data-v="probs">⚠️ בעייתיים</button><button data-v="cands">מועמדים</button><button data-v="form">טופס מועמדות</button></div>
         <div class="row"><button class="btn small" id="vb-refresh">רענון</button><button class="btn small" id="vb-logout">יציאה</button></div>
       </div>
       <section class="panel" id="vb-main"></section>
@@ -6518,11 +6534,13 @@ function renderBand0(){
   if(!logged) return;
   if(B.songId && !bGet(B.songId)) B.songId = null;
   $$('#vb-tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === B.tab));
+  { const pb = $('#vb-tabs [data-v="probs"]'), np = bProblems(false).length; if(pb) pb.innerHTML = '⚠️ בעייתיים' + (np ? ` <span class="yc-badge">${np}</span>` : ''); }
   if(B.songId && B.arr && !B.newSong) return renderArr();
   if(B.songId || B.newSong) return renderBandSong();
   if(B.tab === 'setlist') renderSetlist();
   else if(B.tab === 'songs') renderBandSongs();
   else if(B.tab === 'form') renderFormBuilder();
+  else if(B.tab === 'probs') renderProblems();
   else renderCandidates();
 }
 
@@ -7239,7 +7257,7 @@ function bandLiveTopHTML(s){
   const rec = d.recordings || {}, parts = rec.parts || [];
   return `<div class="spread" style="margin:8px 0"><div><h2>${esc(d.name)}</h2>${d.artist ? `<p class="muted">${esc(d.artist)}</p>` : ''}</div>
       <div class="row">${(() => { const ar = arOf(s.id), mi = ar ? arMyInst(ar.data) : ''; return `${mi ? `<button class="btn small primary" data-act="arr-mine">התפקיד שלי: ${esc(ar.data.insts.find(i => i.id === mi).name)}</button>` : ''}<button class="btn small ${mi ? '' : 'primary'}" data-act="arr">${ar ? 'עיבוד והפקה' : 'בניית עיבוד'}</button>`; })()}${d.url ? '<button class="btn small" data-act="player">פתיחה בנגן</button>' : ''}<button class="btn small" data-act="toggle-set">${pos >= 0 ? 'הוצאה מהסטליסט' : 'הוספה לסטליסט'}</button><button class="btn small danger" data-act="del-song">מחיקה</button></div></div>
-    <div class="chips">${pos >= 0 ? `<span class="chip ok">בסטליסט, מקום ${pos + 1}</span>` : '<span class="chip">לא מבוצע כרגע</span>'}${d.bpm ? `<span class="chip">${d.bpm} BPM</span>` : ''}${d.duration ? `<span class="chip">${fmtDur(d.duration)}</span>` : ''}</div>
+    <div class="chips">${pos >= 0 ? `<span class="chip ok">בסטליסט, מקום ${pos + 1}</span>` : '<span class="chip">לא מבוצע כרגע</span>'}${d.bpm ? `<span class="chip">${d.bpm} BPM</span>` : ''}${d.duration ? `<span class="chip">${fmtDur(d.duration)}</span>` : ''}${(() => { const np = bProblems(false).filter(n => n.data.songId === s.id).length; return np ? `<button class="chip pb-chip" data-act="pb-next">⚠️ ${np} ${np === 1 ? 'קטע בעייתי' : 'קטעים בעייתיים'}</button>` : ''; })()}</div>
     ${rec.band || parts.length ? `<div class="recs" style="margin-top:10px">${rec.band ? linkChip({label:'הלהקה כולה', url:rec.band}) : ''}${parts.map(pt => linkChip({label:pt.label, url:pt.url}).replace('class="media-link"', 'class="media-link part"')).join('')}</div>` : ''}
     <div class="live-ctl">
       <div class="tr-ctl"><button class="round" data-act="tr-down" ${B.viewShift <= -11 ? 'disabled' : ''} aria-label="הורדה בחצי טון">▼</button><div class="tr-val"><b>${esc(k || '–')}</b><small>${B.viewShift ? (B.viewShift > 0 ? '+' : '−') + Math.abs(B.viewShift) + ' מהמקור' : 'כמו המקור'}</small></div><button class="round" data-act="tr-up" ${B.viewShift >= 11 ? 'disabled' : ''} aria-label="העלאה בחצי טון">▲</button></div>
@@ -7253,7 +7271,7 @@ function bandLiveTopHTML(s){
     <div class="att-chords" id="vb-chords"></div>`;
 }
 function bandLiveGen(s){
-  const notes = visibleNotes(s.id), general = notes.filter(n => !(n.data.line >= 0)), orph = VE.bcOrph || [];
+  const notes = visibleNotes(s.id), general = notes.filter(n => !(n.data.line >= 0)), orph = (VE.bcOrph || []).filter(n => !(n.data.problem && n.data.resolved));
   orph.forEach(n => { n.data.orphan = true; });
   const all = general.concat(orph);
   $('#vb-song-notes').innerHTML = all.length ? all.map(noteHTML).join('') : '<p class="muted">אין הערות כלליות לשיר.</p>';
@@ -7295,7 +7313,7 @@ function renderBandLive(s){
   wireDetails();
   wireInline(async () => {}, () => {});
   $('#ied-ve').style.fontSize = SH.size + 'px';
-  setTimeout(() => { bandLiveStrip(); bandLiveGen(s); }, 30);
+  setTimeout(() => { bandLiveStrip(); bandLiveGen(s); bcFocusNote(); }, 30);
   bandLiveClassic(s);
 }
 function chordStripHTML(used){
@@ -7305,6 +7323,7 @@ function chordStripHTML(used){
 function openBandSong(id){ B.arr = null; B.songId = id; const s = bGet(id); B.viewShift = Number(s.data.shift) || 0; renderBand(); window.scrollTo(0, 0); }
 
 async function onBandMain(e){
+  if(B.tab === 'probs' && !B.songId && (e.target.closest('[data-pb]') || e.target.id === 'pb-all')) return onProblems(e);
   if(e.target.closest('#arr')){ const c0 = e.target.closest('[data-c]'); if(c0){ playChordName(c0.dataset.c); return; } return onArr(e); }
   if(e.target.closest('[data-act="booklet"]')) return openBooklet();
   const ab = e.target.closest('[data-act="arr"], [data-act="arr-mine"]');
@@ -7375,6 +7394,7 @@ async function onBandMain(e){
     else { const c = $(`#vb-rail .ncard[data-line="${li}"]`); if(c){ c.scrollIntoView({block:'nearest', behavior:'smooth'}); c.animate([{transform:'scale(1.03)'}, {transform:'scale(1)'}], {duration:250}); } }
     return;
   }
+  if(act === 'pb-next'){ const ns = bProblems(false).filter(n => n.data.songId === B.songId).sort((a, b) => a.data.line - b.data.line); B.pbIdx = ((B.pbIdx || 0) + 1) % ns.length; B.focusNote = ns[B.pbIdx % ns.length].id; return bcFocusNote(); }
   if(act === 'edit-note'){
     const n = bGet(btn.dataset.id), mk = n && n.data.pos != null && $(`#vb-sheet .nmk[data-nid="${CSS.escape(n.id)}"]`);
     if(mk){ const r = mk.getBoundingClientRect(); if(r.top < 60 || r.bottom > innerHeight - 40) mk.scrollIntoView({block:'center'}); const r2 = mk.getBoundingClientRect(); return qnOpen(n, mk.closest('.ln'), n.data.pos, r2.left + r2.width / 2, r2.bottom); }
@@ -8708,7 +8728,7 @@ function qnClose(save){
 }
 function qnHTML(){
   const others = B.members.filter(m => m.id !== B.member.id);
-  return `<div class="qn-row"><input id="qn-in" maxlength="300" autocomplete="off" placeholder="מה לכתוב כאן? למשל: ברייק"><button type="button" class="btn primary small" data-qn="ok" title="שמירה (Enter)">✓</button><button type="button" class="btn ghost small danger" data-qn="del" title="מחיקת ההערה">🗑</button><button type="button" class="btn ghost small" data-qn="x" title="סגירה (Esc)">✕</button></div>
+  return `<div class="qn-row"><input id="qn-in" maxlength="300" autocomplete="off" placeholder="מה לכתוב כאן? למשל: ברייק"><button type="button" class="btn primary small" data-qn="ok" title="שמירה (Enter)">✓</button><button type="button" class="btn small" data-qn="solved" title="הבעיה נפתרה" hidden>✓ נפתר</button><button type="button" class="btn ghost small danger" data-qn="del" title="מחיקת ההערה">🗑</button><button type="button" class="btn ghost small" data-qn="x" title="סגירה (Esc)">✕</button></div>
     <div class="qn-row2">
       <span class="qn-cols">${['orange', 'yellow', 'green', 'pink', 'blue'].map(c => `<button type="button" class="qn-sw c-${c}" data-qn="col" data-v="${c}" aria-label="${c}"></button>`).join('')}</span>
       <span class="seg qn-vis"><button type="button" data-qn="vis" data-v="all">כל הלהקה</button><button type="button" data-qn="vis" data-v="mine">רק אני</button>${others.length ? '<button type="button" data-qn="vis" data-v="to">חברים מסוימים</button>' : ''}</span>
@@ -8724,6 +8744,8 @@ function qnSync(){
   el.querySelector('.qn-to').hidden = QN.vis !== 'to';
   el.querySelectorAll('.qn-to input').forEach(c => { c.checked = QN.to.includes(c.value); });
   el.querySelector('[data-qn="del"]').hidden = !QN.item;
+  const pr = el.querySelector('[data-qn="solved"]'); if(pr) pr.hidden = !(QN.item && QN.item.data.problem);
+  const inp = $('#qn-in'); if(inp) inp.placeholder = QN.item && QN.item.data.problem ? 'מה הבעיה כאן? (לא חובה)' : 'מה לכתוב כאן? למשל: ברייק';
   $$('.nmk.qn-tmp').forEach(m => { m.className = 'nmk qn-tmp c-' + QN.color; }); $$('.ve-nt.qn-tmp').forEach(m => { m.className = 've-nt qn-tmp c-' + QN.color; });
 }
 /* פתיחה: n = הערה קיימת (או null), ln = השורה, pos = המקום בשורה, x/y = איפה להציג */
@@ -8751,9 +8773,10 @@ function qnOpen(n, ln, pos, x, y){
 }
 async function qnSave(silent){
   const text = $('#qn-in').value.trim(), n = QN.item;
-  if(!text){ if(n) return qnDelete(); return qnClose(false); }
+  if(!text){ if(n && n.data.problem){ const d = Object.assign({}, n.data, {text:'', tag:'⚠'}); qnClose(false); return bSave([{id:n.id, kind:'note', data:d}]); } if(n) return qnDelete(); return qnClose(false); }
   if(QN.vis === 'to' && !QN.to.length){ $('#qn .qn-err').textContent = 'בחרו למי ההערה.'; return; }
-  const tag = text.length <= 24 ? text : text.slice(0, 22).trim() + '…';
+  let tag = text.length <= 24 ? text : text.slice(0, 22).trim() + '…';
+  if(n && n.data.problem) tag = '⚠ ' + (text.length <= 18 ? text : text.slice(0, 16).trim() + '…');
   B.lastColor = QN.color; B.lastVis = QN.vis; B.lastTo = QN.to.slice();
   const base = n ? n.data : Object.assign({createdAt:new Date().toISOString(), songId:B.songId, line:QN.li, lineText:QN.lineText, pos:QN.pos}, QN.len > 0 ? {len:QN.len} : {});
   const data = Object.assign({}, base, {text, tag, color:QN.color, visibility:QN.vis, to:QN.vis === 'to' ? QN.to.slice() : []});
@@ -8777,6 +8800,7 @@ function qnWire(el){
     const a = b.dataset.qn;
     if(a === 'ok') return qnSave();
     if(a === 'x') return qnClose(false);
+    if(a === 'solved'){ const n = QN.item; qnClose(false); if(n){ probResolve(n, true); toast('סומן כנפתר'); } return; }
     if(a === 'del'){ if(confirm('למחוק את ההערה?')) qnDelete(); return; }
     if(a === 'col'){ QN.color = b.dataset.v; qnSync(); }
     if(a === 'vis'){ QN.vis = b.dataset.v; qnSync(); }
@@ -8942,7 +8966,6 @@ function inlineEditorHTML(head){
           <div class="seg" id="ied-dir" title="כיוון השיר"><button type="button" data-v="rtl" aria-pressed="${dir === 'rtl'}">עברית</button><button type="button" data-v="ltr" aria-pressed="${dir === 'ltr'}">אנגלית</button></div>
           <button type="button" class="btn small" data-ie="spaste">📋 הדבקת שיר מאתר</button>
           <button type="button" class="btn small" data-ie="pdf">📄 ייבוא מ־PDF</button><input type="file" id="ied-pdf" accept="application/pdf,.pdf" hidden>
-          <button type="button" class="btn small" data-ie="textmode" id="ied-tm" aria-pressed="${INL.mode === 'text'}">${INL.mode === 'text' ? '↩ חזרה לעריכה בדף' : '⌨ כל השיר כטקסט'}</button>
         </div></details>
         <button type="button" class="btn small ghost" data-ie="pdf-rev" hidden>העברית יצאה הפוכה</button>
         <span class="muted" id="ied-pdf-msg"></span>
@@ -8951,7 +8974,7 @@ function inlineEditorHTML(head){
     ${head || ''}
     <div id="ied-spaste-slot">${SPASTE.open ? spasteHTML() : ''}</div>
     <div class="ied-visual" ${INL.mode === 'text' ? 'hidden' : ''}>
-      <p class="hint ied-hint">${INL.live ? '<b>כותבים</b> ישר במילים. <b>לוחצים מעל אות</b> להוספת אקורד, <b>על אקורד</b> לשינוי, <b>גוררים</b> להזזה. <b>לוחצים על מילה או מסמנים כמה</b> כדי לצבוע או להוסיף הערה. <b>הכול נשמר לבד.</b>' : '<b>כותבים</b> ישר במילים, כמו במסמך (Enter = שורה חדשה). <b>לוחצים מעל אות</b> כדי להוסיף אקורד, <b>על אקורד</b> כדי לשנות אותו, <b>גוררים</b> אקורד כדי להזיז.'}</p>
+      <p class="hint ied-hint">${INL.live ? '<b>לוחצים על מילה</b> ובוחרים בבועה: 🎸 אקורד, צבע, 💬 הערה או ⚠️ בעייתי. <b>כותבים</b> ישר במילים. <b>לוחצים על אקורד</b> כדי לשנות, <b>גוררים</b> כדי להזיז. <b>הכול נשמר לבד.</b>' : '<b>לוחצים על מילה</b> ובוחרים "🎸 אקורד כאן" כדי להוסיף אקורד. <b>כותבים</b> ישר במילים (Enter = שורה חדשה). <b>לוחצים על אקורד</b> כדי לשנות, <b>גוררים</b> כדי להזיז.'}</p>
       <div class="ied-ve-wrap" id="ied-ve-wrap"><div class="ied-ve" id="ied-ve"></div></div>
     </div>
     <div class="ied-textmode" ${INL.mode === 'text' ? '' : 'hidden'}>
@@ -11684,7 +11707,7 @@ function veRender(){
   if(inp){ inp.focus(); const n = inp.value.length; if(VE.edCaret != null){ const c = Math.min(VE.edCaret, n); inp.setSelectionRange(c, c); VE.edCaret = null; } else inp.setSelectionRange(n, n); }
 }
 /* ===== VELVET: דף שיר אחד שבו הכול נעשה במקום – מילים, אקורדים, הערות וצביעה, ושמירה אוטומטית ===== */
-const BC_HL = {orange:'#fdba74', yellow:'#fde68a', green:'#a7f0c4', pink:'#fbcfe8', blue:'#bfdbfe'};
+const BC_HL = {orange:'#fdba74', yellow:'#fde68a', green:'#a7f0c4', pink:'#fbcfe8', blue:'#bfdbfe', red:'#fecaca'};
 const bcNorm = s => String(s || '').replace(/\s+/g, '');
 function bcKey(m){
   if(!m) return '';
@@ -11700,6 +11723,7 @@ function bcRawIdx(){
   return out;
 }
 function bcLive(){ return INL.live && INL.ctx === 'band' && currentView === 'velvet' && !!$('#ied-ve'); }
+function veActive(){ const w = $('#ied-ve'); return !!w && INL.mode !== 'text' && w.getClientRects().length > 0; }
 /* מיפוי ההערות לשורות שבעורך: לפי הטקסט של השורה, ואם יש כמה – הקרובה ביותר; אם הטקסט השתנה – לפי מספר השורה */
 function bcMapNotes(){
   const map = new Map(), raw = bcRawIdx(), M = VE.model || [], orphans = [];
@@ -11740,6 +11764,7 @@ function bcDecor(lineEl, li, m){
   const base = lineEl.getBoundingClientRect(), len = tx.textContent.length, rtl = VE.dir === 'rtl';
   const node = len ? veTxNode(tx) : null, rg = document.createRange();
   notes.forEach(n => {
+    if(n.data.problem && n.data.resolved) return;
     const d = n.data, col = d.color || 'yellow', mine = n.authorId === B.member.id;
     if(d.len > 0 && node){
       const a = Math.min(d.pos || 0, len), b = Math.min(a + d.len, len); if(b <= a) return;
@@ -11759,6 +11784,63 @@ function bcDecor(lineEl, li, m){
     if(rtl) el.style.right = (base.right - b.x - el.offsetWidth / 2) + 'px'; else el.style.left = (b.x - base.left - el.offsetWidth / 2) + 'px';
   });
 }
+/* ===== קטעים בעייתיים: סימון מהיר בתוך שיר, ורשימה אחת של כל המקומות בכל השירים ===== */
+const noteVisibleToMe = n => { const d = n.data; return d.visibility === 'all' || !d.visibility || n.authorId === B.member.id || (d.visibility === 'to' && (d.to || []).includes(B.member.id)); };
+function bProblems(all){ return bOf('note').filter(n => n.data.problem && noteVisibleToMe(n) && bGet(n.data.songId) && (all || !n.data.resolved)); }
+function bcMarkProblem(info){
+  const m = VE.model[info.li], raw = bcRawIdx(), key = bcKey(m), a = info.wa, len = Math.max(0, info.wb - info.wa);
+  const dup = ((VE.bcNotes && VE.bcNotes.get(info.li)) || []).find(n => n.data.problem && !n.data.resolved && n.data.pos === a);
+  if(dup){ toast('המקום הזה כבר מסומן כבעייתי'); return; }
+  bSave([{id:'', kind:'note', data:{createdAt:new Date().toISOString(), songId:B.songId, line:raw[info.li], lineText:key, pos:a, len, color:'red', text:'', tag:'⚠', problem:true, visibility:'all', to:[]}}]);
+  toast('סומן כקטע בעייתי. לחיצה על ⚠ מוסיפה הסבר או מסמנת "נפתר"');
+}
+function probSection(sheet, line){
+  const L = String(sheet || '').split('\n');
+  for(let i = Math.min(line, L.length - 1); i >= 0; i--){ const h = secHead(L[i]); if(h) return h.name || ''; }
+  return '';
+}
+function probQuote(n){
+  const d = n.data, t = String(d.lineText || ''), a = Math.max(0, Math.min(d.pos || 0, t.length)), b = d.len > 0 ? Math.min(t.length, a + d.len) : (() => { let e = a; while(e < t.length && /\S/.test(t[e])) e++; return e > a ? e : Math.min(t.length, a + 1); })();
+  return `${esc(t.slice(0, a))}<mark>${esc(t.slice(a, b)) || '&nbsp;'}</mark>${esc(t.slice(b))}`;
+}
+function renderProblems(){
+  const showAll = !!B.probAll, list = bProblems(showAll), order = setlistOrder();
+  const bySong = new Map(); list.forEach(n => { const k = n.data.songId; (bySong.get(k) || bySong.set(k, []).get(k)).push(n); });
+  const songs = [...bySong.keys()].sort((a, b) => { const ia = order.indexOf(a), ib = order.indexOf(b); return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib) || String(bGet(a).data.name).localeCompare(String(bGet(b).data.name)); });
+  $('#vb-main').innerHTML = `<div class="spread"><h2>⚠️ קטעים בעייתיים</h2><label class="chk"><input type="checkbox" id="pb-all" ${showAll ? 'checked' : ''}> להציג גם קטעים שנפתרו</label></div>
+    <p class="muted" style="margin:4px 0 14px">מסמנים קטע בעייתי בתוך שיר: לוחצים על מילה (או מסמנים כמה) ובוחרים "⚠️ בעייתי". כאן רואים את כולם במקום אחד, לפי סדר הסטליסט.</p>
+    ${songs.length ? songs.map(id => { const s = bGet(id), ns = bySong.get(id).sort((a, b) => (a.data.line - b.data.line) || ((a.data.pos || 0) - (b.data.pos || 0))); return `<section class="pb-song"><div class="spread"><h3>${esc(s.data.name)} <small class="muted">${ns.filter(n => !n.data.resolved).length} פתוחים</small></h3><button class="btn small ghost" data-pb="song" data-sid="${esc(id)}">לשיר</button></div>
+      ${ns.map(n => { const d = n.data, sec = probSection(s.data.sheet, d.line), mine = n.authorId === B.member.id; return `<div class="pb-item${d.resolved ? ' done' : ''}" data-nid="${esc(n.id)}">
+        <div class="pb-q" dir="auto">${sec ? `<span class="chip">${esc(sec)}</span> ` : ''}${probQuote(n)}</div>
+        ${d.text ? `<div class="pb-t">${esc(d.text)}</div>` : ''}
+        <div class="pb-m"><span class="muted">${esc(memberName(n.authorId))} · ${fmtDate(d.createdAt)}${d.resolved ? ` · נפתר${d.resolvedBy ? ' על ידי ' + esc(memberName(d.resolvedBy)) : ''}` : ''}</span>
+          <span class="row" style="gap:6px"><button class="btn small" data-pb="open">פתיחה במקום</button>${d.resolved ? '<button class="btn small ghost" data-pb="reopen">↩ עדיין בעייתי</button>' : '<button class="btn small primary" data-pb="done">✓ נפתר</button>'}${mine ? '<button class="btn small ghost danger" data-pb="del" title="מחיקה">🗑</button>' : ''}</span></div>
+      </div>`; }).join('')}</section>`; }).join('') : `<p class="empty">${showAll ? 'אין קטעים בעייתיים.' : 'אין קטעים בעייתיים פתוחים. 🎉'}</p>`}`;
+}
+function probResolve(n, on){
+  bSave([{id:n.id, kind:'note', data:Object.assign({}, n.data, on ? {resolved:true, resolvedBy:B.member.id, resolvedAt:new Date().toISOString()} : {resolved:false, resolvedBy:'', resolvedAt:''})}]);
+}
+function onProblems(e){
+  if(e.target.id === 'pb-all'){ B.probAll = e.target.checked; return renderProblems(); }
+  const b = e.target.closest('[data-pb]'); if(!b) return;
+  const it = b.closest('[data-nid]'), n = it && bGet(it.dataset.nid), a = b.dataset.pb;
+  if(a === 'song'){ B.songId = b.dataset.sid; B.viewShift = Number(bGet(B.songId).data.shift) || 0; return renderBand(); }
+  if(!n) return;
+  if(a === 'open'){ B.songId = n.data.songId; B.viewShift = Number(bGet(B.songId).data.shift) || 0; B.focusNote = n.id; return renderBand(); }
+  if(a === 'done') return probResolve(n, true);
+  if(a === 'reopen') return probResolve(n, false);
+  if(a === 'del'){ if(confirm('למחוק את הסימון?')) bDel(n.id); }
+}
+/* אחרי פתיחת שיר מהרשימה: גלילה לקטע והבהוב */
+function bcFocusNote(){
+  const id = B.focusNote; if(!id) return; B.focusNote = null;
+  setTimeout(() => {
+    const el = $(`#ied-ve .ve-nt[data-nid="${CSS.escape(id)}"]`) || $(`#ied-ve .ve-hl[data-nid="${CSS.escape(id)}"]`);
+    const line = el && el.closest('.ve-line'); if(!line) return;
+    line.scrollIntoView({block:'center', behavior:'smooth'}); line.classList.add('pb-flash'); setTimeout(() => line.classList.remove('pb-flash'), 1800);
+  }, 120);
+}
+
 /* ---- הערות בתוך העורך: עדכון המיקום כשמשנים את המילים ---- */
 function bcOnText(li, oldT, newT){
   const list = (VE.bcNotes && VE.bcNotes.get(li)) || [];
@@ -11819,8 +11901,10 @@ function bcBubble(show){
     el.addEventListener('pointerdown', e => e.preventDefault());
     el.addEventListener('click', bcBubbleClick);
   }
-  const own = ((VE.bcNotes && VE.bcNotes.get(info.li)) || []).filter(n => n.authorId === B.member.id && n.data.len > 0 && n.data.pos < info.wb && n.data.pos + n.data.len > info.wa);
-  el.innerHTML = `<span class="vsel-t">${info.collapsed ? 'המילה:' : 'הבחירה:'}</span>${Object.keys(BC_HL).map(c => `<button type="button" class="vsel-c" data-bc="col" data-v="${c}" style="background:${BC_HL[c]}" title="צביעה"></button>`).join('')}${own.length ? '<button type="button" class="vsel-b" data-bc="uncol" title="הסרת הצבע">⌫ צבע</button>' : ''}<button type="button" class="vsel-b" data-bc="note">💬 הערה</button>`;
+  const live = bcLive();
+  const own = live ? ((VE.bcNotes && VE.bcNotes.get(info.li)) || []).filter(n => n.authorId === B.member.id && n.data.len > 0 && !n.data.problem && n.data.pos < info.wb && n.data.pos + n.data.len > info.wa) : [];
+  const m = VE.model[info.li], at = info.collapsed ? info.a : info.wa, hasCh = m && m.t === 'lyric' && m.chords.some(c => c.pos === at);
+  el.innerHTML = `<button type="button" class="vsel-b vsel-ch" data-bc="chord">🎸 ${hasCh ? 'שינוי אקורד' : 'אקורד כאן'}</button>${live ? `<span class="vsel-sep"></span>${Object.keys(BC_HL).filter(c => c !== 'red').map(c => `<button type="button" class="vsel-c" data-bc="col" data-v="${c}" style="background:${BC_HL[c]}" title="צביעה"></button>`).join('')}${own.length ? '<button type="button" class="vsel-b" data-bc="uncol" title="הסרת הצבע">⌫</button>' : ''}<button type="button" class="vsel-b" data-bc="note">💬 הערה</button><button type="button" class="vsel-b vsel-pb" data-bc="prob">⚠️ בעייתי</button>` : ''}`;
   el.hidden = false; VE.bub = info;
   const rg = document.createRange(), node = veTxNode(info.tx);
   if(node){ rg.setStart(node, Math.min(info.wa, node.length)); rg.setEnd(node, Math.min(Math.max(info.wb, info.wa), node.length)); }
@@ -11831,6 +11915,8 @@ function bcBubble(show){
 }
 function bcBubbleClick(e){
   const b = e.target.closest('[data-bc]'), info = VE.bub; if(!b || !info) return;
+  if(b.dataset.bc === 'chord'){ bcBubble(false); const at = info.collapsed ? info.a : info.wa; return veAddAt(info.tx, Math.min(at, info.tx.textContent.length)); }
+  if(b.dataset.bc === 'prob'){ bcBubble(false); return bcMarkProblem(info); }
   const m = VE.model[info.li], raw = bcRawIdx(), key = bcKey(m), a = info.wa, len = info.wb - info.wa;
   if(b.dataset.bc === 'col'){
     if(len <= 0) return;
@@ -11851,15 +11937,15 @@ function bcBubbleClick(e){
 }
 let bcSelT = null;
 document.addEventListener('selectionchange', () => {
-  if(!bcLive()) return; clearTimeout(bcSelT);
+  if(!veActive()) return; clearTimeout(bcSelT);
   bcSelT = setTimeout(() => { const i = bcSelInfo(); if(i && !i.collapsed) bcBubble(true); else if(!i) bcBubble(false); }, 80);
 });
 document.addEventListener('pointerup', e => {
-  if(!bcLive()) return;
+  if(!veActive()) return;
   if(e.target.closest && e.target.closest('#ied-ve .ve-txt') && !VE.hitAdd) setTimeout(() => bcBubble(true), 10);
   else if(!(e.target.closest && e.target.closest('#vsel'))) setTimeout(() => { const i = bcSelInfo(); if(!i) bcBubble(false); }, 10);
 });
-document.addEventListener('keydown', e => { if(bcLive() && e.target.closest && e.target.closest('#ied-ve .ve-txt') && !e.shiftKey) bcBubble(false); });
+document.addEventListener('keydown', e => { if(veActive() && e.target.closest && e.target.closest('#ied-ve .ve-txt') && !e.shiftKey) bcBubble(false); });
 /* לחיצה על חץ של הערה בתוך העורך */
 document.addEventListener('click', e => {
   const t = e.target.closest && e.target.closest('#ied-ve .ve-nt'); if(!t || !bcLive()) return;
@@ -12157,6 +12243,7 @@ function vePickerHTML(cur){
   </div>`;
 }
 function veOpen(anchor, ctx){
+  bcBubble(false);
   if(VE.toShown && ctx.cur) ctx = Object.assign({}, ctx, {cur:VE.toShown(ctx.cur)});
   VE.pick = ctx;
   const host = $('#ied-ve-wrap'); host.querySelectorAll('.ve-pick').forEach(x => x.remove());
@@ -12237,7 +12324,7 @@ function wireVE(root){
     const tx = e.target.closest && e.target.closest('.ve-txt');
     if(!tx){ if(!e.target.closest('.ve-hov')) veHoverOff(); return; }
     const h = veHit(tx, e.clientX, e.clientY);
-    if(h && h.zone){ veHoverOff(); veHoverAt(tx, h.i); tx.style.cursor = 'pointer'; } else { veHoverOff(); tx.style.cursor = ''; }
+    tx.style.cursor = h && h.zone ? 'cell' : '';
   });
   wrap.addEventListener('pointerleave', () => veHoverOff());
   /* לחיצה מעל אות (באזור האקורדים) מוסיפה אקורד; לחיצה על המילים עצמן היא כתיבה רגילה */
