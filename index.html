@@ -2204,7 +2204,7 @@ body.prog-sel-on .sheet .ch[data-c]{ cursor:crosshair; outline:1px dashed #8b5cf
     <label class="field">הערה לתלמידים <small>(לא חובה)</small><textarea id="fso-note" maxlength="400" placeholder="למשל: הפתיחה היא על Am ו־G"></textarea></label>
     <div class="field">
       <div class="spread"><span>מילים ואקורדים <small>(לא חובה)</small></span><div class="row" style="gap:8px"><label class="row" style="gap:6px;font-weight:600">סולם<select id="fso-key" style="width:auto;min-height:36px;padding:4px 8px"></select></label><div class="seg" id="fso-dir"><button type="button" data-v="rtl">עברית</button><button type="button" data-v="ltr">אנגלית</button></div></div></div>
-      <div class="pdf-row"><button type="button" class="btn small" data-pdf="fso">ייבוא מ־PDF</button><input type="file" accept="application/pdf,.pdf" id="fso-pdf" hidden><label class="row" id="fso-rev-wrap" style="gap:6px;font-weight:600" hidden><input type="checkbox" id="fso-rev"> העברית יצאה הפוכה</label><span class="muted" id="fso-pdf-msg"></span></div>
+      <div class="pdf-row"><button type="button" class="btn small" data-pdf="fso">ייבוא מ־PDF</button><button type="button" class="btn small" data-tabimg="fso">🎸 טאב מתמונה או PDF</button><input type="file" accept="application/pdf,.pdf" id="fso-pdf" hidden><label class="row" id="fso-rev-wrap" style="gap:6px;font-weight:600" hidden><input type="checkbox" id="fso-rev"> העברית יצאה הפוכה</label><span class="muted" id="fso-pdf-msg"></span></div>
       <textarea id="fso-sheet" maxlength="20000" placeholder="Am        G&#10;שורה ראשונה של השיר&#10;&#10;או בתוך השורה: [Am]שורה [G]ראשונה"></textarea>
       <details class="field" style="margin-top:6px"><summary>הוספת קישור להקלטה בתוך השיר</summary>
         <div class="row" style="margin-top:8px;align-items:end"><label class="field" style="width:160px">שם <small>(למשל: סולו)</small><input id="fso-lk-label" maxlength="40"></label><label class="field" style="flex:1;min-width:200px">קישור לדרייב או לקובץ<input id="fso-lk-url" dir="ltr" placeholder="https://drive.google.com/..."></label><button type="button" class="btn" id="fso-lk-add">הוספה</button></div>
@@ -2233,7 +2233,7 @@ body.prog-sel-on .sheet .ch[data-c]{ cursor:crosshair; outline:1px dashed #8b5cf
     <label class="field">הערות להרכב <small>(לא חובה)</small><textarea id="ysg-note" maxlength="1500" placeholder="למשל: מבנה השיר, מי פותח, איפה עוצרים"></textarea></label>
     <div class="field">
       <div class="spread"><span>מילים ואקורדים</span><div class="row" style="gap:8px"><label class="row" style="gap:6px;font-weight:600">סולם<select id="ysg-key" style="width:auto;min-height:36px;padding:4px 8px"></select></label><div class="seg" id="ysg-dir"><button type="button" data-v="rtl">עברית</button><button type="button" data-v="ltr">אנגלית</button></div></div></div>
-      <div class="pdf-row"><button type="button" class="btn small" data-pdf="ysg">ייבוא מ־PDF</button><input type="file" accept="application/pdf,.pdf" id="ysg-pdf" hidden><label class="row" id="ysg-rev-wrap" style="gap:6px;font-weight:600" hidden><input type="checkbox" id="ysg-rev"> העברית יצאה הפוכה</label><span class="muted" id="ysg-pdf-msg"></span></div>
+      <div class="pdf-row"><button type="button" class="btn small" data-pdf="ysg">ייבוא מ־PDF</button><button type="button" class="btn small" data-tabimg="ysg">🎸 טאב מתמונה או PDF</button><input type="file" accept="application/pdf,.pdf" id="ysg-pdf" hidden><label class="row" id="ysg-rev-wrap" style="gap:6px;font-weight:600" hidden><input type="checkbox" id="ysg-rev"> העברית יצאה הפוכה</label><span class="muted" id="ysg-pdf-msg"></span></div>
       <textarea id="ysg-sheet" maxlength="20000" style="min-height:220px;font-family:'Assistant',Arial,sans-serif;font-size:16px;line-height:1.45;white-space:pre;overflow-x:auto" placeholder="Am        G&#10;שורה ראשונה של השיר"></textarea>
       <details class="field" style="margin-top:6px"><summary>הוספת קישור להקלטה בתוך השיר</summary>
         <div class="row" style="margin-top:8px;align-items:end"><label class="field" style="width:160px">שם<input id="ysg-lk-label" maxlength="40"></label><label class="field" style="flex:1;min-width:200px">קישור<input id="ysg-lk-url" dir="ltr" placeholder="https://drive.google.com/..."></label><button type="button" class="btn" id="ysg-lk-add">הוספה</button></div>
@@ -2332,7 +2332,7 @@ body.prog-sel-on .sheet .ch[data-c]{ cursor:crosshair; outline:1px dashed #8b5cf
     </div>
     <div class="field">
       <div class="spread"><span>מילים ואקורדים</span><div class="row" style="gap:8px"><label class="row" style="gap:6px;font-weight:600">סולם<select id="bsg-key" style="width:auto;min-height:36px;padding:4px 8px"></select></label><div class="seg" id="bsg-dir"><button type="button" data-v="rtl">עברית</button><button type="button" data-v="ltr">אנגלית</button></div></div></div>
-      <div class="pdf-row"><button type="button" class="btn small" data-pdf="bsg">ייבוא מ־PDF</button><input type="file" accept="application/pdf,.pdf" id="bsg-pdf" hidden><label class="row" id="bsg-rev-wrap" style="gap:6px;font-weight:600" hidden><input type="checkbox" id="bsg-rev"> העברית יצאה הפוכה</label><span class="muted" id="bsg-pdf-msg"></span></div>
+      <div class="pdf-row"><button type="button" class="btn small" data-pdf="bsg">ייבוא מ־PDF</button><button type="button" class="btn small" data-tabimg="bsg">🎸 טאב מתמונה או PDF</button><input type="file" accept="application/pdf,.pdf" id="bsg-pdf" hidden><label class="row" id="bsg-rev-wrap" style="gap:6px;font-weight:600" hidden><input type="checkbox" id="bsg-rev"> העברית יצאה הפוכה</label><span class="muted" id="bsg-pdf-msg"></span></div>
       <textarea id="bsg-sheet" maxlength="20000" style="min-height:240px;font-family:'Assistant',Arial,sans-serif;font-size:16px;line-height:1.45;white-space:pre;overflow-x:auto" placeholder="Am        G&#10;שורה ראשונה של השיר&#10;&#10;או בתוך השורה: [Am]שורה [G]ראשונה"></textarea>
       <details class="field" style="margin-top:6px"><summary>הוספת קישור להקלטה בתוך השיר</summary>
         <div class="row" style="margin-top:8px;align-items:end"><label class="field" style="width:160px">שם <small>(למשל: סולו)</small><input id="bsg-lk-label" maxlength="40"></label><label class="field" style="flex:1;min-width:200px">קישור לדרייב או לקובץ<input id="bsg-lk-url" dir="ltr" placeholder="https://drive.google.com/..."></label><button type="button" class="btn" id="bsg-lk-add">הוספה</button></div>
@@ -11983,6 +11983,20 @@ function tabsPanelHTML(s){
 function tabsRender(){ const el = $('#vb-tabs-panel'), s = B.songId && bGet(B.songId); if(el && s) el.innerHTML = tabsPanelHTML(s); }
 function tabsSave(tabs){ const s = bGet(B.songId); if(!s) return; return bSave([{id:s.id, kind:'bsong', data:Object.assign({}, s.data, {tabs})}]); }
 /* --- חלון ההוספה: בחירת קובץ, עמוד, וסימון האזור --- */
+/* בטפסים עם תיבת טקסט: הכפתור "טאב מתמונה או PDF" מכניס את הטאב אחרי השורה שבה הסמן */
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-tabimg]'); if(!b) return;
+  const ta = $('#' + b.dataset.tabimg + '-sheet'); if(!ta) return;
+  const secs = ta.value.split('\n').map(secHead).filter(Boolean).map(h => h.name);
+  let pos = ta.selectionStart != null && document.activeElement === ta ? ta.selectionStart : (ta.dataset.caret != null ? +ta.dataset.caret : ta.value.length);
+  tbOpen(null, {secs, onSaved:t => {
+    const v = ta.value, eol = v.indexOf('\n', pos), cut = eol < 0 ? v.length : eol;
+    const ins = (cut > 0 ? '\n' : '') + tabLine(t.title, t.url);
+    ta.value = v.slice(0, cut) + ins + v.slice(cut); pos = cut + ins.length; ta.dataset.caret = pos;
+    ta.dispatchEvent(new Event('input', {bubbles:true}));
+  }});
+});
+document.addEventListener('focusout', e => { const ta = e.target; if(ta && ta.tagName === 'TEXTAREA' && /-sheet$/.test(ta.id || '')) ta.dataset.caret = ta.selectionStart; }, true);
 /* העלאת תמונת טאב לפי האזור שבו נמצאים: מורה, להקה או הרכב */
 function tabUploadReq(o){
   if(currentView === 'velvet' && B.pin) return api('tabUpload', Object.assign({pin:B.pin}, o));
