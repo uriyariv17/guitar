@@ -1036,6 +1036,14 @@ th.g-name:hover .pg-g-acts, .pg-g-acts:focus-within{ opacity:1; }
 .pb-chip{ background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; cursor:pointer; font:inherit; font-weight:700; }
 .pb-song{ margin-bottom:18px; }
 .tb-list{ display:grid; gap:14px; }
+.sheet .sh-tab{ display:block; margin:10px 0 12px; padding:0; border:1px solid var(--line); border-radius:10px; overflow:hidden; background:#fff; white-space:normal; }
+.sheet .sh-tab figcaption{ font:700 .8em 'Assistant',Arial,sans-serif; padding:4px 10px; background:var(--surface-2, #f3f5f9); color:var(--ink-2); border-bottom:1px solid var(--line); }
+.sheet .sh-tab img{ display:block; width:100%; height:auto; cursor:zoom-in; }
+.ve-tab{ margin:8px 0 10px; border:1px solid var(--line); border-radius:10px; overflow:hidden; background:#fff; }
+.ve-tab figcaption{ display:flex; gap:4px; align-items:center; padding:4px 8px; background:var(--surface-2, #f3f5f9); border-bottom:1px solid var(--line); }
+.ve-tabt{ flex:1; min-width:0; border:1px solid transparent; background:transparent; font:700 .9rem 'Assistant',Arial,sans-serif; padding:3px 6px; border-radius:6px; }
+.ve-tabt:focus{ border-color:var(--line); background:var(--surface); }
+.ve-tab img{ display:block; width:100%; height:auto; cursor:zoom-in; }
 .tb-card{ margin:0; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:#fff; }
 .tb-card figcaption{ display:flex; gap:8px; align-items:center; padding:6px 10px; background:var(--surface); border-bottom:1px solid var(--line); }
 .tb-title{ flex:1; min-width:0; border:1px solid transparent; background:transparent; font:700 1rem 'Assistant',Arial,sans-serif; padding:4px 6px; border-radius:6px; color:var(--ink); }
@@ -4160,9 +4168,29 @@ function serverHandle(req, store, teacherPassword){
     (viewers || []).forEach(em => { try{ if(em) file.addViewer(em); }catch(e){} });
     return {fileId:file.getId(), url:'https://drive.google.com/file/d/' + file.getId() + '/preview', name, mime, size};
   };
+  const tabImageUpload = () => {
+    const mime = String(req.mime || '').toLowerCase(), data = String(req.data || '');
+    if(!/^image\/(jpeg|png|webp)$/.test(mime)) throw new Error('אפשר להעלות רק תמונה.');
+    if(data.length > 11000000) throw new Error('התמונה גדולה מדי.');
+    if(typeof DriveApp === 'undefined'){
+      if(data.length > 2500000) throw new Error('במצב הדגמה אפשר לנסות רק תמונות קטנות.');
+      return {url:'data:' + mime + ';base64,' + data};
+    }
+    let folder = DriveApp.getRootFolder();
+    ['פריטה - טאבים'].forEach(n => { const it = folder.getFoldersByName(n); folder = it.hasNext() ? it.next() : folder.createFolder(n); });
+    const file = folder.createFile(Utilities.newBlob(Utilities.base64Decode(data), mime, String(req.name || 'tab').slice(0, 80)));
+    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    return {url:'https://drive.google.com/thumbnail?id=' + file.getId() + '&sz=w2400', fileId:file.getId()};
+  };
   const trashRec = raw => { try{ if(raw.fileId && typeof DriveApp !== 'undefined') DriveApp.getFileById(String(raw.fileId)).setTrashed(true); }catch(e){} };
 
   const nY = r => { let d = {}; try{ d = typeof r.data === 'string' ? JSON.parse(r.data || '{}') : (r.data || {}); }catch(e){} return {id:String(r.id), groupId:String(r.groupId || ''), kind:String(r.kind), data:d, authorId:String(r.authorId || ''), updatedAt:String(r.updatedAt || '')}; };
+  if(a === 'tabUpload'){
+    const p = String(req.pin || '').trim();
+    const ok = (teacherPassword && String(req.password || '') === String(teacherPassword)) || (p && (store.all('Members').map(nMember).some(m => m.pin === p) || store.all('YouthPeople').map(nPerson).some(x => x.pin === p)));
+    if(!ok) throw new Error('אין הרשאה להעלות.');
+    return tabImageUpload();
+  }
   // ===== דף הנחיתה של הרכב הנוער (ensemble.html) =====
   const landingAuth = () => {
     if(teacherPassword && String(req.password || '') === String(teacherPassword)) return 'teacher';
@@ -4382,20 +4410,7 @@ function serverHandle(req, store, teacherPassword){
       });
       return {items:out};
     }
-    if(a === 'bandUploadImage'){
-      const mime = String(req.mime || '').toLowerCase(), data = String(req.data || '');
-      if(!/^image\/(jpeg|png|webp)$/.test(mime)) throw new Error('אפשר להעלות רק תמונה.');
-      if(data.length > 11000000) throw new Error('התמונה גדולה מדי.');
-      if(typeof DriveApp === 'undefined'){
-        if(data.length > 2500000) throw new Error('במצב הדגמה אפשר לנסות רק תמונות קטנות.');
-        return {url:'data:' + mime + ';base64,' + data};
-      }
-      let folder = DriveApp.getRootFolder();
-      ['פריטה - טאבים של VELVET'].forEach(n => { const it = folder.getFoldersByName(n); folder = it.hasNext() ? it.next() : folder.createFolder(n); });
-      const file = folder.createFile(Utilities.newBlob(Utilities.base64Decode(data), mime, String(req.name || 'tab').slice(0, 80)));
-      file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-      return {url:'https://drive.google.com/thumbnail?id=' + file.getId() + '&sz=w2400', fileId:file.getId()};
-    }
+    if(a === 'bandUploadImage') return tabImageUpload();
     if(a === 'bandDelete'){
       const id = String(req.id), raw = store.all('Band').find(x => String(x.id) === id);
       if(!raw) return {};
@@ -6110,6 +6125,9 @@ function firstChord(text){
   }
   return null;
 }
+/* טאב בתוך השיר: שורה בצורה {{טאב:סולו|כתובת התמונה}} */
+const TAB_RE = /^\s*\{\{\s*(?:טאב|tab)\s*:\s*([^|{}]*)\|\s*([^\s{}]+)\s*\}\}\s*$/i;
+const tabLine = (title, url) => `{{טאב:${String(title || 'טאב').replace(/[|{}]/g, ' ').trim()}|${url}}}`;
 const LINK_RE = /\{\{([^|{}]{0,60})\|\s*(https?:\/\/[^\s{}]+)\s*\}\}|(https?:\/\/[^\s{}]+)/g;
 const PH_RE = /\u0000(\d+)\u0000/g;
 /* תצוגת דרגות: במקום שם האקורד, הדרגה שלו בסולם של השיר */
@@ -6162,10 +6180,12 @@ function renderSheetHTML(text, n, manualKey){
   const use = name => { const p = parseChord(name); const k = p ? p.root + p.suf + (p.bass ? '/' + p.bass : '') : name; if(!used.includes(k)) used.push(k); };
   const rowHTML = (rawLine, li) => {
     const links = [];
-    const line = rawLine.replace(LINK_RE, (m, label, url, bare) => { links.push({label:(label || '').trim(), url:url || bare}); return '\u0000' + (links.length - 1) + '\u0000'; });
+    const line = TAB_RE.test(rawLine) ? '' : rawLine.replace(LINK_RE, (m, label, url, bare) => { links.push({label:(label || '').trim(), url:url || bare}); return '\u0000' + (links.length - 1) + '\u0000'; });
     const wl = h => h.replace(PH_RE, (m, i) => linkChip(links[Number(i)]));
     const noLinks = line.replace(PH_RE, '');
     if(!rawLine.trim()) return '<div class="ln">&nbsp;</div>';
+    const tm = rawLine.match(TAB_RE);
+    if(tm) return `<figure class="ln sh-tab" data-l="${li}"><figcaption>🎸 ${esc(tm[1].trim() || 'טאב')}</figcaption><img src="${esc(tm[2])}" alt="${esc(tm[1].trim() || 'טאב')}" loading="lazy" data-tabview="1"></figure>`;
     const sh0 = !links.length && secHead(rawLine);
     if(sh0){ const hd = `<div class="ln sec" data-l="${li}">${esc(sh0.name)}</div>`; return sh0.rest ? hd + rowHTML(sh0.rest, li) : hd; }
     if(links.length && !noLinks.trim()) return `<div class="ln links" data-l="${li}">${links.map(linkChip).join(' ')}</div>`;
@@ -9120,6 +9140,7 @@ function inlineEditorHTML(head){
         <button type="button" class="btn small" data-vt="sec">+ חלק (פזמון, בית…)</button>
         <button type="button" class="btn small" data-vt="txt">${INL.live ? '+ שורת הוראה (x2, עצירה…)' : '+ הערה'}</button>
         <button type="button" class="btn small" data-vt="link">+ קישור להקלטה</button>
+        <button type="button" class="btn small" data-vt="tab">+ טאב / סולו</button>
         <span class="ve-tmsg" id="ve-tmsg"></span>
         <span class="ied-sp"></span>
         <details class="ied-menu"><summary class="btn small ghost">⋯ עוד</summary><div class="ied-menu-b">
@@ -11823,6 +11844,7 @@ function veParse(text, width, dir, size){
   for(let i = 0; i < lines.length; i++){
     const l = lines[i], noLinks = l.replace(LINK_RE, '');
     if(!l.trim()){ model.push({t:'empty'}); continue; }
+    const tm = l.match(TAB_RE); if(tm){ model.push({t:'tab', title:tm[1].trim(), url:tm[2]}); continue; }
     if(noLinks !== l){ model.push({t:'raw', text:l}); continue; }
     if(VE_NOTE_RE.test(l) && !veHasInline(l)){ model.push({t:'raw', text:l, note:true}); continue; }
     if(veHasInline(l)){ model.push(veParseInline(l)); continue; }
@@ -11842,6 +11864,7 @@ function veSerialize(model){
     if(m.orig != null && !m.dirty) return m.orig;
     if(m.t === 'empty') return '';
     if(m.t === 'raw' || m.t === 'sec') return m.text;
+    if(m.t === 'tab') return tabLine(m.title, m.url);
     if(m.t === 'chords') return m.toks.map(x => x.name).join('   ');
     const cs = m.chords.map((c, k) => Object.assign({k}, c)).sort((a, b) => a.pos - b.pos || a.k - b.k);
     let out = '', j = 0;
@@ -11858,6 +11881,7 @@ function veRender(){
   el.innerHTML = VE.model.map((m, li) => slot(li) + (() => {
     if(VE.edLine === li) return `<div class="ve-edrow" data-li="${li}"><input class="ve-edin" dir="${VE.dir}" value="${esc(VE.edVal != null ? VE.edVal : (m.text || ''))}" placeholder="כתבו את השורה…" aria-label="מילים של השורה"><button type="button" class="btn small primary" data-le="ok" title="אישור (Enter)">✓</button><button type="button" class="btn small" data-le="add" title="שורה חדשה מתחת">+ שורה</button><button type="button" class="btn small ghost danger" data-le="del" title="מחיקת השורה">🗑</button><button type="button" class="btn small ghost" data-le="esc" title="ביטול (Esc)">✕</button></div>`;
     if(m.t === 'empty' || m.t === 'lyric') return `<div class="ve-line${(m.text || '') ? '' : ' ve-blank'}" data-li="${li}"><div class="ve-ovl" data-li="${li}"></div><div class="ve-txt" contenteditable="${VE.ce}" spellcheck="false" data-li="${li}" dir="${VE.dir}">${esc(m.text || '')}</div></div>`;
+    if(m.t === 'tab') return `<figure class="ve-tab" data-li="${li}"><figcaption><input class="ve-tabt" data-tabt="${li}" value="${esc(m.title || '')}" placeholder="שם, למשל: סולו" aria-label="שם הטאב"><button type="button" class="btn small ghost" data-tabmv="-1" aria-label="למעלה">▲</button><button type="button" class="btn small ghost" data-tabmv="1" aria-label="למטה">▼</button><button type="button" class="btn small ghost danger" data-tabdel="${li}" title="מחיקת הטאב">🗑</button></figcaption><img src="${esc(m.url)}" alt="" data-tabview="1"></figure>`;
     if(m.t === 'raw') return m.note ? `<div class="ve-raw ve-note"><button type="button" class="ve-nb" data-raw="${li}" title="לחיצה לשינוי או מחיקה">${esc(m.text.trim().slice(1, -1))}</button></div>` : `<div class="ve-raw"><button type="button" class="ve-nb link" data-raw="${li}" title="לחיצה למחיקה">${esc(m.text)}</button></div>`;
     if(m.t === 'sec') return `<div class="ve-sec"><button type="button" class="ve-sb" data-sec="${li}" title="לחיצה לשינוי השם או מחיקה">${esc(veSecName(m.text))}</button></div>`;
     if(m.t === 'chords') return `<div class="ve-cline" data-li="${li}">${m.toks.map((x, ti) => x.chord ? `<button type="button" class="ve-chip" data-li="${li}" data-ti="${ti}" dir="ltr">${esc(VE.chipLabel ? VE.chipLabel(x.name) : x.name)}</button>` : `<span class="muted">${esc(x.name)}</span>`).join('')}<button type="button" class="ve-chip add" data-li="${li}" data-ti="new" aria-label="הוספת אקורד לשורה">+</button></div>`;
@@ -11959,6 +11983,14 @@ function tabsPanelHTML(s){
 function tabsRender(){ const el = $('#vb-tabs-panel'), s = B.songId && bGet(B.songId); if(el && s) el.innerHTML = tabsPanelHTML(s); }
 function tabsSave(tabs){ const s = bGet(B.songId); if(!s) return; return bSave([{id:s.id, kind:'bsong', data:Object.assign({}, s.data, {tabs})}]); }
 /* --- חלון ההוספה: בחירת קובץ, עמוד, וסימון האזור --- */
+/* העלאת תמונת טאב לפי האזור שבו נמצאים: מורה, להקה או הרכב */
+function tabUploadReq(o){
+  if(currentView === 'velvet' && B.pin) return api('tabUpload', Object.assign({pin:B.pin}, o));
+  if(currentView === 'youth' && Y.pin) return api('tabUpload', Object.assign({pin:Y.pin}, o));
+  if(T.pw) return api('tabUpload', Object.assign({password:T.pw}, o));
+  if(B.pin) return api('tabUpload', Object.assign({pin:B.pin}, o));
+  return Promise.reject(new Error('צריך להיות מחובר כדי להעלות טאב.'));
+}
 function tbDlg(){
   let dl = $('#dlg-tab');
   if(dl) return dl;
@@ -11978,6 +12010,7 @@ function tbDlg(){
       <div class="row"><button class="btn primary" data-tbd="save">שמירת הקטע</button><button class="btn" data-tbd="whole">כל העמוד</button><span class="muted" id="tb-msg"></span></div>
     </div></div>`;
   dl.addEventListener('click', tbDlgClick);
+  dl.addEventListener('close', () => { if(TB.opts && TB.opts.onClose) TB.opts.onClose(); TB.opts = null; TB.n = 0; });
   $('#tb-file', dl).addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if(f) tbLoad(f); });
   const cv = $('#tb-cv', dl), stage = $('#tb-stage', dl);
   let drag = null;
@@ -11996,10 +12029,10 @@ function tbBox(){
   if(!TB.sel || TB.sel.w < .01 || TB.sel.h < .01){ b.hidden = true; return; }
   b.hidden = false; b.style.left = (cv.offsetLeft + TB.sel.x * cv.clientWidth) + 'px'; b.style.top = (cv.offsetTop + TB.sel.y * cv.clientHeight) + 'px'; b.style.width = (TB.sel.w * cv.clientWidth) + 'px'; b.style.height = (TB.sel.h * cv.clientHeight) + 'px';
 }
-function tbOpen(file){
-  const dl = tbDlg(); TB.pages = []; TB.img = null; TB.sel = null;
+function tbOpen(file, opts){
+  const dl = tbDlg(); TB.pages = []; TB.img = null; TB.sel = null; TB.opts = opts || null;
   dl.querySelector('.tb-step1').hidden = false; dl.querySelector('.tb-step2').hidden = true;
-  const s = bGet(B.songId), secs = String(s.data.sheet || '').split('\n').map(secHead).filter(Boolean).map(h => h.name);
+  const secs = opts && opts.secs ? opts.secs : String((bGet(B.songId) || {data:{}}).data.sheet || '').split('\n').map(secHead).filter(Boolean).map(h => h.name);
   $('#tb-sec').innerHTML = '<option value="">—</option>' + [...new Set(secs)].map(n => `<option>${esc(n)}</option>`).join('');
   $('#tb-name').value = ''; $('#tb-err').textContent = ''; $('#tb-msg').textContent = '';
   if(!dl.open) dl.showModal();
@@ -12045,11 +12078,17 @@ async function tbSaveCrop(whole){
     let blob = await new Promise(r => c.toBlob(r, 'image/png'));
     if(blob.size > 900000) blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .88));
     const data = await blobToB64(blob);
-    const r = await api('bandUploadImage', {pin:B.pin, mime:blob.type, data, name:($('#tb-name').value.trim() || 'טאב') + (blob.type === 'image/png' ? '.png' : '.jpg')});
-    const s = bGet(B.songId), tabs = (s.data.tabs || []).slice();
-    const n = tabs.length + 1, title = $('#tb-name').value.trim() || (tabs.some(t => /^סולו/.test(t.title || '')) || n > 1 ? 'קטע ' + n : 'סולו');
-    tabs.push({id:'t' + Date.now().toString(36), title, url:r.url, fileId:r.fileId || '', sec:$('#tb-sec').value, w:c.width, h:c.height, by:B.member.id, at:new Date().toISOString()});
-    await tabsSave(tabs);
+    const r = await tabUploadReq({mime:blob.type, data, name:($('#tb-name').value.trim() || 'טאב') + (blob.type === 'image/png' ? '.png' : '.jpg')});
+    let title;
+    if(TB.opts && TB.opts.onSaved){
+      TB.n = (TB.n || 0) + 1; title = $('#tb-name').value.trim() || ($('#tb-sec').value ? $('#tb-sec').value : (TB.n > 1 ? 'סולו ' + TB.n : 'סולו'));
+      TB.opts.onSaved({title, url:r.url, fileId:r.fileId || '', sec:$('#tb-sec').value});
+    } else {
+      const s = bGet(B.songId), tabs = (s.data.tabs || []).slice();
+      const n = tabs.length + 1; title = $('#tb-name').value.trim() || (tabs.some(t => /^סולו/.test(t.title || '')) || n > 1 ? 'קטע ' + n : 'סולו');
+      tabs.push({id:'t' + Date.now().toString(36), title, url:r.url, fileId:r.fileId || '', sec:$('#tb-sec').value, w:c.width, h:c.height, by:B.member.id, at:new Date().toISOString()});
+      await tabsSave(tabs);
+    }
     TB.sel = null; tbBox(); $('#tb-name').value = '';
     $('#tb-msg').textContent = `✓ "${title}" נשמר. אפשר לסמן עוד קטע, או לסגור.`;
     tabsRender();
@@ -12060,7 +12099,7 @@ function tbDlgClick(e){
   const dl = $('#dlg-tab'); if(e.target === dl) return dl.close();
   const b = e.target.closest('[data-tbd]'); if(!b) return;
   const a = b.dataset.tbd;
-  if(a === 'close') dl.close();
+  if(a === 'close'){ dl.close(); }
   if(a === 'pick') $('#tb-file').click();
   if(a === 'page') tbShowPage(+b.dataset.i);
   if(a === 'save') tbSaveCrop(false);
@@ -12092,8 +12131,10 @@ document.addEventListener('change', e => {
   const tabs = (s.data.tabs || []).map(x => x.id === card.dataset.tid ? Object.assign({}, x, {title:t.value.trim()}) : x);
   tabsSave(tabs);
 });
+document.addEventListener('click', e => { const im = e.target.closest && e.target.closest('img[data-tabview]'); if(!im) return; const fig = im.closest('figure'), t = fig && (fig.querySelector('figcaption input') || fig.querySelector('figcaption')); tbView({title:t ? (t.value || t.textContent || '').replace(/^🎸\s*/, '') : 'טאב', url:im.getAttribute('src')}); });
 /* הדבקת צילום מסך בדף השיר */
 document.addEventListener('paste', e => {
+  const dlx = $('#dlg-tab'); if(dlx && dlx.open){ const f0 = [...((e.clipboardData || {}).files || [])].find(x => /^image\//.test(x.type)); if(f0){ e.preventDefault(); tbLoad(f0); } return; }
   if(currentView !== 'velvet' || !B.songId || !$('#vb-tabs-panel')) return;
   if(e.target.closest && e.target.closest('.ve-txt, input, textarea, [contenteditable]') && !(e.target.closest('#dlg-tab'))) return;
   const f = [...((e.clipboardData || {}).files || [])].find(x => /^image\//.test(x.type)); if(!f) return;
@@ -12453,6 +12494,11 @@ function veToolOpen(anchor, ctx){
   const inp = pk.querySelector('.ve-tin'); inp.focus(); inp.select();
 }
 function vePlace(kind){
+  if(kind === 'tab'){
+    const at = VE.curLi != null && VE.model[VE.curLi] ? VE.curLi + 1 : VE.model.length;
+    const secs = (VE.model || []).filter(m => m.t === 'sec').map(m => (secHead(m.text) || {}).name).filter(Boolean);
+    return tbOpen(null, {secs, onSaved:t => { VE.model.splice(Math.min(at + (VE.tabIns || 0), VE.model.length), 0, {t:'tab', title:t.title, url:t.url}); VE.tabIns = (VE.tabIns || 0) + 1; veCommit(); }, onClose:() => { VE.tabIns = 0; }});
+  }
   if(VE.curLi != null && VE.model[VE.curLi] && !VE.place){
     const li = VE.curLi, line = $(`#ied-ve .ve-line[data-li="${li}"]`);
     if(line){ veClose(); return veToolOpen(line.querySelector('.ve-txt') || line, {kind, at:li, edit:false, cur:''}); }
@@ -12632,6 +12678,7 @@ function wireVE(root){
     return best;
   };
   wrap.addEventListener('input', e => { const tx = e.target.closest && e.target.closest('.ve-txt'); if(tx) veTxInput(tx); });
+  wrap.addEventListener('change', e => { const t = e.target.closest && e.target.closest('[data-tabt]'); if(t){ const m = VE.model[+t.dataset.tabt]; if(m && m.t === 'tab'){ m.title = t.value.trim(); veSyncNow(); if(VE.afterSync) VE.afterSync(); } } });
   wrap.addEventListener('keydown', e => { const tx = e.target.closest && e.target.closest('.ve-txt'); if(tx) veTxKey(e, tx); });
   wrap.addEventListener('paste', e => { const tx = e.target.closest && e.target.closest('.ve-txt'); if(tx) veTxPaste(e, tx); });
   wrap.addEventListener('focusin', e => { const tx = e.target.closest && e.target.closest('.ve-txt'); if(tx){ VE.curLi = +tx.dataset.li; $$('#ied-ve .ve-line.cur').forEach(x => x.classList.remove('cur')); tx.closest('.ve-line').classList.add('cur'); } });
@@ -12713,6 +12760,11 @@ function wireVE(root){
       if(ed.dataset.ed === 'new'){ VE.model.push({t:'empty'}); veCommit(); return veFocusLine(VE.model.length - 1, 0); }
       return veEdOpen(+ed.dataset.ed);
     }
+    const td = e.target.closest('[data-tabdel]');
+    if(td){ const li = +td.dataset.tabdel; if(confirm('למחוק את הטאב מהשיר?')){ VE.model.splice(li, 1); veCommit(); } return; }
+    const tmv = e.target.closest('[data-tabmv]');
+    if(tmv){ const li = +tmv.closest('.ve-tab').dataset.li, j = li + Number(tmv.dataset.tabmv); if(j < 0 || j >= VE.model.length) return; [VE.model[li], VE.model[j]] = [VE.model[j], VE.model[li]]; veCommit(); return; }
+    if(e.target.closest('.ve-tabt')) return;
     const le = e.target.closest('[data-le]');
     if(le){
       const a = le.dataset.le, li = VE.edLine;
