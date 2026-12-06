@@ -867,6 +867,8 @@ th.g-name:hover .pg-g-acts, .pg-g-acts:focus-within{ opacity:1; }
 .q2-slot.ref{ border-style:solid; border-color:var(--ink-2); }
 .q2-slot.ok{ border-style:solid; border-color:var(--green); background:color-mix(in srgb, var(--green) 10%, var(--surface)); }
 .q2-slot.playing{ transform:translateY(-3px); box-shadow:0 0 0 3px color-mix(in srgb, var(--blue) 45%, transparent); }
+.q3-ans{ display:grid; gap:8px; }
+.q3-ans .btn small{ font-size:.7em; }
 .q2-arrow{ font-size:1.4rem; color:var(--ink-2); }
 .ear-opts .btn .dq{ font-size:.7em; vertical-align:super; }
 .ear-tempo{ display:inline-flex; gap:3px; align-items:center; margin-inline-start:auto; font-size:.9rem; }
@@ -1035,6 +1037,34 @@ th.g-name:hover .pg-g-acts, .pg-g-acts:focus-within{ opacity:1; }
 .nmk.c-red{ color:#b91c1c; }
 .pb-chip{ background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; cursor:pointer; font:inherit; font-weight:700; }
 .pb-song{ margin-bottom:18px; }
+.imp-moods{ display:flex; flex-wrap:wrap; gap:10px; }
+.imp-mood{ appearance:none; display:grid; gap:2px; justify-items:center; min-width:96px; padding:10px 14px; border:2px solid var(--line); border-radius:14px; background:var(--surface); font:700 1rem 'Assistant',Arial,sans-serif; color:var(--ink); cursor:pointer; }
+.imp-mood span{ font-size:1.6rem; }
+.imp-mood.on{ border-color:var(--blue); background:color-mix(in srgb, var(--blue) 9%, var(--surface)); }
+#imp-text{ font-size:1.15rem; font-weight:700; letter-spacing:.3px; }
+.imp-bars{ display:flex; flex-wrap:wrap; gap:6px; direction:ltr; }
+.imp-bar{ position:relative; display:flex; gap:8px; align-items:center; justify-content:center; min-width:76px; min-height:52px; padding:6px 12px 12px; border:1px solid var(--line); border-radius:10px; background:var(--surface); transition:transform .1s; }
+.imp-bar b{ font-size:1.05rem; }
+.imp-bar small{ position:absolute; bottom:2px; left:6px; font-size:.65rem; color:var(--ink-2); }
+.imp-bar.on{ border-color:var(--blue); background:color-mix(in srgb, var(--blue) 14%, var(--surface)); transform:translateY(-2px); box-shadow:0 4px 12px rgba(30,60,140,.15); }
+.imp-player{ display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
+.imp-player select{ width:auto; padding:4px 8px; }
+.imp-bpm{ display:inline-flex; gap:4px; align-items:center; }
+.imp-bpm input{ width:68px; text-align:center; padding:4px; }
+.imp-recs{ display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:10px; }
+.imp-sc{ display:grid; gap:6px; padding:10px 12px; border:1px solid var(--line); border-radius:12px; background:var(--surface); }
+.imp-sc.on{ border-color:var(--blue); box-shadow:0 0 0 2px color-mix(in srgb, var(--blue) 25%, transparent); }
+.imp-sc p{ margin:0; color:var(--ink-2); font-size:.92rem; }
+.imp-sc-h{ display:flex; gap:8px; align-items:center; }
+.imp-sc-h b{ font-size:1.05rem; }
+.imp-fit{ flex:1; height:6px; border-radius:3px; background:color-mix(in srgb, var(--blue) 10%, transparent); overflow:hidden; max-width:120px; margin-inline-start:auto; }
+.imp-fit i{ display:block; height:100%; background:var(--blue); }
+.imp-now{ margin:0; }
+.imp-mode{ font-size:.86rem; color:var(--ink-2); background:color-mix(in srgb, var(--blue) 6%, var(--surface)); border-radius:8px; padding:3px 8px; }
+.imp-now .imp-mode{ margin-bottom:4px; }
+.imp-pos button{ min-width:44px; }
+.imp-songlist{ display:grid; gap:6px; max-height:55vh; overflow:auto; }
+.imp-songlist .btn{ justify-content:flex-start; }
 .tb-list{ display:grid; gap:14px; }
 .sheet .sh-tab{ display:block; margin:10px 0 12px; padding:0; border:1px solid var(--line); border-radius:10px; overflow:hidden; background:#fff; white-space:normal; }
 .sheet .sh-tab figcaption{ font:700 .8em 'Assistant',Arial,sans-serif; padding:4px 10px; background:var(--surface-2, #f3f5f9); color:var(--ink-2); border-bottom:1px solid var(--line); }
@@ -1696,6 +1726,7 @@ body.prog-sel-on .sheet .ch[data-c]{ cursor:crosshair; outline:1px dashed #8b5cf
       <button class="tab" data-view="chords">אקורדים</button>
       <button class="tab" data-view="fretboard">צוואר וסולמות</button>
       <button class="tab" data-view="theory">תיאוריה</button>
+      <button class="tab" data-view="improv">🎷 אלתור</button>
       <button class="tab" data-view="tuner">טיונר</button>
     </nav>
   </div>
@@ -1826,6 +1857,14 @@ body.prog-sel-on .sheet .ch[data-c]{ cursor:crosshair; outline:1px dashed #8b5cf
   </section>
 
   <!-- Theory -->
+  <section class="view" id="v-improv">
+    <div class="view-head">
+      <h2>🎷 אלתור מהרגש</h2>
+      <p>בוחרים אווירה ומהלך, הליווי מתנגן בלולאה, ואתם מנגנים מעליו. בלי תיאוריה: רק על מה לנגן, ואיזה צבע כל סולם נותן.</p>
+    </div>
+    <div class="stack" id="imp-root"></div>
+  </section>
+
   <section class="view" id="v-theory">
     <div class="view-head">
       <h2>תיאוריה</h2>
@@ -3239,6 +3278,430 @@ function voicingFor(ch){
   return {midi: [r - 12, r, r + third, r + fifth, r + 12]};
 }
 function playChord(ch, when){ const v = voicingFor(ch); v.frets ? strumFrets(v.frets, when) : strumMidi(v.midi, when); }
+/* ================== אלתור מהרגש: אווירה, מהלך, ליווי בלולאה, סולמות וצוואר ================== */
+const IMP_MOODS = [
+  {id:'mel', label:'מלנכולי', icon:'🌧', prog:'Am | F | C | G', style:'ballad', bpm:70, tip:'עצוב ומתגעגע. מעט צלילים, ארוכים, עם הרבה אוויר ביניהם.'},
+  {id:'rom', label:'רומנטי', icon:'🌹', prog:'Cmaj7 | Am7 | Dm7 | G7', style:'bossa', bpm:84, tip:'חם ורך. משפטים שרים, כמו לשיר למישהו.'},
+  {id:'blu', label:'בלוזי', icon:'🎸', prog:'A7 | D7 | A7 | A7 | D7 | D7 | A7 | A7 | E7 | D7 | A7 | E7', style:'shuffle', bpm:88, tip:'מספרים סיפור. חוזרים על משפט קצר, ונותנים לו לכאוב.'},
+  {id:'jaz', label:'ג׳אזי', icon:'🎷', prog:'Dm7 | G7 | Cmaj7 | Cmaj7', style:'swing', bpm:120, tip:'משחקי. משפטים שמתנדנדים, ומרווחים לא צפויים.'},
+  {id:'mys', label:'מסתורי', icon:'🌙', prog:'Am | Bb | Am | Bb', style:'ballad', bpm:66, tip:'אפל ומרחף. צלילים שלא נפתרים, שקט, ציפייה.'}
+];
+const IMP_SCALES = [
+  {id:'pmin', name:'פנטטוני מינור', iv:[0,3,5,7,10], color:'חשוף ויציב, רוק ובלוז. כמעט אין צליל "לא נכון".', m:{blu:.8, mel:.5, jaz:.3}},
+  {id:'blues', name:'בלוז', iv:[0,3,5,6,7,10], color:'כמו פנטטוני מינור, עם "התו הכחול" שנותן כאב, חספוס ושחצנות.', m:{blu:1, jaz:.4}},
+  {id:'pmaj', name:'פנטטוני מז׳ור', iv:[0,2,4,7,9], color:'מתוק, פתוח ואופטימי. קאנטרי, סול, שירים שמחים.', m:{rom:.6, blu:.3}},
+  {id:'mblues', name:'בלוז מז׳ורי', iv:[0,2,3,4,7,9], color:'בלוז שמח ומתנדנד, בסגנון BB King. מתיקות עם קריצה.', m:{blu:.7, jaz:.5, rom:.2}},
+  {id:'major', name:'מז׳ור (יוני)', iv:[0,2,4,5,7,9,11], color:'בהיר, פשוט וביתי. נשמע "נכון" ושלם.', m:{rom:.5, jaz:.4}},
+  {id:'minor', name:'מינור טבעי (אאולי)', iv:[0,2,3,5,7,8,10], color:'עצוב, נוגה וסיפורי. הצבע הקלאסי של עצב.', m:{mel:1, mys:.3}},
+  {id:'dor', name:'דורי', iv:[0,2,3,5,7,9,10], color:'מינור חם ונשמתי, פחות עצוב ויותר "קול". ג׳אז, פאנק, סנטנה.', m:{jaz:.8, mel:.5, blu:.3}},
+  {id:'mix', name:'מיקסולידי', iv:[0,2,4,5,7,9,10], color:'מז׳ור עם עוקץ בלוזי. גרובי, רוקי, מחייך עם חספוס.', m:{blu:.6, jaz:.4}},
+  {id:'lyd', name:'לידי', iv:[0,2,4,6,7,9,11], color:'חולמני ומרחף, כמו מוזיקה של סרט. מז׳ור שלא נוגע בקרקע.', m:{rom:.8, mys:.5}},
+  {id:'phr', name:'פריגי', iv:[0,1,3,5,7,8,10], color:'אפל ומתוח, עם ניחוח ספרדי ומזרחי.', m:{mys:.9, mel:.4}},
+  {id:'hmin', name:'מינור הרמוני', iv:[0,2,3,5,7,8,11], color:'דרמטי ואקזוטי. מזרחי, קלאסי, מלא תשוקה.', m:{mys:.8, mel:.6, rom:.3}},
+  {id:'mmin', name:'מינור מלודי (ג׳אז)', iv:[0,2,3,5,7,9,11], color:'מינור מתוחכם ועשיר, הצליל של ג׳אז מודרני.', m:{jaz:.9, mys:.4}},
+  {id:'phdom', name:'פריגי דומיננטי (חיג׳אז)', iv:[0,1,4,5,7,8,10], color:'ים תיכוני ומזרחי, חם ודרמטי מאוד.', m:{mys:.8, mel:.3}},
+  {id:'whole', name:'טונים שלמים', iv:[0,2,4,6,8,10], color:'מרחף ולא פתור, כמו חלום (דביסי). אין בו "בית".', m:{mys:1, jaz:.3}},
+  {id:'dim', name:'מוקטן (חצי־שלם)', iv:[0,1,3,4,6,7,9,10], color:'מתח ודרמה, כמו בסרט מתח. נשמע "מסוכן".', m:{mys:.7, jaz:.6}},
+  {id:'hira', name:'הירג׳ושי (יפני)', iv:[0,2,3,7,8], color:'שקט, רחוק ומסתורי. מעט צלילים, הרבה חלל.', m:{mys:.7, mel:.5}}
+];
+/* מודוסים: מאיזה סולם "אב" הם יוצאים, מאיזו דרגה, וכמה חצאי טונים מעל הטוניקה שלו */
+const IMP_MODES = {dor:['major', 2, 2], phr:['major', 3, 4], lyd:['major', 4, 5], mix:['major', 5, 7], minor:['major', 6, 9], phdom:['hmin', 5, 7], pmin:['pmaj', 5, 9]};
+const IMP_PARENT = {major:'מז׳ור', hmin:'מינור הרמוני', pmaj:'פנטטוני מז׳ור'};
+const IMP_DIST = {2:'טון מעל', 4:'2 טונים מעל', 5:'2.5 טונים מעל', 7:'3.5 טונים מעל', 9:'4.5 טונים מעל'};
+function impModeHTML(sc, root){
+  const md = IMP_MODES[sc.id]; if(!md) return '';
+  const pr = (root - md[2] + 12) % 12, pn = impNN(pr);
+  const rn = impNN(root);
+  return `<div class="imp-mode">🔗 אותם צלילים כמו <b dir="ltr">${esc(pn)}</b> ${IMP_PARENT[md[0]]}. <b dir="ltr">${esc(rn)}</b> היא הדרגה ה־${md[1]} שלו: ${IMP_DIST[md[2]]} <b dir="ltr">${esc(pn)}</b>${md[2] === 9 ? ' (כלומר טון וחצי מתחתיו)' : ''}.</div>`;
+}
+const IMP_STYLES = [['ballad', 'בלדה'], ['swing', 'סווינג'], ['bossa', 'בוסה נובה'], ['shuffle', 'בלוז שאפל'], ['pop', 'פופ / רוק'], ['waltz', 'ואלס 3/4']];
+const IMP = Object.assign({mood:'jaz', text:'', style:'swing', bpm:120, key:'', piano:true, bass:true, drums:true, scale:null, root:null, follow:false, pos:0, label:'iv', hlChord:false, cmp:[], demo:true, saved:[], countIn:true},
+  (() => { try{ return JSON.parse(localStorage.getItem('pritah.improv') || '{}'); }catch(e){ return {}; } })(), {playing:false, timer:null, bar:-1, cmpIdx:0});
+function impSavePrefs(){
+  const {mood, text, style, bpm, key, piano, bass, drums, scale, root, follow, pos, label, hlChord, cmp, demo, saved, countIn} = IMP;
+  const o = {mood, text, style, bpm, key, piano, bass, drums, scale, root, follow, pos, label, hlChord, cmp, demo, saved, countIn};
+  try{ localStorage.setItem('pritah.improv', JSON.stringify(o)); }catch(e){}
+  if(T.data && typeof saveSysQuiet === 'function'){ clearTimeout(IMP.st); IMP.st = setTimeout(() => saveSysQuiet({sys:'improv', name:'אלתור', saved:IMP.saved}), 1500); }
+}
+/* --- אקורדים --- */
+function impChordPcs(name){
+  const c = parseChord(name); if(!c || NOTE_IDX[c.root] == null) return null;
+  const r = NOTE_IDX[c.root], s = c.suf || '';
+  let iv;
+  if(/^(m7b5|ø)/.test(s)) iv = [0,3,6,10];
+  else if(/^(dim7|°7)/.test(s)) iv = [0,3,6,9];
+  else if(/^(dim|°)/.test(s)) iv = [0,3,6];
+  else if(/^(aug|\+)/.test(s)) iv = [0,4,8].concat(/7/.test(s) ? [10] : []);
+  else if(/^sus2/.test(s)) iv = [0,2,7];
+  else if(/^sus/.test(s)) iv = [0,5,7].concat(/7/.test(s) ? [10] : []);
+  else {
+    const minor = /^(m(?!aj)|min|-)/.test(s);
+    iv = [0, minor ? 3 : 4, 7];
+    if(/maj7|maj9|M7|Δ|maj13/.test(s)) iv.push(11);
+    else if(/(^|[^a-z])6/.test(s) && !/b6/.test(s)) iv.push(9);
+    else if(/7|9|11|13/.test(s)) iv.push(10);
+    if(/9/.test(s) && !/b9|#9/.test(s)) iv.push(14);
+    if(/b5/.test(s)) iv[2] = 6;
+    if(/add9|add2/.test(s)) iv.push(14);
+  }
+  return {root:r, iv:[...new Set(iv)], name, bass:c.bass && NOTE_IDX[c.bass] != null ? NOTE_IDX[c.bass] : r};
+}
+/* "Am7 D7 | G" → תיבות; בתוך תיבה כמה אקורדים מתחלקים שווה. בלי | כל אקורד הוא תיבה */
+function impParse(text){
+  const t = String(text || '').replace(/\n/g, ' | ').trim(); if(!t) return [];
+  const hasBar = /\|/.test(t), bars = [];
+  const groups = hasBar ? t.split('|') : t.split(/\s+/);
+  let last = null;
+  groups.forEach(g => {
+    const toks = g.trim().split(/[\s,]+/).filter(Boolean); if(!toks.length) return;
+    const chords = toks.map(x => (x === '%' || x === '-' || x === '/') ? last : impChordPcs(x)).filter(Boolean);
+    if(!chords.length) return; last = chords[chords.length - 1]; bars.push(chords);
+  });
+  return bars;
+}
+function impKey(bars){
+  if(IMP.key){ const k = detectKey('', IMP.key); if(k) return k; }
+  /* הבית של המהלך: אקורד שחוזר הכי הרבה, או אקורד שפותח וסוגר, או מהלך שחוזר לאקורד הראשון כל תיבה שנייה */
+  const firsts = bars.map(b => b[0]), cnt = {};
+  firsts.forEach(c => { cnt[c.root] = (cnt[c.root] || 0) + 1; });
+  const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]), f0 = firsts[0], asKey = c => ({pc:c.root, minor:c.iv[1] === 3});
+  if(top.length > 1 && top[0][1] > 1 && top[0][1] > top[1][1]) return asKey(firsts.find(c => c.root === +top[0][0]));
+  if(firsts.length > 1 && firsts[firsts.length - 1].root === f0.root) return asKey(f0);
+  if(firsts.length >= 4 && firsts.every((c, i) => i % 2 || c.root === f0.root)) return asKey(f0);
+  const txt = bars.flat().map(c => '[' + c.name + ']').join(' ');
+  return detectKey(txt, '') || (bars[0] ? {pc:bars[0][0].root, minor:false} : {pc:0, minor:false});
+}
+/* --- המלצות: כמה מהצלילים של האקורדים נמצאים בסולם, ועד כמה הסולם מתאים לאווירה --- */
+function impFit(sc, root, bars){
+  let tot = 0, hit = 0;
+  const bluesy = sc.id === 'blues' || sc.id === 'pmin';
+  bars.forEach(b => b.forEach(c => { const w = 1 / b.length; c.iv.forEach((x, k) => { const pc = (c.root + x) % 12, wt = (k === 0 ? 1.4 : k === 1 ? 2 : 1) * w; tot += wt; const has = q => sc.iv.includes((q - root + 12) % 12);
+    /* בבלוז, טרצה קטנה מעל אקורד מז׳ור היא "התו הכחול" – צבע, לא טעות */
+    if(has(pc) || (bluesy && x % 12 === 4 && has(pc - 1))) hit += wt; }); }));
+  return tot ? hit / tot : 0;
+}
+function impRecommend(bars){
+  if(!bars.length) return [];
+  const key = impKey(bars), relMaj = key.minor ? (key.pc + 3) % 12 : key.pc, relMin = (relMaj + 9) % 12, out = [];
+  IMP_SCALES.forEach(sc => {
+    const roots = [key.pc, relMaj, relMin, bars[0][0].root];
+    [...new Set(roots)].forEach(root => {
+      const fit = impFit(sc, root, bars), mood = sc.m[IMP.mood] || 0;
+      const tonicBonus = root === key.pc ? .06 : root === bars[0][0].root ? .03 : 0;
+      out.push({sc, root, fit, score:fit * fit * .8 + mood * .22 + tonicBonus});
+    });
+  });
+  /* סולמות עם בדיוק אותם צלילים (למשל D דורי ו־C מז׳ור) הם אותו דבר: נשאר זה שמתחיל מהטוניקה של המהלך */
+  const pcKey = r => r.sc.iv.map(x => (x + r.root) % 12).sort((a, b) => a - b).join(',');
+  out.forEach(r => { r.home = r.root === key.pc; r.score += r.home ? .08 : 0; });
+  out.sort((a, b) => b.score - a.score);
+  const groups = new Map();
+  out.forEach(r => { if(r.fit < .55) return; const k = pcKey(r); const g = groups.get(k); if(!g) groups.set(k, {best:r, all:[r]}); else { g.all.push(r); if(r.home && !g.best.home) g.best = r; } });
+  const seen = new Set(), res = [];
+  [...groups.values()].map(g => Object.assign({}, g.best, {aka:g.all.filter(x => x !== g.best && !(x.sc.id === g.best.sc.id && x.root === g.best.root))})).sort((a, b) => b.score - a.score).forEach(r => {
+    if(seen.has(r.sc.id) || res.length >= 7) return; seen.add(r.sc.id); res.push(r);
+  });
+  return res;
+}
+/* לאקורד שמתנגן עכשיו: הסולם שהכי מתאים לו, מתוך סולמות שמתחילים בבס של האקורד */
+function impForChord(c, bars){
+  let best = null;
+  IMP_SCALES.filter(s => s.iv.length >= 6).forEach(sc => {
+    const tones = c.iv.map(x => x % 12), cover = tones.filter(x => sc.iv.includes(x)).length / tones.length;
+    const keyFit = impFit(sc, c.root, bars), mood = sc.m[IMP.mood] || 0, sc0 = cover * .6 + keyFit * .3 + mood * .1;
+    if(!best || sc0 > best.s) best = {sc, root:c.root, s:sc0};
+  });
+  return best;
+}
+/* --- צלילים: בס, תופים, ויברפון להדגמה --- */
+function impBass(m, t, dur, v){
+  const ctx = ac(), o = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain(), lp = ctx.createBiquadFilter();
+  o.type = 'triangle'; o2.type = 'sine'; o.frequency.value = midiFreq(m); o2.frequency.value = midiFreq(m) / 2;
+  lp.type = 'lowpass'; lp.frequency.value = 700;
+  const g2 = ctx.createGain(); g2.gain.value = .5; o2.connect(g2); g2.connect(g);
+  o.connect(g); g.connect(lp); lp.connect(ctx.destination);
+  const a = (v || .5) * .55;
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(a, t + .012); g.gain.exponentialRampToValueAtTime(a * .5, t + .18); g.gain.exponentialRampToValueAtTime(.0001, t + Math.max(.2, dur));
+  [o, o2].forEach(x => { x.start(t); x.stop(t + dur + .05); });
+}
+let impNoise = null;
+function impNoiseBuf(){ if(impNoise) return impNoise; const ctx = ac(), b = ctx.createBuffer(1, ctx.sampleRate * .6, ctx.sampleRate), d = b.getChannelData(0); for(let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return impNoise = b; }
+function impDrum(kind, t, v){
+  const ctx = ac(), vol = v || 1;
+  if(kind === 'kick'){
+    const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(42, t + .12);
+    g.gain.setValueAtTime(.55 * vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + .3); o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + .32); return;
+  }
+  const n = ctx.createBufferSource(); n.buffer = impNoiseBuf();
+  const f = ctx.createBiquadFilter(), g = ctx.createGain();
+  const P = {hat:['highpass', 7500, .09, .045], ride:['bandpass', 5200, .07, .35], snare:['bandpass', 1800, .22, .16], stick:['bandpass', 2600, .16, .05], brush:['bandpass', 3200, .05, .22]}[kind] || ['highpass', 7000, .08, .05];
+  f.type = P[0]; f.frequency.value = P[1]; if(P[0] === 'bandpass') f.Q.value = kind === 'ride' ? 2.5 : .8;
+  g.gain.setValueAtTime(P[2] * vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + P[3]);
+  n.connect(f); f.connect(g); g.connect(ctx.destination); n.start(t, Math.random() * .2); n.stop(t + P[3] + .02);
+}
+function impVibe(m, t, dur){
+  const ctx = ac(), f = midiFreq(m), o = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain(), g2 = ctx.createGain(), trem = ctx.createOscillator(), tg = ctx.createGain();
+  o.type = 'sine'; o2.type = 'sine'; o.frequency.value = f; o2.frequency.value = f * 4; g2.gain.value = .12;
+  trem.frequency.value = 5.2; tg.gain.value = .035; trem.connect(tg); tg.connect(g.gain);
+  o.connect(g); o2.connect(g2); g2.connect(g); g.connect(ctx.destination);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.16, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + Math.max(.35, dur * 1.6));
+  [o, o2, trem].forEach(x => { x.start(t); x.stop(t + dur * 1.6 + .1); });
+}
+/* קולות פסנתר: האקורד קרוב לקודם, באמצע המקלדת */
+function impVoice(c, prev){
+  const tones = c.iv.map(x => (c.root + x) % 12), opts = [];
+  for(let base = 50; base <= 60; base++){
+    const ns = tones.map(pc => { let m = base; while(m % 12 !== pc) m++; return m; }).sort((a, b) => a - b);
+    if(ns[ns.length - 1] - ns[0] > 14) continue;
+    const avg = ns.reduce((a, b) => a + b, 0) / ns.length;
+    opts.push({ns, cost:Math.abs(avg - (prev || 62)) + Math.abs(avg - 62) * .4});
+  }
+  opts.sort((a, b) => a.cost - b.cost);
+  return (opts[0] || {ns:tones.map(pc => 60 + pc)}).ns;
+}
+/* --- מקצבים: לכל תיבה, אירועים לפי פעמות (0..מספר פעמות) --- */
+function impBarEvents(style, bar, next, sw){
+  const ev = [], beats = style === 'waltz' ? 3 : 4, at = b => bar[Math.min(bar.length - 1, Math.floor(b / (beats / bar.length)))];
+  const s8 = b => Math.floor(b) + (b % 1 ? sw : 0); /* סווינג: "ו" של הפעמה מאוחר */
+  const P = (b, dur, v) => ev.push({k:'p', b:s8(b), dur, v, c:at(b)});
+  const Bs = (b, m, dur, v) => ev.push({k:'b', b:s8(b), m, dur, v});
+  const D = (b, kind, v) => ev.push({k:'d', b:s8(b), kind, v});
+  const root = c => 33 + ((c.bass - 9 + 12) % 12), fifth = c => root(c) + (c.iv[2] != null ? c.iv[2] : 7);
+  if(style === 'ballad'){
+    for(let i = 0; i < bar.length; i++){ const b0 = i * beats / bar.length; P(b0, beats / bar.length * .95, .7); Bs(b0, root(at(b0)), beats / bar.length * .9, .55); }
+    D(0, 'brush', .8); D(1, 'brush', .5); D(2, 'brush', .8); D(3, 'brush', .5);
+  } else if(style === 'swing'){
+    P(0, .5, .6); P(1.5, .45, .55); if(bar.length > 1) P(2, .5, .55); else P(3.5, .3, .35);
+    for(let b = 0; b < 4; b++){
+      const c = at(b), nx = b === 3 ? (next ? next[0] : c) : at(b + 1);
+      let m;
+      if(b === 0 || (bar.length > 1 && b === 2)) m = root(c);
+      else if(b === 3){ const t = root(nx); m = t + (Math.random() < .5 ? 1 : -1); }
+      else m = root(c) + [c.iv[1], c.iv[2] || 7, c.iv[3] || 12][Math.floor(Math.random() * 3)] % 12 + (b === 1 ? 0 : 0);
+      Bs(b, m, .9, .6);
+    }
+    [0, 1, 1.5, 2, 3, 3.5].forEach(b => D(b, 'ride', b % 1 ? .5 : .9)); D(1, 'hat', .7); D(3, 'hat', .7);
+  } else if(style === 'bossa'){
+    [0, 1.5, 3, 3.5].forEach((b, i) => P(b, i === 1 ? 1.2 : .45, .5));
+    const c0 = at(0), c2 = at(2); Bs(0, root(c0), 1.4, .6); Bs(1.5, fifth(c0) - 12 > 28 ? fifth(c0) - 12 : fifth(c0), .5, .5); Bs(2, root(c2), 1.4, .6); Bs(3.5, fifth(c2) - 12 > 28 ? fifth(c2) - 12 : fifth(c2), .5, .5);
+    for(let b = 0; b < 4; b += .5) D(b, 'hat', b % 1 ? .4 : .6);
+    [0, 1.5, 3].forEach(b => D(b, 'stick', .8)); D(0, 'kick', .5); D(2, 'kick', .5);
+  } else if(style === 'shuffle'){
+    [1, 3].forEach(b => P(b, .5, .55)); [1.5, 3.5].forEach(b => P(b, .25, .3));
+    for(let b = 0; b < 4; b++){ const c = at(b), r = root(c), seq = [0, 4, 7, 9]; Bs(b, r + seq[b], .55, .6); Bs(b + .5, r + seq[b], .3, .35); }
+    for(let b = 0; b < 4; b += .5) D(b, 'hat', b % 1 ? .45 : .75); D(0, 'kick', .7); D(2, 'kick', .7); D(1, 'snare', .7); D(3, 'snare', .7);
+  } else if(style === 'pop'){
+    [0, 1.5, 2, 3.5].forEach(b => P(b, .45, b % 1 ? .4 : .55));
+    Bs(0, root(at(0)), .9, .6); Bs(1.5, root(at(1.5)), .4, .45); Bs(2, root(at(2)), .9, .6); Bs(3.5, root(at(3.5)), .4, .45);
+    for(let b = 0; b < 4; b += .5) D(b, 'hat', b % 1 ? .4 : .6); D(0, 'kick', .8); D(2.5, 'kick', .5); D(1, 'snare', .8); D(3, 'snare', .8);
+  } else if(style === 'waltz'){
+    Bs(0, root(at(0)), .95, .6); P(1, .7, .5); P(2, .7, .45);
+    D(0, 'brush', .8); D(1, 'brush', .4); D(2, 'brush', .4);
+  }
+  return {ev, beats};
+}
+/* --- מנגינת הדגמה: הליכה בתוך הסולם, עם נשימות --- */
+function impDemoBar(scale, root, bar, beats, sw){
+  const out = [], pcs = scale.iv.map(x => (root + x) % 12), notes = [];
+  for(let m = 62; m <= 81; m++) if(pcs.includes(m % 12)) notes.push(m);
+  let idx = IMP.demoIdx != null ? Math.min(IMP.demoIdx, notes.length - 1) : Math.floor(notes.length / 2);
+  let b = Math.random() < .3 ? .5 : 0;
+  while(b < beats - .25){
+    if(Math.random() < .14){ b += .5; continue; }
+    const step = [-2, -1, -1, 1, 1, 2, 0, 3, -3][Math.floor(Math.random() * 9)];
+    idx = Math.max(0, Math.min(notes.length - 1, idx + step));
+    const dur = Math.random() < .62 ? .5 : 1;
+    const tt = Math.floor(b) + (b % 1 ? sw : 0);
+    out.push({b:tt, m:notes[idx], dur});
+    b += dur;
+  }
+  IMP.demoIdx = idx;
+  return out;
+}
+/* --- נגן בלולאה --- */
+function impStart(){
+  const bars = impParse(IMP.text); if(!bars.length){ toast('כתבו קודם מהלך אקורדים.'); return; }
+  if(SAMP.state === 'idle' && typeof loadPianoSamples === 'function') loadPianoSamples();
+  IMP.bars = bars; IMP.playing = true; IMP.bar = -1; IMP.cmpIdx = 0; IMP.demoIdx = null;
+  const ctx = ac(); if(ctx.state === 'suspended') ctx.resume();
+  const beatsPer = IMP.style === 'waltz' ? 3 : 4, beatDur = 60 / IMP.bpm;
+  IMP.next = ctx.currentTime + .12; IMP.k = 0; IMP.prevV = null;
+  if(IMP.countIn){ for(let i = 0; i < beatsPer; i++) impDrum('stick', IMP.next + i * beatDur, i ? .7 : 1); IMP.next += beatsPer * beatDur; }
+  clearInterval(IMP.timer);
+  IMP.timer = setInterval(impTick, 40); impTick();
+  impRender();
+}
+function impStop(){ IMP.playing = false; clearInterval(IMP.timer); IMP.timer = null; (IMP.vis || []).forEach(clearTimeout); IMP.vis = []; IMP.bar = -1; impRenderBars(); impRenderBoard(); const b = $('#imp-play'); if(b){ b.textContent = '▶ ניגון בלולאה'; b.classList.add('primary'); } }
+function impTick(){
+  if(!IMP.playing) return;
+  const ctx = ac(), bars = IMP.bars;
+  while(IMP.next < ctx.currentTime + .25){
+    const i = IMP.k % bars.length, bar = bars[i], next = bars[(i + 1) % bars.length], beatDur = 60 / IMP.bpm;
+    const sw = (IMP.style === 'swing' || IMP.style === 'shuffle') ? .66 : .5;
+    const {ev, beats} = impBarEvents(IMP.style, bar, next, sw), t0 = IMP.next;
+    if(i === 0 && IMP.k > 0 && IMP.cmp.length > 1) IMP.cmpIdx = (IMP.cmpIdx + 1) % IMP.cmp.length;
+    const cur = impCurScale(bar[0]);
+    ev.forEach(e => {
+      const t = t0 + e.b * beatDur;
+      if(e.k === 'p' && IMP.piano){ const ns = impVoice(e.c, IMP.prevV); IMP.prevV = ns.reduce((a, b) => a + b, 0) / ns.length; ns.forEach((m, j) => pianoTone(m, t + j * .006, e.dur * beatDur, .11 * (e.v || .6) / .6, .45 * (e.v || .6))); }
+      if(e.k === 'b' && IMP.bass) impBass(e.m, t, e.dur * beatDur, e.v);
+      if(e.k === 'd' && IMP.drums) impDrum(e.kind, t, e.v);
+    });
+    if(IMP.cmp.length && IMP.demo && cur) impDemoBar(cur.sc, cur.root, bar, beats, sw).forEach(n => impVibe(n.m, t0 + n.b * beatDur, n.dur * beatDur));
+    const k = IMP.k, delay = Math.max(0, (t0 - ctx.currentTime) * 1000);
+    IMP.vis = (IMP.vis || []).filter(Boolean); IMP.vis.push(setTimeout(() => { if(!IMP.playing) return; IMP.bar = k % bars.length; impRenderBars(); impRenderBoard(); }, delay));
+    IMP.next += beats * beatDur; IMP.k++;
+  }
+}
+/* הסולם שמוצג עכשיו: בהשוואה – לפי הסבב; במעקב – לפי האקורד; אחרת – הנבחר */
+function impCurScale(chord){
+  const bars = IMP.bars || impParse(IMP.text);
+  if(IMP.cmp.length){ const id = IMP.cmp[IMP.cmpIdx % IMP.cmp.length], [sid, r] = id.split('@'); const sc = IMP_SCALES.find(s => s.id === sid); if(sc) return {sc, root:+r, cmp:true}; }
+  if(IMP.follow && chord){ const f = impForChord(chord, bars); if(f) return f; }
+  const sc = IMP_SCALES.find(s => s.id === IMP.scale);
+  if(sc && IMP.root != null) return {sc, root:IMP.root};
+  const rec = impRecommend(bars)[0]; return rec ? {sc:rec.sc, root:rec.root} : null;
+}
+/* --- תצוגה --- */
+function impNN(pc){ const bars = IMP.bars && IMP.playing ? IMP.bars : impParse(IMP.text), k = bars.length ? impKey(bars) : null; return k ? (spellForKey(k, 0)[pc] || NOTES[pc]) : NOTES[pc]; }
+function impRenderBars(){
+  const el = $('#imp-bars'); if(!el) return;
+  const bars = IMP.playing ? IMP.bars : impParse(IMP.text);
+  el.innerHTML = bars.length ? bars.map((b, i) => `<div class="imp-bar${i === IMP.bar ? ' on' : ''}" dir="ltr">${b.map(c => `<b>${esc(c.name)}</b>`).join('')}<small>${i + 1}</small></div>`).join('') : '<p class="muted">כתבו מהלך, או בחרו אווירה כדי לקבל מהלך לדוגמה.</p>';
+}
+function impRenderBoard(){
+  const box = $('#imp-board'); if(!box) return;
+  const bars = IMP.playing ? IMP.bars : impParse(IMP.text);
+  const chord = bars.length ? (bars[Math.max(0, IMP.bar)] || bars[0])[0] : null;
+  const cur = impCurScale(chord);
+  if(!cur){ box.innerHTML = '<p class="muted">בחרו סולם מהרשימה.</p>'; $('#imp-now').innerHTML = ''; return; }
+  const {sc, root} = cur, chordPcs = chord && IMP.hlChord ? chord.iv.map(x => (chord.root + x) % 12) : [];
+  let marks = [], band = null, frets = 15;
+  const lab = (pc, iv) => IMP.label === 'notes' ? impNN(pc) : INTERVALS[iv];
+  const pos = sc.iv.length === 7 || sc.iv.length === 5 ? scalePositions({id:sc.id === 'blues' ? 'x' : sc.id, iv:sc.iv}, root) : [];
+  if(IMP.pos > pos.length) IMP.pos = 0;
+  if(!IMP.pos){
+    for(let s = 0; s < 6; s++) for(let f = 0; f <= 15; f++){ const pc = (OPEN[s] + f) % 12, iv = (pc - root + 12) % 12; if(sc.iv.includes(iv)) marks.push({s, f, text:lab(pc, iv), cls:(iv === 0 ? 'root' : '') + (chordPcs.includes(pc) ? ' hl' : '') + ' click'}); }
+  } else {
+    const pm = pos[IMP.pos - 1], minF = Math.min(...pm.map(x => x.f)), maxF = Math.max(...pm.map(x => x.f));
+    frets = Math.max(15, Math.min(20, maxF + 1)); band = {from:minF, to:maxF};
+    marks = pm.map(m => { const pc = (OPEN[m.s] + m.f) % 12, iv = (pc - root + 12) % 12; return {s:m.s, f:m.f, text:lab(pc, iv), cls:(iv === 0 ? 'root' : '') + (chordPcs.includes(pc) ? ' hl' : '') + ' click'}; });
+  }
+  box.innerHTML = fretboardSVG({frets, marks, band, label:`${impNN(root)} ${sc.name}`});
+  $('#imp-pos').innerHTML = `<button data-ip="0" aria-pressed="${!IMP.pos}">כל הצוואר</button>` + pos.map((p, i) => `<button data-ip="${i + 1}" aria-pressed="${IMP.pos === i + 1}">${i + 1}</button>`).join('');
+  $('#imp-now').innerHTML = `${impModeHTML(sc, root)}<b>${esc(impNN(root))} ${esc(sc.name)}</b>${cur.cmp ? ' <span class="chip">השוואה: סבב ' + (IMP.cmpIdx % IMP.cmp.length + 1) + ' מתוך ' + IMP.cmp.length + '</span>' : IMP.follow && chord ? ` <span class="chip">על <bdi dir="ltr">${esc(chord.name)}</bdi></span>` : ''}<span class="muted"> · ${esc(sc.color)}</span>`;
+}
+function impRecHTML(bars){
+  const rec = impRecommend(bars), sel = IMP.scale && IMP.root != null ? IMP.scale + '@' + IMP.root : (rec[0] ? rec[0].sc.id + '@' + rec[0].root : '');
+  if(!rec.length) return '<p class="muted">אחרי שתכתבו מהלך, יופיעו כאן סולמות שמתאימים לו.</p>';
+  return rec.map(r => { const id = r.sc.id + '@' + r.root, inCmp = IMP.cmp.includes(id); return `<div class="imp-sc${id === sel && !IMP.cmp.length && !IMP.follow ? ' on' : ''}" data-isc="${id}">
+    <div class="imp-sc-h"><b>${esc(impNN(r.root))} ${esc(r.sc.name)}</b><span class="imp-fit" title="כמה מהצלילים של האקורדים נמצאים בסולם"><i style="width:${Math.round(r.fit * 100)}%"></i></span><small class="muted">${Math.round(r.fit * 100)}%</small></div>
+    ${impModeHTML(r.sc, r.root)}
+    <p>${esc(r.sc.color)}</p>
+    <div class="row" style="gap:6px"><button class="btn small" data-isa="show">הצגה בצוואר</button><button class="btn small" data-isa="hear">▶ לשמוע את הסולם</button><label class="chk"><input type="checkbox" data-isa="cmp" ${inCmp ? 'checked' : ''}> להשוואה</label></div>
+  </div>`; }).join('');
+}
+function impRender(){
+  const el = $('#imp-root'); if(!el) return;
+  const bars = impParse(IMP.text), key = bars.length ? impKey(bars) : null, mood = IMP_MOODS.find(m => m.id === IMP.mood);
+  el.innerHTML = `
+  <div class="panel stack">
+    <h3>1. איזו אווירה?</h3>
+    <div class="imp-moods">${IMP_MOODS.map(m => `<button type="button" class="imp-mood${m.id === IMP.mood ? ' on' : ''}" data-imood="${m.id}"><span>${m.icon}</span>${m.label}</button>`).join('')}</div>
+    ${mood ? `<p class="muted" style="margin:0">${esc(mood.tip)} <button class="lnk" data-ia="example">לטעון מהלך לדוגמה (${esc(mood.prog.split('|').slice(0, 4).join(' ').replace(/\s+/g, ' ').trim())}${mood.prog.split('|').length > 4 ? '…' : ''})</button></p>` : ''}
+  </div>
+  <div class="panel stack">
+    <div class="spread"><h3>2. המהלך</h3><div class="row" style="gap:6px"><button class="btn small" data-ia="fromsong">מתוך שיר שלי</button><button class="btn small" data-ia="save">שמירה</button>${IMP.saved.length ? `<select id="imp-load" aria-label="מהלכים שמורים"><option value="">מהלכים שמורים…</option>${IMP.saved.map((s, i) => `<option value="${i}">${esc(s.name)}</option>`).join('')}</select>` : ''}</div></div>
+    <input id="imp-text" dir="ltr" value="${esc(IMP.text)}" placeholder="Dm7 | G7 | Cmaj7 | A7" autocomplete="off" spellcheck="false">
+    <p class="muted" style="margin:0;font-size:.85rem">כל אקורד הוא תיבה. כדי לשים שני אקורדים בתיבה: <bdi dir="ltr">Dm7 G7 | Cmaj7</bdi>. ‎% חוזר על האקורד הקודם.${key ? ` · הטוניקה: <b dir="ltr">${esc(keyLabel(key, 0))}</b>` : ''} <select id="imp-key" style="width:auto;padding:2px 6px" aria-label="טוניקה"><option value="">זיהוי אוטומטי</option>${KEY_OPTIONS.map(k => `<option ${IMP.key === k ? 'selected' : ''}>${k}</option>`).join('')}</select></p>
+    <div class="imp-bars" id="imp-bars"></div>
+    <div class="imp-player">
+      <button class="btn ${IMP.playing ? '' : 'primary'}" id="imp-play">${IMP.playing ? '■ עצירה' : '▶ ניגון בלולאה'}</button>
+      <label>סגנון <select id="imp-style">${IMP_STYLES.map(([v, l]) => `<option value="${v}" ${IMP.style === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+      <label class="imp-bpm">קצב <button class="btn small ghost" data-ibpm="-5">−</button><input type="number" id="imp-bpm" min="40" max="240" value="${IMP.bpm}"><button class="btn small ghost" data-ibpm="5">+</button></label>
+      <span class="row" style="gap:10px">${[['piano', '🎹 פסנתר'], ['bass', 'בס'], ['drums', 'תופים'], ['countIn', 'ספירה לפני']].map(([k, l]) => `<label class="chk"><input type="checkbox" data-itog="${k}" ${IMP[k] ? 'checked' : ''}> ${l}</label>`).join('')}</span>
+    </div>
+  </div>
+  <div class="panel stack">
+    <div class="spread"><h3>3. על מה לנגן</h3><label class="chk"><input type="checkbox" data-itog="follow" ${IMP.follow ? 'checked' : ''}> להחליף סולם לפי האקורד שמתנגן</label></div>
+    <div class="imp-recs">${impRecHTML(bars)}</div>
+  </div>
+  <div class="panel stack">
+    <div class="spread"><h3>4. בצוואר</h3><div class="row" style="gap:8px"><div class="seg" id="imp-lab"><button data-il="iv" aria-pressed="${IMP.label === 'iv'}">מרווחים</button><button data-il="notes" aria-pressed="${IMP.label === 'notes'}">שמות תווים</button></div><label class="chk"><input type="checkbox" data-itog="hlChord" ${IMP.hlChord ? 'checked' : ''}> לסמן בירוק את צלילי האקורד שמתנגן</label></div></div>
+    <p class="imp-now" id="imp-now"></p>
+    <div class="fb-wrap" id="imp-board"></div>
+    <div class="seg imp-pos" id="imp-pos"></div>
+    <p class="muted" style="margin:0;font-size:.85rem">לחיצה על תו בצוואר משמיעה אותו.</p>
+  </div>
+  <div class="panel stack">
+    <h3>5. השוואה בין סולמות</h3>
+    <p class="muted" style="margin:0">מסמנים "להשוואה" בשניים־שלושה סולמות למעלה, ומנגנים. בכל סבב של המהלך מתחלף הסולם בצוואר${IMP.demo ? ', ומנגינה קצרה מדגימה את הצבע שלו' : ''}. ככה שומעים ומרגישים את ההבדל על אותו מהלך.</p>
+    <div class="row" style="gap:10px">${IMP.cmp.length ? IMP.cmp.map((id, i) => { const [sid, r] = id.split('@'), sc = IMP_SCALES.find(s => s.id === sid); return sc ? `<span class="chip">${i + 1}. ${esc(impNN(+r))} ${esc(sc.name)}</span>` : ''; }).join('') : '<span class="muted">עוד לא נבחרו סולמות להשוואה.</span>'}${IMP.cmp.length ? '<button class="lnk" data-ia="cmpclear">ניקוי</button>' : ''}</div>
+    <label class="chk"><input type="checkbox" data-itog="demo" ${IMP.demo ? 'checked' : ''}> מנגינת הדגמה (ויברפון) בזמן ההשוואה. בלי זה, אתם מאלתרים והצוואר מתחלף.</label>
+  </div>`;
+  impRenderBars(); impRenderBoard();
+}
+function impSongPicker(){
+  const songs = (typeof pgAllSongs === 'function' ? pgAllSongs() : []).filter(s => String(s.sheet || '').trim());
+  if(!songs.length){ toast('לא נמצאו שירים. צריך להיות מחובר כמורה או ל־VELVET.'); return; }
+  let dl = $('#dlg-imp-song'); if(!dl){ dl = document.createElement('dialog'); dl.id = 'dlg-imp-song'; document.body.appendChild(dl); dl.addEventListener('click', e => { if(e.target === dl) dl.close(); const b = e.target.closest('[data-isong]'); if(b){ const sg = songs.find(x => x.view + ':' + x.id === b.dataset.isong) || IMP._songs.find(x => x.view + ':' + x.id === b.dataset.isong); impFromSong(sg); dl.close(); } if(e.target.closest('[data-x]')) dl.close(); }); dl.addEventListener('input', e => { if(e.target.id === 'imp-sq'){ const q = e.target.value.trim().toLowerCase(); $$('#dlg-imp-song [data-isong]').forEach(b => { b.hidden = q && !b.textContent.toLowerCase().includes(q); }); } }); }
+  IMP._songs = songs;
+  dl.innerHTML = `<div style="display:grid;gap:10px;padding:4px"><div class="spread"><h3>מהלך מתוך שיר</h3><button class="btn small ghost" data-x>✕</button></div><input type="search" id="imp-sq" placeholder="חיפוש שיר"><div class="imp-songlist">${songs.map(s => `<button class="btn" data-isong="${esc(s.view + ':' + s.id)}">${esc(s.name || 'בלי שם')} <small class="muted">${s.view === 'songs' ? 'השירים שלי' : s.view === 'piano' ? 'פסנתר' : 'VELVET'}</small></button>`).join('')}</div><p class="muted" style="margin:0;font-size:.85rem">נלקחים עד 16 האקורדים הראשונים של השיר, כל אקורד תיבה. אפשר לערוך אחר כך.</p></div>`;
+  dl.showModal();
+}
+function impFromSong(sg){
+  if(!sg) return;
+  const seq = sheetChordSeq(sg.sheet).map(c => c.name).slice(0, 16);
+  if(!seq.length){ toast('לא נמצאו אקורדים בשיר.'); return; }
+  IMP.text = seq.join(' | '); IMP.key = ''; IMP.scale = null; IMP.root = null; IMP.cmp = []; impSavePrefs(); if(IMP.playing) impStop(); impRender();
+  toast(`נטען המהלך מ"${sg.name}"`);
+}
+function impHearScale(sc, root){
+  const t0 = ac().currentTime + .05, ns = sc.iv.concat([12]).map(x => 57 + ((root - 9 + 12) % 12) + x);
+  ns.concat(ns.slice(0, -1).reverse()).forEach((m, i) => impVibe(m, t0 + i * .22, .3));
+}
+function wireImprov(){
+  const el = $('#imp-root'); if(!el || el.dataset.w) return; el.dataset.w = '1';
+  el.addEventListener('click', e => {
+    const md = e.target.closest('[data-imood]');
+    if(md){ IMP.mood = md.dataset.imood; const m = IMP_MOODS.find(x => x.id === IMP.mood); if(!IMP.text.trim()){ IMP.text = m.prog; IMP.style = m.style; IMP.bpm = m.bpm; } IMP.scale = null; IMP.root = null; impSavePrefs(); if(IMP.playing){ IMP.bars = impParse(IMP.text); } return impRender(); }
+    const a = e.target.closest('[data-ia]');
+    if(a){ const act = a.dataset.ia, m = IMP_MOODS.find(x => x.id === IMP.mood);
+      if(act === 'example' && m){ IMP.text = m.prog; IMP.style = m.style; IMP.bpm = m.bpm; IMP.key = ''; IMP.scale = null; IMP.root = null; IMP.cmp = []; impSavePrefs(); if(IMP.playing) impStop(); return impRender(); }
+      if(act === 'fromsong') return impSongPicker();
+      if(act === 'save'){ const name = prompt('שם למהלך:', (IMP.text.split('|')[0] || '').trim() + '…'); if(!name) return; IMP.saved = IMP.saved.filter(s => s.name !== name).concat([{name, text:IMP.text, mood:IMP.mood, style:IMP.style, bpm:IMP.bpm, key:IMP.key}]); impSavePrefs(); toast('המהלך נשמר'); return impRender(); }
+      if(act === 'cmpclear'){ IMP.cmp = []; impSavePrefs(); return impRender(); }
+    }
+    if(e.target.id === 'imp-play'){ if(IMP.playing){ impStop(); } else impStart(); return; }
+    const bp = e.target.closest('[data-ibpm]'); if(bp){ IMP.bpm = clamp(IMP.bpm + Number(bp.dataset.ibpm), 40, 240); $('#imp-bpm').value = IMP.bpm; impSavePrefs(); return; }
+    const sa = e.target.closest('[data-isa]');
+    if(sa && sa.dataset.isa !== 'cmp'){ const [sid, r] = sa.closest('[data-isc]').dataset.isc.split('@'), sc = IMP_SCALES.find(s => s.id === sid);
+      if(sa.dataset.isa === 'show'){ IMP.scale = sid; IMP.root = +r; IMP.follow = false; IMP.pos = 0; impSavePrefs(); $$('#imp-root .imp-sc').forEach(x => x.classList.toggle('on', x.dataset.isc === sid + '@' + r && !IMP.cmp.length)); const f = $('#imp-root [data-itog="follow"]'); if(f) f.checked = false; impRenderBoard(); $('#imp-board').scrollIntoView({block:'center', behavior:'smooth'}); }
+      if(sa.dataset.isa === 'hear') impHearScale(sc, +r);
+      return;
+    }
+    const ip = e.target.closest('[data-ip]'); if(ip){ IMP.pos = +ip.dataset.ip; impSavePrefs(); return impRenderBoard(); }
+    const il = e.target.closest('[data-il]'); if(il){ IMP.label = il.dataset.il; $$('#imp-lab button').forEach(b => b.setAttribute('aria-pressed', b === il)); impSavePrefs(); return impRenderBoard(); }
+    const nt = e.target.closest('#imp-board .fb-note'); if(nt){ const m = OPEN[+nt.dataset.s] + (+nt.dataset.f); pluck(midiFreq(m), ac().currentTime + .02, .4); nt.classList.add('hl'); setTimeout(() => nt.classList.remove('hl'), 300); }
+  });
+  el.addEventListener('change', e => {
+    const t = e.target;
+    if(t.id === 'imp-text'){ IMP.text = t.value; IMP.scale = null; IMP.root = null; IMP.cmp = []; impSavePrefs(); if(IMP.playing){ const b = impParse(IMP.text); if(b.length){ IMP.bars = b; } } return impRender(); }
+    if(t.id === 'imp-key'){ IMP.key = t.value; IMP.scale = null; IMP.root = null; impSavePrefs(); return impRender(); }
+    if(t.id === 'imp-style'){ IMP.style = t.value; impSavePrefs(); return; }
+    if(t.id === 'imp-bpm'){ IMP.bpm = clamp(Number(t.value) || 100, 40, 240); impSavePrefs(); return; }
+    if(t.id === 'imp-load'){ const s = IMP.saved[+t.value]; if(s){ Object.assign(IMP, {text:s.text, mood:s.mood || IMP.mood, style:s.style || IMP.style, bpm:s.bpm || IMP.bpm, key:s.key || '', scale:null, root:null, cmp:[]}); impSavePrefs(); if(IMP.playing) impStop(); impRender(); } return; }
+    const tg = t.dataset.itog; if(tg){ IMP[tg] = t.checked; if(tg === 'follow' && t.checked) IMP.cmp = IMP.cmp; impSavePrefs(); if(tg === 'follow' || tg === 'hlChord'){ impRenderBoard(); if(tg === 'follow') $$('#imp-root .imp-sc').forEach(x => x.classList.toggle('on', !t.checked && x.dataset.isc === IMP.scale + '@' + IMP.root)); } if(tg === 'demo') impRender(); return; }
+    if(t.dataset.isa === 'cmp'){ const id = t.closest('[data-isc]').dataset.isc; IMP.cmp = t.checked ? IMP.cmp.filter(x => x !== id).concat([id]).slice(-4) : IMP.cmp.filter(x => x !== id); IMP.cmpIdx = 0; impSavePrefs(); return impRender(); }
+  });
+  el.addEventListener('keydown', e => { if(e.target.id === 'imp-text' && e.key === 'Enter'){ e.preventDefault(); e.target.dispatchEvent(new Event('change', {bubbles:true})); } });
+}
+function showImprov(){
+  if(T.data){ const it = libOf('prog').find(i => i.data.sys === 'improv'); if(it && Array.isArray(it.data.saved) && !IMP.loadedSrv){ IMP.loadedSrv = true; const names = new Set(IMP.saved.map(s => s.name)); it.data.saved.forEach(s => { if(!names.has(s.name)) IMP.saved.push(s); }); } }
+  if(!IMP.text){ const m = IMP_MOODS.find(x => x.id === IMP.mood) || IMP_MOODS[3]; IMP.text = m.prog; IMP.style = m.style; IMP.bpm = m.bpm; }
+  wireImprov(); impRender();
+}
+
 /* ================== רצפי אקורדים: סימון בדף שיר, שמירה כדרגות, ספרייה עם דירוג לפי דמיון ================== */
 const PROG = {sel:false, a:null, b:null, sheet:null, ref:null, q:'', playing:null};
 const progs = () => libOf('prog').filter(i => !i.data.sys).slice().sort((a, b) => String(b.data.at || '').localeCompare(String(a.data.at || '')));
@@ -3574,6 +4037,72 @@ function renderDegLib(){
     ${hidden.length ? `<details class="dg-hid"${DGL.showHidden ? ' open' : ''}><summary>דרגות שמחקת מהרשימה (${hidden.length})</summary><div class="row" style="gap:6px;margin-top:6px">${hidden.map(e => `<span class="chip" data-dk="${esc(e.key)}"><b class="dg-lab" dir="ltr">${e.html}</b> <button type="button" class="lnk" data-dl="unhide">החזרה</button></span>`).join('')}</div></details>` : ''}`;
   earRender();
 }
+/* ===== מרווחים: שני צלילים, והתשובה היא כמה קפצנו (חצי טון, טון...), למעלה או למטה ===== */
+const INTV = [[1, 'חצי טון', 'סקונדה קטנה'], [2, 'טון', 'סקונדה גדולה'], [3, 'טון וחצי', 'טרצה קטנה'], [4, '2 טונים', 'טרצה גדולה'], [5, '2.5 טונים', 'קוורטה'], [6, '3 טונים', 'טריטון'], [7, '3.5 טונים', 'קווינטה'], [8, '4 טונים', 'סקסטה קטנה'], [9, '4.5 טונים', 'סקסטה גדולה'], [10, '5 טונים', 'ספטימה קטנה'], [11, '5.5 טונים', 'ספטימה גדולה'], [12, 'אוקטבה', 'אוקטבה']];
+const intvName = v => (v > 0 ? '↑ ' : '↓ ') + INTV[Math.abs(v) - 1][1];
+function ear3Opts(){
+  const set = (EAR.intSet && EAR.intSet.length ? EAR.intSet : [1, 2, 3, 4]).slice().sort((a, b) => a - b), dir = EAR.intDir || 'both';
+  const out = [];
+  if(dir !== 'down') set.forEach(n => out.push(n));
+  if(dir !== 'up') set.forEach(n => out.push(-n));
+  return out;
+}
+function ear3New(){
+  const opts = ear3Opts(); if(!opts.length){ toast('בחרו לפחות מרווח אחד.'); return; }
+  const last = EAR.q2 && EAR.q2.mode === 'intv' ? EAR.q2.v : null, pool = opts.length > 1 ? opts.filter(v => v !== last) : opts;
+  const v = pool[Math.floor(Math.random() * pool.length)];
+  const lo = 52, hi = 76 - Math.max(0, v), low = lo + Math.max(0, -v);
+  const ref = EAR.intFix && EAR.key !== 'rand' ? Math.min(hi, Math.max(low, 60 + EAR_KEYS.indexOf(EAR.key))) : low + Math.floor(Math.random() * Math.max(1, hi - low + 1));
+  const same = EAR.q2 && EAR.q2.mode === 'intv';
+  EAR.q2 = {mode:'intv', v, ref:{midi:ref}, tgt:{midi:ref + v}, tries:0, done:false, fb:null, n:same ? EAR.q2.n : 0, ok:same ? EAR.q2.ok : 0};
+  earRender(); ear2Play('both');
+}
+function ear3Guess(v){
+  const Q = EAR.q2; if(!Q || Q.done) return;
+  const st = earSt(), bag = st.intv || (st.intv = {}), k = String(Q.v), rec = bag[k] || (bag[k] = {n:0, ok:0});
+  if(v === Q.v){
+    Q.done = true; Q.n++; if(!Q.tries){ Q.ok++; rec.ok++; } rec.n++;
+    const day = st.days[earDay()] || (st.days[earDay()] = {n:0, ok:0, r:0}); day.n++; if(!Q.tries) day.ok++;
+    earSave(); Q.fb = {ok:true, t:`נכון! ${intvName(Q.v)} (${INTV[Math.abs(Q.v) - 1][2]})`};
+    earRender(); ear2Play('both');
+    if(EAR.auto2) EAR.timers.push(setTimeout(() => { if(EAR.q2 === Q) ear3New(); }, 2000));
+  } else { Q.tries++; earConf('מרווח ' + intvName(Q.v), intvName(v)); Q.fb = {ok:false, t:`לא ${intvName(v)}. נסו שוב.`}; earRender(); }
+}
+function ear3HTML(){
+  const Q = EAR.q2 && EAR.q2.mode === 'intv' ? EAR.q2 : null, set = EAR.intSet && EAR.intSet.length ? EAR.intSet : [1, 2, 3, 4], dir = EAR.intDir || 'both';
+  const bag = earSt().intv || {}, acc = v => { const r = bag[String(v)]; return r && r.n ? Math.round(r.ok / r.n * 100) + '%' : ''; };
+  const noteName = m => SOLF[((m % 12) + 12) % 12];
+  const cfg = `<div class="q2-cfg">
+      <div class="q2-set"><span class="muted">אילו מרווחים (${set.length}):</span>${INTV.map(([n, l, t]) => `<label class="q2-chip${set.includes(n) ? ' on' : ''}"><input type="checkbox" data-ea="q3set" data-v="${n}" ${set.includes(n) ? 'checked' : ''}><span>${l}</span><em>${t}</em></label>`).join('')}</div>
+      <div class="row" style="gap:10px"><span class="muted">כיוון:</span><div class="seg">${[['up', '↑ רק למעלה'], ['down', '↓ רק למטה'], ['both', '↕ שניהם']].map(([v, l]) => `<button type="button" data-ea="q3dir" data-v="${v}" aria-pressed="${dir === v}">${l}</button>`).join('')}</div></div>
+      <label class="chk"><input type="checkbox" data-ea="set" data-k="intFix" ${EAR.intFix ? 'checked' : ''}> הצליל הראשון תמיד הטוניקה של הסולם שנבחר (בלי זה הוא אקראי)</label>
+      <label class="chk"><input type="checkbox" data-ea="set" data-k="auto2" ${EAR.auto2 ? 'checked' : ''}> אחרי תשובה נכונה לעבור לבא אוטומטית</label>
+    </div>`;
+  let game;
+  if(!Q) game = `<div class="ear-start"><button type="button" class="btn primary" data-ea="q3new">▶ התחלה</button><span class="muted">מתנגנים שני צלילים. מנחשים כמה קפצנו ולאיזה כיוון: חצי טון למעלה, טון למטה וכו׳.</span></div>`;
+  else game = `<div class="ear-head"><button type="button" class="btn small" data-ea="q2play" data-w="both">🔁 שניהם</button><button type="button" class="btn small" data-ea="q2play" data-w="ref">הראשון</button><button type="button" class="btn small" data-ea="q2play" data-w="tgt">השני</button><button type="button" class="btn small" data-ea="q3new">⏭ אחר</button>
+      <span class="ear-tempo">קצב <button type="button" class="btn small ghost" data-ea="bpm" data-d="-5">−</button><input type="number" data-ea="set" data-k="bpm" min="30" max="220" value="${EAR.bpm}"><button type="button" class="btn small ghost" data-ea="bpm" data-d="5">+</button></span></div>
+    <div class="q2-slots" dir="ltr"><div class="q2-slot ref" data-w="ref"><b>${noteName(Q.ref.midi)}</b><small>ראשון</small></div><span class="q2-arrow">${Q.done ? (Q.v > 0 ? '↗' : '↘') : '→'}</span><div class="q2-slot ${Q.done ? 'ok' : ''}" data-w="tgt"><b>${Q.done ? noteName(Q.tgt.midi) : '?'}</b><small>${Q.done ? esc(intvName(Q.v)) : 'כמה קפצנו?'}</small></div></div>
+    ${Q.fb ? `<p class="ear-fb ${Q.fb.ok ? 'ok' : 'no'}">${Q.fb.ok ? '✓' : '✗'} ${esc(Q.fb.t)}</p>` : ''}
+    ${Q.done ? `<div class="ear-done"><button type="button" class="btn primary" data-ea="q3new">▶ הבא</button></div>` : `<div class="q3-ans">${['up', 'down'].filter(d => dir === 'both' || dir === d).map(d => `<div class="ear-opts">${set.slice().sort((a, b) => a - b).map(n => { const v = d === 'up' ? n : -n; return `<button type="button" class="btn" data-ea="q3ans" data-v="${v}">${esc(intvName(v))}${acc(v) ? ` <small class="muted">${acc(v)}</small>` : ''}</button>`; }).join('')}</div>`).join('')}</div>`}
+    <p class="muted" style="text-align:center;margin:0">בסשן הזה: ${Q.ok} מתוך ${Q.n} בניסיון הראשון</p>`;
+  return game + `<details class="ear-cfg"${Q ? '' : ' open'}><summary>מה מתאמנים</summary>${cfg}</details>`;
+}
+function ear3Event(e, b){
+  const a = b.dataset.ea;
+  if(a === 'q3set'){
+    if(e.type !== 'change') return true;
+    const set = new Set(EAR.intSet && EAR.intSet.length ? EAR.intSet : [1, 2, 3, 4]); const n = +b.dataset.v;
+    if(b.checked) set.add(n); else set.delete(n);
+    EAR.intSet = [...set]; earPrefs(); earRender(); return true;
+  }
+  if(e.type !== 'click') return false;
+  if(a === 'q3dir'){ EAR.intDir = b.dataset.v; earPrefs(); earRender(); return true; }
+  if(a === 'q3new'){ ear3New(); return true; }
+  if(a === 'q3ans'){ ear3Guess(+b.dataset.v); return true; }
+  return false;
+}
+
 /* ===== אימון זוגות: אקורד ראש ואחריו אקורד אחר, או צליל ראש ואחריו צליל אחר ===== */
 const EAR_NOTES = [['1', 0], ['2b', 1], ['2', 2], ['3b', 3], ['3', 4], ['4', 5], ['4#', 6], ['5', 7], ['6b', 8], ['6', 9], ['7b', 10], ['7', 11], ['8', 12]];
 const SOLF = ['דו', 'דו#', 'רה', 'רה#', 'מי', 'פה', 'פה#', 'סול', 'סול#', 'לה', 'לה#', 'סי'];
@@ -3595,8 +4124,8 @@ function ear2Play(which){
   let prev = null;
   seq.forEach((it, k) => EAR.timers.push(setTimeout(() => {
     $$('#th-ear .q2-slot').forEach(el => el.classList.toggle('playing', el.dataset.w === (seq.length === 2 ? (k ? 'tgt' : 'ref') : which)));
-    if(EAR.mode === 'note'){
-      const base = 57 + ((Q.tonic - 9 + 12) % 12), m = base + it.iv;
+    if(Q.mode === 'intv' || EAR.mode === 'note'){
+      const m = Q.mode === 'intv' ? it.midi : 57 + ((Q.tonic - 9 + 12) % 12) + it.iv;
       if(EAR.inst === 'guitar') strumMidi([m]); else pianoTone(m, ac().currentTime + .02, slot * .95, .22);
     } else prev = earPlayChord((Q.tonic + it.iv) % 12, it.bq, slot, prev);
   }, k * slot * 1000)));
@@ -3673,7 +4202,7 @@ const EAR = Object.assign({open:false, src:'songs', inst:'piano', key:'rand', bp
 const EAR_Q = [['', 'מז׳ור'], ['m', 'מינור'], ['dim', 'מוקטן'], ['aug', 'מוגדל'], ['sus', 'מושהה']];
 const EAR_IV = {'':[0, 4, 7], m:[0, 3, 7], dim:[0, 3, 6], aug:[0, 4, 8], sus:[0, 5, 7]};
 const EAR_KEYS = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
-const EAR_CFG_KEYS = ['src', 'inst', 'key', 'bpm', 'beats', 'len', 'top', 'intro', 'smart', 'inc', 'mode', 'pairRef', 'pairSet', 'noteRef', 'noteSet', 'auto2'];
+const EAR_CFG_KEYS = ['src', 'inst', 'key', 'bpm', 'beats', 'len', 'top', 'intro', 'smart', 'inc', 'mode', 'pairRef', 'pairSet', 'noteRef', 'noteSet', 'auto2', 'intSet', 'intDir', 'intFix'];
 const EAR_INC0 = () => ({songs:true, mine:true, t:true, p:true, v:true, exS:[], exP:[]});
 if(!EAR.inc) EAR.inc = EAR_INC0();
 function earCfg(){ const o = {}; EAR_CFG_KEYS.forEach(k => { o[k] = EAR[k]; }); return o; }
@@ -3947,12 +4476,12 @@ function earRender(){
   if(!EAR.open){ box.hidden = true; return; }
   earLoadCfg();
   box.hidden = false;
-  const modeSeg = `<div class="seg ear-modes">${[['prog', '🎼 רצף אקורדים'], ['pair', '🎹 שני אקורדים'], ['note', '🎵 שני צלילים']].map(([v, l]) => `<button type="button" data-ea="mode" data-v="${v}" aria-pressed="${(EAR.mode || 'prog') === v}">${l}</button>`).join('')}</div>`;
-  if(EAR.mode === 'pair' || EAR.mode === 'note'){
+  const modeSeg = `<div class="seg ear-modes">${[['prog', '🎼 רצף אקורדים'], ['pair', '🎹 שני אקורדים'], ['note', '🎵 שני צלילים'], ['intv', '📏 מרווחים']].map(([v, l]) => `<button type="button" data-ea="mode" data-v="${v}" aria-pressed="${(EAR.mode || 'prog') === v}">${l}</button>`).join('')}</div>`;
+  if(EAR.mode === 'pair' || EAR.mode === 'note' || EAR.mode === 'intv'){
     const sel2 = (k, opts) => `<select data-ea="set" data-k="${k}">${opts.map(([v, l]) => `<option value="${v}" ${String(EAR[k]) === String(v) ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
     box.innerHTML = `<div class="ear"><div class="spread"><h4 style="margin:0">🎧 משחק שמיעה</h4>${modeSeg}</div>
       <div class="ear-set" style="padding-top:0"><label>כלי <div class="seg"><button type="button" data-ea="inst" data-v="piano" aria-pressed="${EAR.inst === 'piano'}">🎹 פסנתר</button><button type="button" data-ea="inst" data-v="guitar" aria-pressed="${EAR.inst === 'guitar'}">🎸 גיטרה</button></div></label><label>סולם ${sel2('key', [['rand', 'אקראי']].concat(EAR_KEYS.map(k => [k, k])))}</label><label>פעמות לכל אחד ${sel2('beats', [[1, '1'], [2, '2'], [3, '3'], [4, '4']])}</label></div>
-      ${ear2HTML()}</div>`;
+      ${EAR.mode === 'intv' ? ear3HTML() : ear2HTML()}</div>`;
     return;
   }
   const R = EAR.round, pool = earPool(), done = R && R.idx >= R.prog.length;
@@ -3995,7 +4524,7 @@ function earRender(){
 const chordName = (tonic, e) => { const sp = spellForKey({pc:tonic, minor:false}, 0); return sp[(tonic + e.iv) % 12] + (e.bq === 'sus' ? 'sus4' : e.bq); };
 function earEvent(e, b){
   const a = b.dataset.ea;
-  if(ear2Event(e, b)) return;
+  if(ear3Event(e, b) || ear2Event(e, b)) return;
   if(a === 'mode'){ if(e.type !== 'click') return; earStop(); EAR.mode = b.dataset.v; earPrefs(); return earRender(); }
   if(a === 'set'){
     if(e.type !== 'change') return;
@@ -11850,11 +12379,13 @@ function veParse(text, width, dir, size){
     if(veHasInline(l)){ model.push(veParseInline(l)); continue; }
     if(isChordLine(l)){
       const nx = lines[i + 1];
-      if(nx != null && nx.trim() && !isChordLine(nx) && !veHasInline(nx) && !veIsSection(nx) && !VE_NOTE_RE.test(nx) && nx.replace(LINK_RE, '') === nx){ model.push(Object.assign(veMeasurePair(l, nx, width, dir, size), {orig:l + '\n' + nx})); i++; continue; }
+      if(nx != null && nx.trim() && !isChordLine(nx) && !/^[\s\/|%.\-x]+$/i.test(nx) && !veHasInline(nx) && !veIsSection(nx) && !VE_NOTE_RE.test(nx) && nx.replace(LINK_RE, '') === nx){ model.push(Object.assign(veMeasurePair(l, nx, width, dir, size), {orig:l + '\n' + nx})); i++; continue; }
       model.push({t:'chords', toks:l.trim().split(/\s+/).map(x => ({name:x, chord:!!parseChord(x) && !NOISE_RE.test(x)})), orig:l});
       continue;
     }
     if(veIsSection(l)){ model.push({t:'sec', text:l}); continue; }
+    /* שורה של סימני קצב בלבד (/ / / |) – שורת אקורדים ריקה, שאפשר להוסיף לה אקורד או למחוק */
+    if(/^[\s\/|%.\-]+$/.test(l) && /\//.test(l)){ model.push({t:'chords', toks:l.trim().split(/\s+/).map(x => ({name:x, chord:false})), orig:l}); continue; }
     model.push({t:'lyric', text:l, chords:[]});
   }
   return model;
@@ -11884,7 +12415,7 @@ function veRender(){
     if(m.t === 'tab') return `<figure class="ve-tab" data-li="${li}"><figcaption><input class="ve-tabt" data-tabt="${li}" value="${esc(m.title || '')}" placeholder="שם, למשל: סולו" aria-label="שם הטאב"><button type="button" class="btn small ghost" data-tabmv="-1" aria-label="למעלה">▲</button><button type="button" class="btn small ghost" data-tabmv="1" aria-label="למטה">▼</button><button type="button" class="btn small ghost danger" data-tabdel="${li}" title="מחיקת הטאב">🗑</button></figcaption><img src="${esc(m.url)}" alt="" data-tabview="1"></figure>`;
     if(m.t === 'raw') return m.note ? `<div class="ve-raw ve-note"><button type="button" class="ve-nb" data-raw="${li}" title="לחיצה לשינוי או מחיקה">${esc(m.text.trim().slice(1, -1))}</button></div>` : `<div class="ve-raw"><button type="button" class="ve-nb link" data-raw="${li}" title="לחיצה למחיקה">${esc(m.text)}</button></div>`;
     if(m.t === 'sec') return `<div class="ve-sec"><button type="button" class="ve-sb" data-sec="${li}" title="לחיצה לשינוי השם או מחיקה">${esc(veSecName(m.text))}</button></div>`;
-    if(m.t === 'chords') return `<div class="ve-cline" data-li="${li}">${m.toks.map((x, ti) => x.chord ? `<button type="button" class="ve-chip" data-li="${li}" data-ti="${ti}" dir="ltr">${esc(VE.chipLabel ? VE.chipLabel(x.name) : x.name)}</button>` : `<span class="muted">${esc(x.name)}</span>`).join('')}<button type="button" class="ve-chip add" data-li="${li}" data-ti="new" aria-label="הוספת אקורד לשורה">+</button></div>`;
+    if(m.t === 'chords') return `<div class="ve-cline" data-li="${li}">${m.toks.map((x, ti) => x.chord ? `<button type="button" class="ve-chip" data-li="${li}" data-ti="${ti}" dir="ltr">${esc(VE.chipLabel ? VE.chipLabel(x.name) : x.name)}</button>` : `<span class="muted">${esc(x.name)}</span>`).join('')}<button type="button" class="ve-chip add" data-li="${li}" data-ti="new" aria-label="הוספת אקורד לשורה">+</button>${m.toks.some(x => x.chord) ? '' : `<button type="button" class="ve-chip ve-cdel" data-cdel="${li}" title="מחיקת השורה">🗑 מחיקת השורה</button>`}</div>`;
     return '';
   })()).join('') + slot(VE.model.length) + (VE.model.length ? `<button type="button" class="ve-addend" data-ed="new">+ שורה חדשה בסוף</button>` : '') || `<div class="ve-start"><p><b>השיר עוד ריק.</b> כותבים או מדביקים כאן את המילים (אפשר עם אקורדים מעל השורות), או משתמשים ב"הדבקה מאתר" / "ייבוא מ־PDF" למעלה.</p><textarea id="ve-start-ta" rows="8" dir="${VE.dir}" placeholder="שורה ראשונה של השיר…"></textarea><button type="button" class="btn primary small" data-le="start">המשך</button></div>`;
   veLayoutAll();
@@ -12774,6 +13305,7 @@ function wireVE(root){
       if(ed.dataset.ed === 'new'){ VE.model.push({t:'empty'}); veCommit(); return veFocusLine(VE.model.length - 1, 0); }
       return veEdOpen(+ed.dataset.ed);
     }
+    const cd = e.target.closest('[data-cdel]'); if(cd){ VE.model.splice(+cd.dataset.cdel, 1); return veCommit(); }
     const td = e.target.closest('[data-tabdel]');
     if(td){ const li = +td.dataset.tabdel; if(confirm('למחוק את הטאב מהשיר?')){ VE.model.splice(li, 1); veCommit(); } return; }
     const tmv = e.target.closest('[data-tabmv]');
@@ -12834,7 +13366,11 @@ function wireVE(root){
       }
       if(b.dataset.ve === 'ok') return veApply(inp.value);
       if(b.dataset.ve === 'close') return veClose();
-      if(b.dataset.ve === 'del'){ const m = VE.model[VE.pick.li]; m.dirty = true; if(VE.pick.kind === 'lyric') m.chords.splice(VE.pick.ci, 1); else m.toks.splice(VE.pick.ti, 1); veClose(); return veCommit(); }
+      if(b.dataset.ve === 'del'){ const m = VE.model[VE.pick.li]; m.dirty = true; if(VE.pick.kind === 'lyric') m.chords.splice(VE.pick.ci, 1); else { /* מוחקים את האקורד יחד עם סימני הקצב (/ / /) שאחריו; שורה שנשארת בלי אקורדים נמחקת */
+        let n = 1; while(m.toks[VE.pick.ti + n] && !m.toks[VE.pick.ti + n].chord) n++;
+        m.toks.splice(VE.pick.ti, n);
+        if(!m.toks.some(x => x.chord)) VE.model.splice(VE.pick.li, 1);
+      } veClose(); return veCommit(); }
       if(b.dataset.ve === 'left') return veMove(-1);
       if(b.dataset.ve === 'right') return veMove(1);
       return;
@@ -12965,7 +13501,7 @@ function renderHomeState(){
   const st = {teacher:typeof T !== 'undefined' && T.data ? 'מחובר' : '', student:typeof S !== 'undefined' && S.student ? 'מחובר/ת: ' + S.student.name : '', velvet:typeof B !== 'undefined' && B.member ? 'מחובר/ת: ' + B.member.name : '', youth:typeof Y !== 'undefined' && Y.me ? 'מחובר/ת: ' + Y.me.name : ''};
   $$('.hc-state').forEach(el => { el.textContent = st[el.dataset.state] || ''; el.hidden = !st[el.dataset.state]; });
 }
-const VIEWS = ['links','piano','home','metronome','tuner','chords','fretboard','theory','songs','student','teacher','velvet','youth'];
+const VIEWS = ['links','piano','home','metronome','tuner','chords','fretboard','theory','improv','songs','student','teacher','velvet','youth'];
 let currentView = 'home';
 function showView(v){
   if(!VIEWS.includes(v)) v = 'home';
@@ -12973,6 +13509,7 @@ function showView(v){
   if(v === 'fretboard') fbTab(FBT.tab);
   if(v === 'piano'){ if(T.data && typeof loadPianoSamples === 'function') loadPianoSamples(); renderPiano(); }
   if(v === 'links') renderLinks();
+  if(v === 'improv') showImprov(); else if(typeof IMP !== 'undefined' && IMP.playing) impStop();
   if(v === 'songs' && (T.data || S.student) && !SGF.userPicked && !SG.song){ SGF.view = 'table'; applySongView(); }
   currentView = v;
   $$('.view').forEach(el => el.classList.toggle('active', el.id === 'v-' + v));
