@@ -1023,6 +1023,8 @@ th.g-name:hover .pg-g-acts, .pg-g-acts:focus-within{ opacity:1; }
 .ve-hl.line{ border-radius:8px; opacity:.55; }
 .ve-line .ve-txt{ position:relative; z-index:1; }
 .ve-hasnt .ve-txt{ padding-top:1.2em; }
+.ve-cline{ position:relative; }
+.ve-cline.ve-hasnt-c{ padding-top:1.5em; }
 .ve-nt{ position:absolute; pointer-events:auto; display:flex; flex-direction:column; align-items:center; white-space:nowrap; font:800 .62em/1.1 'Assistant',Arial,sans-serif; color:#c2410c; cursor:pointer; z-index:3; padding:0 2px; }
 .ve-nt i{ font-style:normal; font-size:.9em; line-height:.8; }
 .ve-nt.c-green{ color:#15803d; } .ve-nt.c-blue{ color:#1d4ed8; } .ve-nt.c-pink{ color:#be185d; } .ve-nt.c-yellow{ color:#b45309; }
@@ -12458,7 +12460,7 @@ function veRender(){
     if(m.t === 'tab') return `<figure class="ve-tab" data-li="${li}"><figcaption><input class="ve-tabt" data-tabt="${li}" value="${esc(m.title || '')}" placeholder="שם, למשל: סולו" aria-label="שם הטאב"><button type="button" class="btn small ghost" data-tabmv="-1" aria-label="למעלה">▲</button><button type="button" class="btn small ghost" data-tabmv="1" aria-label="למטה">▼</button><button type="button" class="btn small ghost danger" data-tabdel="${li}" title="מחיקת הטאב">🗑</button></figcaption><img src="${esc(m.url)}" alt="" data-tabview="1"></figure>`;
     if(m.t === 'raw') return m.note ? `<div class="ve-raw ve-note"><button type="button" class="ve-nb" data-raw="${li}" title="לחיצה לשינוי או מחיקה">${esc(m.text.trim().slice(1, -1))}</button></div>` : `<div class="ve-raw"><button type="button" class="ve-nb link" data-raw="${li}" title="לחיצה למחיקה">${esc(m.text)}</button></div>`;
     if(m.t === 'sec') return `<div class="ve-sec"><button type="button" class="ve-sb" data-sec="${li}" title="לחיצה לשינוי השם או מחיקה">${esc(veSecName(m.text))}</button></div>`;
-    if(m.t === 'chords') return `<div class="ve-cline" data-li="${li}">${m.toks.map((x, ti) => x.chord ? `<button type="button" class="ve-chip" data-li="${li}" data-ti="${ti}" dir="ltr">${esc(VE.chipLabel ? VE.chipLabel(x.name) : x.name)}</button>` : `<span class="muted">${esc(x.name)}</span>`).join('')}<button type="button" class="ve-chip add" data-li="${li}" data-ti="new" aria-label="הוספת אקורד לשורה">+</button>${m.toks.some(x => x.chord) ? '' : `<button type="button" class="ve-chip ve-cdel" data-cdel="${li}" title="מחיקת השורה">🗑 מחיקת השורה</button>`}</div>`;
+    if(m.t === 'chords') return `<div class="ve-cline" data-li="${li}">${m.toks.map((x, ti) => x.chord ? `<button type="button" class="ve-chip" data-li="${li}" data-ti="${ti}" data-tk="${ti}" dir="ltr">${esc(VE.chipLabel ? VE.chipLabel(x.name) : x.name)}</button>` : `<span class="muted" data-tk="${ti}">${esc(x.name)}</span>`).join('')}<button type="button" class="ve-chip add" data-li="${li}" data-ti="new" aria-label="הוספת אקורד לשורה">+</button>${m.toks.some(x => x.chord) ? '' : `<button type="button" class="ve-chip ve-cdel" data-cdel="${li}" title="מחיקת השורה">🗑 מחיקת השורה</button>`}</div>`;
     return '';
   })()).join('') + slot(VE.model.length) + (VE.model.length ? `<button type="button" class="ve-addend" data-ed="new">+ שורה חדשה בסוף</button>` : '') || `<div class="ve-start"><p><b>השיר עוד ריק.</b> כותבים או מדביקים כאן את המילים (אפשר עם אקורדים מעל השורות), או משתמשים ב"הדבקה מאתר" / "ייבוא מ־PDF" למעלה.</p><textarea id="ve-start-ta" rows="8" dir="${VE.dir}" placeholder="שורה ראשונה של השיר…"></textarea><button type="button" class="btn primary small" data-le="start">המשך</button></div>`;
   veLayoutAll();
@@ -12513,6 +12515,37 @@ function bcShow(name){
 }
 function bcBack(name){ const L = VE.lab; return L && L.n ? trChord(name, -L.n, L.sp0) : name; }
 /* קישוטים על שורה: חצים עם הערות, וצביעת מילים */
+/* איפה בשורה "יושב" האקורד, לצורך הערה: בשורת אקורדים – המקום של השם שלו בשורה; מעל מילים – האות שמתחתיו */
+function veChordNoteAt(pk){
+  const m = pk && VE.model[pk.li]; if(!m) return null;
+  if(pk.kind === 'chords'){ let off = 0; for(let i = 0; i < pk.ti; i++) off += m.toks[i].name.length + 1; return {li:pk.li, pos:off, len:m.toks[pk.ti].name.length}; }
+  const c = m.chords[pk.ci]; return c ? {li:pk.li, pos:c.pos, len:0} : null;
+}
+/* הערות בשורת אקורדים (סולו, פתיחה…): מוצגות מעל האקורד עצמו */
+function bcDecorC(lineEl){
+  const li = +lineEl.dataset.li, m = VE.model[li]; if(!m || m.t !== 'chords') return;
+  lineEl.querySelectorAll('.ve-nt').forEach(x => x.remove());
+  lineEl.querySelectorAll('[data-tk]').forEach(x => { x.style.boxShadow = ''; });
+  const notes = ((VE.bcNotes && VE.bcNotes.get(li)) || []).filter(n => !(n.data.problem && n.data.resolved));
+  lineEl.classList.toggle('ve-hasnt-c', notes.some(n => n.data.text || n.data.tag));
+  if(!notes.length) return;
+  const starts = []; let off = 0; m.toks.forEach(t => { starts.push(off); off += t.name.length + 1; });
+  const tokAt = p => { let k = 0; starts.forEach((s0, i) => { if(s0 <= p) k = i; }); return k; };
+  const base = lineEl.getBoundingClientRect();
+  notes.forEach(n => {
+    const d = n.data, col = d.color || 'yellow', k = d.pos == null ? m.toks.length - 1 : tokAt(d.pos);
+    const tok = lineEl.querySelector(`[data-tk="${k}"]`) || lineEl.querySelector('.ve-chip.add'); if(!tok) return;
+    if(d.len > 0) tok.style.boxShadow = `0 0 0 3px ${BC_HL[col] || BC_HL.yellow}`;
+    const label = d.tag || d.text; if(!label) return;
+    const r = tok.getBoundingClientRect();
+    const el = document.createElement('b'); el.className = 've-nt c-' + col + (n.authorId === B.member.id ? ' mine' : ''); el.dataset.nid = n.id; el.dir = 'auto';
+    el.innerHTML = `${esc(label.length > 26 ? label.slice(0, 24) + '…' : label)}<i>▼</i>`;
+    el.title = (n.authorId === B.member.id ? '' : memberName(n.authorId) + ': ') + (d.text || d.tag);
+    lineEl.appendChild(el);
+    el.style.top = (r.top - base.top - el.offsetHeight + 1) + 'px';
+    el.style.left = (r.left - base.left + r.width / 2 - el.offsetWidth / 2) + 'px';
+  });
+}
 function bcDecor(lineEl, li, m){
   const notes = (VE.bcNotes && VE.bcNotes.get(li)) || [];
   let und = lineEl.querySelector('.ve-und'); if(!und){ und = document.createElement('div'); und.className = 've-und'; lineEl.insertBefore(und, lineEl.firstChild); }
@@ -13141,7 +13174,7 @@ function veLayout(lineEl){
   });
   if(VE.decor) VE.decor(lineEl, li, m);
 }
-function veLayoutAll(){ if(VE.preLayout) VE.preLayout(); $$('#ied-ve .ve-line').forEach(veLayout); }
+function veLayoutAll(){ if(VE.preLayout) VE.preLayout(); $$('#ied-ve .ve-line').forEach(veLayout); if(VE.decor) $$('#ied-ve .ve-cline').forEach(bcDecorC); }
 let veSyncT = null;
 function veSyncSoon(){ clearTimeout(veSyncT); INL.dirty = true; const st = $('#ied-state'); if(st && !INL.live) st.textContent = 'יש שינויים שלא נשמרו'; veSyncT = setTimeout(veSyncNow, 350); }
 function veSyncNow(){ clearTimeout(veSyncT); const ta = $('#ied-ta'); if(ta && VE.model){ const v = veSerialize(VE.model), ch = v !== ta.value; ta.value = v; inlinePreview(); if(ch && VE.afterSync) VE.afterSync(); } }
@@ -13364,6 +13397,7 @@ function vePickerHTML(cur){
       <input class="ve-in" dir="ltr" value="${esc(cur || '')}" placeholder="הקלידו, למשל Am7" aria-label="שם האקורד" autocomplete="off" spellcheck="false">
       <button type="button" class="ve-ib ok" data-ve="ok" title="אישור (Enter)" aria-label="אישור">✓</button>
       ${edit && VE.pick.kind === 'lyric' ? `<button type="button" class="ve-ib" data-ve="right" title="הזזה ימינה" aria-label="הזזה ימינה">→</button><button type="button" class="ve-ib" data-ve="left" title="הזזה שמאלה" aria-label="הזזה שמאלה">←</button>` : ''}
+      ${edit && bcLive() ? `<button type="button" class="ve-ib" data-ve="note" title="הערה על האקורד הזה" aria-label="הערה">💬</button><button type="button" class="ve-ib" data-ve="prob" title="סימון כבעייתי" aria-label="בעייתי">⚠️</button>` : ''}
       ${edit ? `<button type="button" class="ve-ib del" data-ve="del" title="מחיקת האקורד" aria-label="מחיקה">🗑</button>` : ''}
       <button type="button" class="ve-ib" data-ve="close" title="סגירה בלי שינוי (Esc)" aria-label="סגירה">✕</button>
     </div>
@@ -13620,6 +13654,12 @@ function wireVE(root){
         m.toks.splice(VE.pick.ti, n);
         if(!m.toks.some(x => x.chord)) VE.model.splice(VE.pick.li, 1);
       } veClose(); return veCommit(); }
+      if(b.dataset.ve === 'note' || b.dataset.ve === 'prob'){
+        const at = veChordNoteAt(VE.pick); if(!at) return;
+        const r = $('.ve-hl') ? $('.ve-hl').getBoundingClientRect() : b.getBoundingClientRect(); veClose();
+        if(b.dataset.ve === 'prob') return bcMarkProblem({li:at.li, wa:at.pos, wb:at.pos + at.len});
+        return qnOpen(null, {li:bcRawIdx()[at.li], lineText:bcKey(VE.model[at.li]), pos:at.pos, len:at.len, mli:at.li}, r.left + r.width / 2, r.bottom);
+      }
       if(b.dataset.ve === 'left') return veMove(-1);
       if(b.dataset.ve === 'right') return veMove(1);
       return;
