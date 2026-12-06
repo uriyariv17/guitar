@@ -1155,8 +1155,12 @@ th.g-name:hover .pg-g-acts, .pg-g-acts:focus-within{ opacity:1; }
 .ve-ch{ font-weight:700; font-size:.86em; color:var(--chord); background:color-mix(in srgb, var(--chord) 10%, transparent); border-radius:5px; padding:0 4px; cursor:grab; user-select:none; touch-action:none; line-height:1.3; }
 .ve-ch:hover{ background:color-mix(in srgb, var(--chord) 22%, transparent); }
 .ve-ch.none{ background:none; cursor:default; padding:0; }
-.ve-ch.dragging{ opacity:.35; }
-.ve-ghost{ position:fixed; z-index:100; pointer-events:none; transform:translate(-50%, -130%); font:700 16px 'Assistant',Arial,sans-serif; color:#fff; background:var(--chord); padding:2px 9px; border-radius:7px; box-shadow:0 6px 16px rgba(10,20,40,.25); }
+.ve-ch.dragging, .ve-chip.dragging{ opacity:.3; }
+.ve-chip:not(.add):not(.ve-cdel){ cursor:grab; touch-action:none; }
+body.ve-dragging, body.ve-dragging *{ cursor:grabbing !important; user-select:none !important; -webkit-user-select:none !important; }
+.ve-dbar{ position:fixed; z-index:99; width:2px; background:var(--chord); border-radius:2px; pointer-events:none; }
+.ve-ghost.off{ opacity:.55; background:var(--ink-2); }
+.ve-ghost{ position:fixed; z-index:100; pointer-events:none; font:700 16px 'Assistant',Arial,sans-serif; color:#fff; background:var(--chord); padding:2px 9px; border-radius:7px; box-shadow:0 6px 16px rgba(10,20,40,.25); }
 .ve-ch.ve-hl, .ve-chip.ve-hl{ outline:2px solid var(--amber); }
 .ve-tx{ white-space:pre; }
 .ve-c{ cursor:pointer; border-radius:3px; }
@@ -12393,6 +12397,14 @@ function veMeasurePair(chordLine, lyricLine, width, dir, size){
   }finally{ host.remove(); }
   return out;
 }
+/* שורה בלי מילים שיש בה אקורדים היא שורת אקורדים (צ'יפים + "+"), לא שורת מילים ריקה */
+function veNormLine(m){
+  if(m && m.t === 'lyric' && !String(m.text || '').trim() && m.chords && m.chords.length){
+    const toks = m.chords.slice().sort((a, b) => a.pos - b.pos).map(c => ({name:c.name, chord:true}));
+    Object.keys(m).forEach(k => delete m[k]); Object.assign(m, {t:'chords', toks, dirty:true});
+  }
+  return m;
+}
 function veParse(text, width, dir, size){
   const lines = normSpaces(text || '').split('\n'), model = [];
   for(let i = 0; i < lines.length; i++){
@@ -12413,15 +12425,21 @@ function veParse(text, width, dir, size){
     if(/^[\s\/|%.\-]+$/.test(l) && /\//.test(l)){ model.push({t:'chords', toks:l.trim().split(/\s+/).map(x => ({name:x, chord:false})), orig:l}); continue; }
     model.push({t:'lyric', text:l, chords:[]});
   }
+  model.forEach(veNormLine);
   return model;
 }
 function veSerialize(model){
-  return model.map(m => {
+  return model.map((m, i) => {
     if(m.orig != null && !m.dirty) return m.orig;
     if(m.t === 'empty') return '';
     if(m.t === 'raw' || m.t === 'sec') return m.text;
     if(m.t === 'tab') return tabLine(m.title, m.url);
-    if(m.t === 'chords') return m.toks.map(x => x.name).join('   ');
+    if(m.t === 'chords'){
+      /* שורת אקורדים שמעל שורת מילים: שומרים בכתיב [Am] כדי שלא "תידבק" למילים שמתחת בפתיחה הבאה */
+      const nx = model[i + 1];
+      if(nx && nx.t === 'lyric' && String(nx.text || '').trim() && m.toks.length && m.toks.every(x => x.chord)) return m.toks.map(x => `[${x.name}]`).join('   ');
+      return m.toks.map(x => x.name).join('   ');
+    }
     const cs = m.chords.map((c, k) => Object.assign({k}, c)).sort((a, b) => a.pos - b.pos || a.k - b.k);
     let out = '', j = 0;
     for(let i = 0; i <= m.text.length; i++){ while(j < cs.length && cs[j].pos <= i){ out += `[${cs[j].name}]`; j++; } if(i < m.text.length) out += m.text[i]; }
@@ -13013,6 +13031,68 @@ function veSetCaret(tx, off){
   sel.removeAllRanges(); sel.addRange(r);
 }
 /* מיקום של אות: הקצה שבו היא מתחילה (ימין בעברית), והחלק העליון שלה */
+/* ===== גרירת אקורדים ===== */
+function veDragTarget(x, y){
+  const ve = $('#ied-ve'); if(!ve) return null;
+  const vr = ve.getBoundingClientRect(); if(x < vr.left - 160 || x > vr.right + 160) return null;
+  let best = null, bd = Infinity;
+  $$('#ied-ve .ve-line, #ied-ve .ve-cline').forEach(el => { const r = el.getBoundingClientRect(); const d = y < r.top ? r.top - y : y > r.bottom ? y - r.bottom : 0; if(d < bd){ bd = d; best = el; } });
+  if(!best || bd > 90) return null;
+  const li = +best.dataset.li;
+  if(best.classList.contains('ve-cline')){
+    const chips = [...best.querySelectorAll('.ve-chip[data-ti]:not(.add)')], rtl = getComputedStyle(best).direction === 'rtl';
+    let at = VE.model[li].toks.length, ax = null;
+    for(const c of chips){ const r = c.getBoundingClientRect(), mid = (r.left + r.right) / 2; if(rtl ? x > mid : x < mid){ at = +c.dataset.ti; ax = rtl ? r.right + 3 : r.left - 3; break; } }
+    if(ax == null){ const last = chips[chips.length - 1] || best.querySelector('.ve-chip.add'); const r = last ? last.getBoundingClientRect() : best.getBoundingClientRect(); ax = last && chips.length ? (rtl ? r.left - 3 : r.right + 3) : (rtl ? r.right : r.left); }
+    const r = best.getBoundingClientRect();
+    return {kind:'chords', li, at, x:ax, top:r.top, bottom:r.bottom};
+  }
+  const tx = best.querySelector('.ve-txt'); if(!tx) return null;
+  const t = tx.textContent, rtl = VE.dir === 'rtl';
+  if(!t.length){ const b = veCharBox(tx, 0); return {kind:'lyric', li, pos:0, x:b.x, top:b.top, bottom:b.bottom, rtl}; }
+  const n = veTxNode(tx), rg = document.createRange(); let bi = 0, bsc = Infinity, box = null;
+  for(let i = 0; i <= t.length; i++){
+    const end = i === t.length, k = end ? i - 1 : i; rg.setStart(n, k); rg.setEnd(n, k + 1);
+    const rr = rg.getClientRects(), rc = rr[rr.length - 1] || rg.getBoundingClientRect(); if(!rc || (!rc.width && !rc.height)) continue;
+    const ex = end ? (rtl ? rc.left : rc.right) : (rtl ? rc.right : rc.left);
+    const dy = y < rc.top - 30 ? rc.top - 30 - y : y > rc.bottom ? y - rc.bottom : 0;
+    const sc = dy * 6 + Math.abs(x - ex) + (!end && t[i] === ' ' ? 4 : 0);
+    if(sc < bsc){ bsc = sc; bi = i; box = {x:ex, top:rc.top, bottom:rc.bottom}; }
+  }
+  return box ? Object.assign({kind:'lyric', li, pos:bi, rtl}, box) : null;
+}
+function veDragShow(d, x, y){
+  const g = d.ghost, t = d.target, bar = d.bar;
+  if(!t){ g.classList.add('off'); bar.hidden = true; g.style.left = x + 'px'; g.style.top = (y - 34) + 'px'; g.style.transform = 'translateX(-50%)'; return; }
+  g.classList.remove('off'); bar.hidden = false;
+  const gw = g.offsetWidth, gh = g.offsetHeight;
+  if(t.kind === 'lyric'){
+    g.style.transform = 'none';
+    g.style.left = (t.rtl ? t.x - gw : t.x) + 'px'; g.style.top = (t.top - gh - 4) + 'px';
+    bar.style.left = (t.x - 1) + 'px'; bar.style.top = (t.top - 4) + 'px'; bar.style.height = (t.bottom - t.top + 6) + 'px';
+  } else {
+    g.style.transform = 'translateX(-50%)'; g.style.left = t.x + 'px'; g.style.top = (t.top - gh - 2) + 'px';
+    bar.style.left = (t.x - 1) + 'px'; bar.style.top = t.top + 'px'; bar.style.height = (t.bottom - t.top) + 'px';
+  }
+}
+function veDragDrop(src, dst){
+  const M = VE.model, sm = M[src.li], dm = M[dst.li]; if(!sm || !dm) return;
+  let name;
+  if(src.kind === 'lyric'){
+    const c = sm.chords[src.ci]; if(!c) return; name = c.name;
+    if(dst.kind === 'lyric' && dst.li === src.li){ if(c.pos === dst.pos) return; c.pos = dst.pos; sm.dirty = true; return veCommit(); }
+    sm.chords.splice(src.ci, 1); sm.dirty = true;
+  } else {
+    const tk = sm.toks[src.ti]; if(!tk) return; name = tk.name;
+    if(dst.kind === 'chords' && dst.li === src.li){ let at = dst.at; if(at === src.ti || at === src.ti + 1) return; sm.toks.splice(src.ti, 1); if(at > src.ti) at--; sm.toks.splice(at, 0, tk); sm.dirty = true; return veCommit(); }
+    sm.toks.splice(src.ti, 1); sm.dirty = true;
+  }
+  if(dst.kind === 'lyric'){ if(dm.t === 'empty') Object.assign(dm, {t:'lyric', text:'', chords:[]}); dm.chords.push({pos:dst.pos, name}); }
+  else dm.toks.splice(dst.at, 0, {name, chord:true});
+  dm.dirty = true;
+  if(src.kind === 'chords' && !sm.toks.some(x => x.chord)) M.splice(src.li, 1);
+  veCommit();
+}
 function veCharBox(tx, pos){
   const txt = tx.textContent, rtl = VE.dir === 'rtl';
   if(!txt.length){ const r = tx.getBoundingClientRect(), cs = getComputedStyle(tx), lh = parseFloat(cs.lineHeight) || 40, fs = parseFloat(cs.fontSize) || 18; const pt = parseFloat(cs.paddingTop || 0); return {x:rtl ? r.right - parseFloat(cs.paddingRight || 0) : r.left + parseFloat(cs.paddingLeft || 0), top:r.top + pt + (lh - fs * 1.15) / 2, bottom:r.top + pt + (lh + fs * 1.15) / 2}; }
@@ -13142,6 +13222,14 @@ function veHoverAt(tx, i){
 function veHoverOff(){ $$('#ied-ve .ve-hov').forEach(g => { if(!g.classList.contains('ve-hl')) g.hidden = true; }); }
 function veAddAt(tx, i){
   const li = +tx.dataset.li, m = VE.model[li];
+  if(m.t === 'empty' || (m.t === 'lyric' && !String(m.text || '').trim())){
+    /* שורה ריקה: הופכים אותה לשורת אקורדים ופותחים מיד בחירה של אקורד, ואחריו הבא בתור */
+    const toks = (m.chords || []).slice().sort((a, b) => a.pos - b.pos).map(c => ({name:c.name, chord:true}));
+    Object.keys(m).forEach(k => delete m[k]); Object.assign(m, {t:'chords', toks, dirty:true});
+    VE.edLine = null; veCommit();
+    const c = $(`#ied-ve .ve-chip.add[data-li="${li}"]`); if(c) veOpen(c, {kind:'chords', li, ti:'new', edit:false, cur:'', chain:true});
+    return;
+  }
   if(m.t === 'empty') Object.assign(m, {t:'lyric', text:'', chords:[]});
   const ex = m.chords.findIndex(x => x.pos === i);
   const g = veHoverAt(tx, Math.min(i, tx.textContent.length));
@@ -13216,7 +13304,7 @@ function veToolDel(){
   if(pk.kind === 'sec' && pk.li > 0 && VE.model[pk.li - 1] && VE.model[pk.li - 1].t === 'empty' && (!VE.model[pk.li] || VE.model[pk.li].t === 'empty')) VE.model.splice(pk.li - 1, 1);
   veClose(); veCommit();
 }
-function veCommit(){ const ta = $('#ied-ta'); ta.value = veSerialize(VE.model); inlinePreview(); veRender(); if(VE.afterSync) VE.afterSync(); }
+function veCommit(){ (VE.model || []).forEach(veNormLine); const ta = $('#ied-ta'); ta.value = veSerialize(VE.model); inlinePreview(); veRender(); if(VE.afterSync) VE.afterSync(); }
 /* עריכת מילים של שורה בתוך הדף: האקורדים נשארים מעל אותן מילים */
 function veRemap(oldT, newT, pos){
   let p = 0; const mn = Math.min(oldT.length, newT.length);
@@ -13401,29 +13489,39 @@ function wireVE(root){
   if(!VE.ro && window.ResizeObserver){ VE.ro = new ResizeObserver(() => veLayoutAll()); }
   if(VE.ro){ VE.ro.disconnect(); VE.ro.observe($('#ied-ve')); }
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => veLayoutAll());
+  /* גרירת אקורד: מכל מקום (מעל מילים או משורת אקורדים) לכל מקום. האקורד "נצמד" לאות הקרובה וכבר מוצג במקום שבו ינחת */
   wrap.addEventListener('pointerdown', e => {
-    const ch = e.target.closest('.ve-ch:not(.none)'); if(!ch || e.button) return;
-    e.preventDefault();
-    VE.drag = {li:+ch.dataset.li, ci:+ch.dataset.ci, x:e.clientX, y:e.clientY, el:ch, moved:false, ghost:null, target:null};
+    if(e.button) return;
+    const ch = e.target.closest('.ve-ch:not(.none), .ve-chip:not(.add):not(.ve-cdel)'); if(!ch || !ch.closest('#ied-ve')) return;
+    const isChip = ch.classList.contains('ve-chip');
+    const src = isChip ? {kind:'chords', li:+ch.dataset.li, ti:+ch.dataset.ti} : {kind:'lyric', li:+ch.dataset.li, ci:+ch.dataset.ci};
+    if(!isChip) e.preventDefault();
+    VE.drag = {src, x:e.clientX, y:e.clientY, el:ch, moved:false, ghost:null, bar:null, target:null};
     try{ ch.setPointerCapture(e.pointerId); }catch(err){}
     const move = ev => {
       const d = VE.drag; if(!d) return;
-      if(!d.moved && Math.hypot(ev.clientX - d.x, ev.clientY - d.y) < 5) return;
-      if(!d.moved){ d.moved = true; ch.classList.add('dragging'); veClose(); d.ghost = document.createElement('div'); d.ghost.className = 've-ghost'; d.ghost.textContent = ch.textContent; d.ghost.dir = 'ltr'; document.body.appendChild(d.ghost); }
-      d.ghost.style.left = ev.clientX + 'px'; d.ghost.style.top = ev.clientY + 'px';
-      const c = veDropAt(ev.clientX, ev.clientY, d.li);
-      d.target = c; veHoverOff(); if(c){ const g = veHoverAt(c.tx, c.i); g.classList.add('drop'); }
+      if(!d.moved && Math.hypot(ev.clientX - d.x, ev.clientY - d.y) < 6) return;
+      if(!d.moved){
+        d.moved = true; ch.classList.add('dragging'); veClose(); bcBubble(false); veHoverOff();
+        document.body.classList.add('ve-dragging');
+        d.ghost = document.createElement('div'); d.ghost.className = 've-ghost'; d.ghost.textContent = ch.textContent; d.ghost.dir = 'ltr'; document.body.appendChild(d.ghost);
+        d.bar = document.createElement('div'); d.bar.className = 've-dbar'; document.body.appendChild(d.bar);
+      }
+      ev.preventDefault();
+      if(ev.clientY < 70) scrollBy(0, -14); else if(ev.clientY > innerHeight - 60) scrollBy(0, 14);
+      d.target = veDragTarget(ev.clientX, ev.clientY);
+      veDragShow(d, ev.clientX, ev.clientY);
     };
+    const key = ev => { if(ev.key === 'Escape' && VE.drag){ VE.drag.target = null; VE.drag.cancel = true; up(); } };
     const up = () => {
-      window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
-      const d = VE.drag; VE.drag = null; ch.classList.remove('dragging'); $$('.ve-hov.drop').forEach(x => x.classList.remove('drop')); veHoverOff();
-      if(d && d.ghost) d.ghost.remove();
+      window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); window.removeEventListener('keydown', key, true);
+      const d = VE.drag; VE.drag = null; ch.classList.remove('dragging'); document.body.classList.remove('ve-dragging');
+      if(d && d.ghost) d.ghost.remove(); if(d && d.bar) d.bar.remove();
       if(!d || !d.moved) return;
-      const c = d.target;
-      if(c){ const src = VE.model[d.li], chord = src.chords.splice(d.ci, 1)[0], dst = VE.model[c.li]; if(dst.t === 'empty') Object.assign(dst, {t:'lyric', text:'', chords:[]}); src.dirty = true; dst.dirty = true; dst.chords.push({pos:c.i, name:chord.name}); veCommit(); }
-      VE.suppressClick = true; setTimeout(() => { VE.suppressClick = false; }, 60);
+      VE.suppressClick = true; setTimeout(() => { VE.suppressClick = false; }, 80);
+      if(d.target && !d.cancel) veDragDrop(d.src, d.target);
     };
-    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+    window.addEventListener('pointermove', move, {passive:false}); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up); window.addEventListener('keydown', key, true);
   });
   root.addEventListener('click', e => { const q = e.target.closest('[data-qsec]'); if(q) return veQuickSec(q.dataset.qsec); const t = e.target.closest('[data-vt]'); if(t) vePlace(t.dataset.vt); });
   wrap.addEventListener('input', e => { if(e.target.classList.contains('ve-edin')) VE.edVal = e.target.value; });
