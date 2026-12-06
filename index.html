@@ -1030,6 +1030,15 @@ th.g-name:hover .pg-g-acts, .pg-g-acts:focus-within{ opacity:1; }
 .ve-nt.qn-tmp{ animation:qnPulse 1s ease-in-out infinite; }
 .vsel{ position:absolute; z-index:55; display:flex; gap:6px; align-items:center; padding:6px 8px; border:1px solid var(--line); border-radius:12px; background:var(--surface); box-shadow:0 10px 26px rgba(10,20,40,.18); }
 .vsel-t{ font-size:.78rem; color:var(--ink-2); }
+#vsel, #vmsel{ flex-wrap:wrap; max-width:min(560px, calc(100vw - 16px)); }
+.ve-msel{ background:color-mix(in srgb, var(--blue) 13%, transparent); border-radius:6px; box-shadow:0 0 0 3px color-mix(in srgb, var(--blue) 13%, transparent); }
+.ve-msel-on, .ve-msel-on *{ user-select:none !important; -webkit-user-select:none !important; cursor:row-resize; }
+.ve-qsec{ display:inline-flex; flex-wrap:wrap; gap:3px; align-items:center; }
+.ve-qs{ appearance:none; border:1px solid color-mix(in srgb, var(--blue) 35%, var(--line)); background:color-mix(in srgb, var(--blue) 8%, var(--surface)); color:var(--blue); border-radius:999px; padding:3px 10px; font:700 .82rem 'Assistant',Arial,sans-serif; cursor:pointer; min-height:30px; }
+.ve-qs:hover{ background:var(--blue); color:#fff; }
+.ve-qs.more{ padding:3px 8px; }
+@keyframes veFlash{ from{ box-shadow:0 0 0 6px color-mix(in srgb, var(--amber) 60%, transparent); } to{ box-shadow:0 0 0 0 transparent; } }
+.ve-flash{ animation:veFlash 1.4s ease-out; }
 .vsel-sep{ width:1px; align-self:stretch; background:var(--line); margin:0 2px; }
 .vsel-ch{ background:color-mix(in srgb, var(--blue) 14%, var(--surface)) !important; color:var(--blue) !important; border-color:color-mix(in srgb, var(--blue) 40%, var(--line)) !important; }
 .vsel-pb{ background:#fee2e2 !important; color:#b91c1c !important; border-color:#fca5a5 !important; }
@@ -1190,6 +1199,19 @@ th.g-name:hover .pg-g-acts, .pg-g-acts:focus-within{ opacity:1; }
 .ve-x{ appearance:none; border:0; background:none; color:var(--ink-2); cursor:pointer; font-size:.75rem; padding:0 3px; }
 .ve-newq{ width:150px; min-height:34px; padding:3px 8px; }
 .ve-in{ width:110px; min-height:34px; padding:3px 8px; font-weight:700; }
+.ve-cpick{ width:min(380px, calc(100vw - 24px)); grid-template-columns:minmax(0,1fr); padding:8px; gap:6px; border-radius:12px; }
+.ve-top{ display:flex; gap:4px; align-items:center; }
+.ve-cpick .ve-in{ flex:1; min-width:0; width:auto; font-size:1.15rem; min-height:38px; }
+.ve-ib{ appearance:none; flex:none; width:36px; height:38px; border:1px solid var(--line); background:var(--surface-2); color:var(--ink); border-radius:9px; cursor:pointer; font:700 1rem 'Assistant',Arial,sans-serif; }
+.ve-ib:hover{ border-color:var(--chord); }
+.ve-ib.ok{ background:var(--chord); border-color:var(--chord); color:#fff; }
+.ve-ib.del:hover{ border-color:var(--red); }
+.ve-used{ padding-bottom:6px; border-bottom:1px solid var(--line); }
+.ve-roots{ display:grid; grid-template-columns:repeat(12, minmax(0,1fr)); gap:3px; }
+.ve-roots .ve-o{ min-width:0; padding:6px 0; font-size:.8rem; }
+.ve-cpick .ve-o{ min-height:32px; }
+.ve-hint{ font-size:.72rem; }
+@media (max-width:520px){ .ve-roots{ grid-template-columns:repeat(6, minmax(0,1fr)); } }
 .ve-in.bad{ border-color:var(--red); box-shadow:0 0 0 2px color-mix(in srgb, var(--red) 25%, transparent); }
 
 .fb-subtabs{ align-self:flex-start; }
@@ -9665,10 +9687,10 @@ function inlineEditorHTML(head){
       </div>`}
       <div class="ied-row2 ve-tools" id="ve-tools">
         ${INL.live ? `<span class="muted ied-st" id="ied-state">✓ הכול נשמר אוטומטית</span><span class="ied-sp"></span>` : ''}
-        <span class="muted ied-lb">הוספה בשורה של הסמן:</span>
-        <button type="button" class="btn small" data-vt="sec">+ חלק (פזמון, בית…)</button>
-        <button type="button" class="btn small" data-vt="txt">${INL.live ? '+ שורת הוראה (x2, עצירה…)' : '+ הערה'}</button>
-        <button type="button" class="btn small" data-vt="link">+ קישור להקלטה</button>
+        <span class="ve-qsec" title="קטע חדש מעל השורה שבה הסמן (או בסוף השיר)"><span class="muted ied-lb">קטע:</span>${(dir === 'rtl' ? VE_QSEC_HE : VE_QSEC_EN).map(n => `<button type="button" class="ve-qs" data-qsec="${esc(n)}">${esc(n)}</button>`).join('')}<button type="button" class="ve-qs more" data-vt="sec" title="שם אחר">…</button></span>
+        <span class="muted ied-lb">הוספה:</span>
+        <button type="button" class="btn small" data-vt="txt">${INL.live ? '+ הוראה (x2, עצירה)' : '+ הערה'}</button>
+        <button type="button" class="btn small" data-vt="link">+ הקלטה</button>
         <button type="button" class="btn small" data-vt="tab">+ טאב / סולו</button>
         <span class="ve-tmsg" id="ve-tmsg"></span>
         <span class="ied-sp"></span>
@@ -9685,7 +9707,7 @@ function inlineEditorHTML(head){
     ${head || ''}
     <div id="ied-spaste-slot">${SPASTE.open ? spasteHTML() : ''}</div>
     <div class="ied-visual" ${INL.mode === 'text' ? 'hidden' : ''}>
-      <p class="hint ied-hint">${INL.live ? '<b>לוחצים על מילה</b> ובוחרים בבועה: 🎸 אקורד, צבע, 💬 הערה או ⚠️ בעייתי. <b>כותבים</b> ישר במילים. <b>לוחצים על אקורד</b> כדי לשנות, <b>גוררים</b> כדי להזיז. <b>הכול נשמר לבד.</b>' : '<b>לוחצים על מילה</b> ובוחרים "🎸 אקורד כאן" כדי להוסיף אקורד. <b>כותבים</b> ישר במילים (Enter = שורה חדשה). <b>לוחצים על אקורד</b> כדי לשנות, <b>גוררים</b> כדי להזיז.'}</p>
+      <p class="hint ied-hint">${INL.live ? '<b>לוחצים על מילה</b> ובוחרים בבועה: 🎸 אקורד, צבע, 💬 הערה או ⚠️ בעייתי. <b>כותבים</b> ישר במילים. <b>לוחצים על אקורד</b> כדי לשנות, <b>גוררים</b> כדי להזיז. <b>גוררים לאורך כמה שורות</b> כדי להעתיק אקורדים או מילים+אקורדים. <b>הכול נשמר לבד.</b>' : '<b>לוחצים על מילה</b> ובוחרים "🎸 אקורד כאן" כדי להוסיף אקורד. <b>כותבים</b> ישר במילים (Enter = שורה חדשה). <b>לוחצים על אקורד</b> כדי לשנות, <b>גוררים</b> כדי להזיז. <b>גוררים לאורך כמה שורות</b> כדי להעתיק.'}</p>
       <div class="ied-ve-wrap" id="ied-ve-wrap"><div class="ied-ve" id="ied-ve"></div></div>
     </div>
     <div class="ied-textmode" ${INL.mode === 'text' ? '' : 'hidden'}>
@@ -12332,6 +12354,9 @@ function recsForTask(list, taskId){ return (list || []).filter(r => r.taskId ===
 
 /* ================== עורך אקורדים ויזואלי (לחיצה על מילה) ================== */
 const VE = {model:null, dir:'rtl', pick:null, drag:null, place:null};
+const VE_QSEC_HE = ['בית', 'פזמון', 'קדם פזמון', 'גשר', 'סולו', 'פתיחה', 'סיום'];
+const VE_QSEC_EN = ['Verse', 'Chorus', 'Pre-Chorus', 'Bridge', 'Solo', 'Intro', 'Outro'];
+const VE_INSTR = /^(סולו|פתיחה|סיום|מעבר|אינטרו|אאוטרו|solo|intro|outro|interlude|instrumental)/i;
 const VE_SECS_HE = ['פתיחה', 'בית', 'בית 1', 'בית 2', 'קדם פזמון', 'פזמון', 'גשר', 'סולו', 'מעבר', 'סיום'];
 const VE_SECS_EN = ['Intro', 'Verse', 'Verse 1', 'Verse 2', 'Pre-Chorus', 'Chorus', 'Bridge', 'Solo', 'Interlude', 'Outro'];
 const VE_QUALS = [['', 'מז׳ור'], ['m', 'm'], ['7', '7'], ['maj7', 'maj7'], ['m7', 'm7'], ['sus2', 'sus2'], ['sus4', 'sus4'], ['dim', 'dim'], ['aug', 'aug']];
@@ -12796,6 +12821,7 @@ function bcSelInfo(){
   return {tx, li:+tx.dataset.li, a, b, wa:a, wb:b, collapsed:false};
 }
 function bcBubble(show){
+  if(show && VE.msel) return;
   let el = $('#vsel');
   if(!show){ if(el) el.hidden = true; return; }
   const info = bcSelInfo(); if(!info){ if(el) el.hidden = true; return; }
@@ -12807,7 +12833,7 @@ function bcBubble(show){
   const live = bcLive();
   const own = live ? ((VE.bcNotes && VE.bcNotes.get(info.li)) || []).filter(n => n.authorId === B.member.id && n.data.len > 0 && !n.data.problem && n.data.pos < info.wb && n.data.pos + n.data.len > info.wa) : [];
   const m = VE.model[info.li], at = info.collapsed ? info.a : info.wa, hasCh = m && m.t === 'lyric' && m.chords.some(c => c.pos === at);
-  el.innerHTML = `<button type="button" class="vsel-b vsel-ch" data-bc="chord">🎸 ${hasCh ? 'שינוי אקורד' : 'אקורד כאן'}</button>${live ? `<span class="vsel-sep"></span>${Object.keys(BC_HL).filter(c => c !== 'red').map(c => `<button type="button" class="vsel-c" data-bc="col" data-v="${c}" style="background:${BC_HL[c]}" title="צביעה"></button>`).join('')}${own.length ? '<button type="button" class="vsel-b" data-bc="uncol" title="הסרת הצבע">⌫</button>' : ''}<button type="button" class="vsel-b" data-bc="note">💬 הערה</button><button type="button" class="vsel-b vsel-pb" data-bc="prob">⚠️ בעייתי</button>` : ''}`;
+  el.innerHTML = `<button type="button" class="vsel-b vsel-ch" data-bc="chord">🎸 ${hasCh ? 'שינוי אקורד' : 'אקורד כאן'}</button>${live ? `<span class="vsel-sep"></span>${Object.keys(BC_HL).filter(c => c !== 'red').map(c => `<button type="button" class="vsel-c" data-bc="col" data-v="${c}" style="background:${BC_HL[c]}" title="צביעה"></button>`).join('')}${own.length ? '<button type="button" class="vsel-b" data-bc="uncol" title="הסרת הצבע">⌫</button>' : ''}<button type="button" class="vsel-b" data-bc="note">💬 הערה</button><button type="button" class="vsel-b vsel-pb" data-bc="prob">⚠️ בעייתי</button>` : ''}<span class="vsel-sep"></span><button type="button" class="vsel-b" data-bc="secmenu" title="קטע חדש מעל השורה">📑 קטע</button>${info.collapsed ? '' : '<button type="button" class="vsel-b" data-bc="cpc" title="העתקת האקורדים שבקטע שסימנתם">📋 אקורדים</button><button type="button" class="vsel-b" data-bc="cpb" title="העתקת המילים עם האקורדים מעליהן">📋 מילים+אקורדים</button>'}`;
   el.hidden = false; VE.bub = info;
   const rg = document.createRange(), node = veTxNode(info.tx);
   if(node){ rg.setStart(node, Math.min(info.wa, node.length)); rg.setEnd(node, Math.min(Math.max(info.wb, info.wa), node.length)); }
@@ -12820,6 +12846,10 @@ function bcBubbleClick(e){
   const b = e.target.closest('[data-bc]'), info = VE.bub; if(!b || !info) return;
   if(b.dataset.bc === 'chord'){ bcBubble(false); const at = info.collapsed ? info.a : info.wa; return veAddAt(info.tx, Math.min(at, info.tx.textContent.length)); }
   if(b.dataset.bc === 'prob'){ bcBubble(false); return bcMarkProblem(info); }
+  if(b.dataset.bc === 'cpc' || b.dataset.bc === 'cpb'){ bcBubble(false); return veClip(veCopyText(info.li, info.li, b.dataset.bc === 'cpc' ? 'chords' : 'both', info.wa, info.wb), b.dataset.bc === 'cpc' ? 'האקורדים' : 'המילים והאקורדים'); }
+  if(b.dataset.bc === 'secmenu'){ const el = $('#vsel'); el.innerHTML = veSecChips('bc') + '<button type="button" class="vsel-b" data-bc="secback">✕</button>'; return; }
+  if(b.dataset.bc === 'secback'){ return bcBubble(true); }
+  if(b.dataset.bc === 'qsec'){ bcBubble(false); VE.curLi = info.li; return veQuickSec(b.dataset.v); }
   const m = VE.model[info.li], raw = bcRawIdx(), key = bcKey(m), a = info.wa, len = info.wb - info.wa;
   if(b.dataset.bc === 'col'){
     if(len <= 0) return;
@@ -12838,6 +12868,113 @@ function bcBubbleClick(e){
     qnOpen(null, {li:raw[info.li], lineText:key, pos:info.collapsed ? info.a : a, len:info.collapsed ? 0 : len, mli:info.li}, r.left + r.width / 2, r.bottom - 30);
   }
 }
+function veSecChips(){ return (VE.dir === 'rtl' ? VE_QSEC_HE : VE_QSEC_EN).map(n => `<button type="button" class="vsel-b" data-bc="qsec" data-v="${esc(n)}">${esc(n)}</button>`).join(''); }
+/* קטע חדש בלחיצה אחת: מעל השורה של הסמן (או בסוף). בסולו/פתיחה/סיום נוספת שורת אקורדים ונפתחת בחירת האקורד הראשון */
+function veQuickSec(name, at){
+  if(!VE.model) return;
+  veClose(); bcBubble(false); veMselClear();
+  if(at == null) at = VE.curLi != null && VE.model[VE.curLi] ? VE.curLi : VE.model.length;
+  const add = [], instr = VE_INSTR.test(name);
+  if(at > 0 && VE.model[at - 1].t !== 'empty') add.push({t:'empty'});
+  add.push({t:'sec', text:name + ':', dirty:true});
+  if(instr) add.push({t:'chords', toks:[], dirty:true});
+  VE.model.splice(at, 0, ...add);
+  const secLi = at + add.length - (instr ? 2 : 1);
+  if(VE.curLi != null && VE.curLi >= at) VE.curLi += add.length;
+  veCommit();
+  if(instr){ const c = $(`#ied-ve .ve-chip.add[data-li="${secLi + 1}"]`); if(c){ c.scrollIntoView({block:'center'}); veOpen(c, {kind:'chords', li:secLi + 1, ti:'new', edit:false, cur:'', chain:true}); } }
+  else { const sb = $(`#ied-ve [data-sec="${secLi}"]`); if(sb){ sb.scrollIntoView({block:'nearest'}); sb.classList.add('ve-flash'); } }
+}
+/* העתקה: רק אקורדים, או מילים עם האקורדים מעליהן (a/b – מאיזו אות בשורה הראשונה ועד איזו בשורה האחרונה) */
+function veCopyText(from, to, mode, a, b){
+  const M = VE.model || [], out = [], lab = n => VE.chipLabel ? VE.chipLabel(n) : n;
+  for(let li = from; li <= to && li < M.length; li++){
+    const m = M[li];
+    if(m.t === 'empty'){ out.push(''); continue; }
+    if(m.t === 'sec'){ if(out.length && out[out.length - 1] !== '') out.push(''); out.push(veSecName(m.text) + ':'); continue; }
+    if(m.t === 'raw'){ if(mode === 'both') out.push(plainLine(m.text)); continue; }
+    if(m.t === 'tab'){ if(mode === 'both') out.push(`[טאב: ${m.title || 'סולו'}]`); continue; }
+    if(m.t === 'chords'){ const t = m.toks.filter(x => mode === 'both' || x.chord).map(x => x.chord ? lab(x.name) : x.name).join(mode === 'both' ? '   ' : '  '); if(t.trim()) out.push(t); continue; }
+    if(m.t !== 'lyric') continue;
+    const T = m.text || '', s = li === from && a != null ? a : 0, e = li === to && b != null ? b : T.length;
+    const cs = m.chords.filter(c => c.pos >= s && (c.pos < e || (e >= T.length && c.pos >= e))).sort((x, y) => x.pos - y.pos);
+    if(mode === 'chords'){ if(cs.length) out.push(cs.map(c => lab(c.name)).join('  ')); continue; }
+    if(cs.length){ let cl = ''; cs.forEach(c => { const p = Math.max(c.pos - s, cl.length ? cl.length + 1 : 0); cl = cl.padEnd(p) + lab(c.name); }); out.push(cl); }
+    out.push(T.slice(s, e).replace(/\s+$/, ''));
+  }
+  return out.join('\n').replace(/\n{3,}/g, '\n\n').replace(/^\n+|\s+$/g, '');
+}
+async function veClip(txt, what){
+  VE.lastCopy = txt;
+  if(!txt){ toast('אין מה להעתיק בקטע הזה'); return; }
+  let ok = false;
+  try{ await navigator.clipboard.writeText(txt); ok = true; }catch(e){}
+  if(!ok){ const t = document.createElement('textarea'); t.value = txt; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); try{ document.execCommand('copy'); }catch(e){} t.remove(); }
+  toast(`📋 הועתקו ${what}. אפשר להדביק (Ctrl+V)`);
+}
+/* ---- סימון כמה שורות בגרירה ---- */
+const VMS = {d:null};
+function veLineOf(el){
+  const ve = $('#ied-ve'); if(!ve || !el || !ve.contains(el) || el === ve) return null;
+  let x = el; while(x && x.parentElement !== ve) x = x.parentElement; if(!x) return null;
+  if(x.dataset.li != null) return +x.dataset.li;
+  const k = x.querySelector('[data-sec],[data-raw]'); return k ? +(k.dataset.sec != null ? k.dataset.sec : k.dataset.raw) : null;
+}
+function veMselPaint(){
+  $$('#ied-ve .ve-msel').forEach(x => x.classList.remove('ve-msel'));
+  const r = VE.msel, bub = $('#vmsel'); if(!r){ if(bub) bub.hidden = true; return; }
+  $$('#ied-ve > *').forEach(x => { const li = veLineOf(x); if(li != null && li >= r[0] && li <= r[1]) x.classList.add('ve-msel'); });
+}
+function veMselClear(){ if(VE.msel){ VE.msel = null; veMselPaint(); } }
+function veMselBubble(x, y){
+  let el = $('#vmsel');
+  if(!el){
+    el = document.createElement('div'); el.id = 'vmsel'; el.className = 'vsel'; document.body.appendChild(el);
+    el.addEventListener('pointerdown', e => e.preventDefault());
+    el.addEventListener('click', e => {
+      const b = e.target.closest('[data-ms]'); if(!b || !VE.msel) return;
+      const [a, z] = VE.msel, k = b.dataset.ms;
+      if(k === 'x') return veMselClear();
+      if(k === 'sec'){ el.innerHTML = (VE.dir === 'rtl' ? VE_QSEC_HE : VE_QSEC_EN).map(n => `<button type="button" class="vsel-b" data-ms="qs" data-v="${esc(n)}">${esc(n)}</button>`).join('') + '<button type="button" class="vsel-b" data-ms="x">✕</button>'; return; }
+      if(k === 'qs') return veQuickSec(b.dataset.v, a);
+      veMselClear();
+      veClip(veCopyText(a, z, k === 'c' ? 'chords' : 'both'), k === 'c' ? 'האקורדים' : 'המילים והאקורדים');
+    });
+  }
+  const n = VE.msel[1] - VE.msel[0] + 1;
+  el.innerHTML = `<span class="vsel-t">${n} שורות</span><button type="button" class="vsel-b" data-ms="c">📋 רק אקורדים</button><button type="button" class="vsel-b" data-ms="b">📋 מילים + אקורדים</button><span class="vsel-sep"></span><button type="button" class="vsel-b" data-ms="sec" title="קטע חדש מעל השורות שסימנתם">📑 קטע</button><button type="button" class="vsel-b" data-ms="x" aria-label="ביטול הסימון">✕</button>`;
+  el.hidden = false;
+  const w = el.offsetWidth, h = el.offsetHeight;
+  el.style.left = (Math.max(8, Math.min(innerWidth - w - 8, x - w / 2)) + scrollX) + 'px';
+  el.style.top = ((y + h + 24 < innerHeight ? y + 18 : y - h - 18) + scrollY) + 'px';
+}
+document.addEventListener('pointerdown', e => {
+  if(!veActive() || e.button !== 0) return;
+  const t = e.target.closest ? e.target : null; if(!t) return;
+  if(t.closest('#vmsel')) return;
+  veMselClear();
+  if(!t.closest('#ied-ve') || t.closest('button, input, .ve-ch, .ve-chip, img, .ve-pick')) return;
+  const li = veLineOf(t); if(li != null) VMS.d = {li0:li, on:false};
+}, true);
+document.addEventListener('pointermove', e => {
+  const d = VMS.d; if(!d) return; if(!(e.buttons & 1)){ VMS.d = null; return; }
+  if(d.on){ if(e.clientY < 60) scrollBy(0, -18); else if(e.clientY > innerHeight - 50) scrollBy(0, 18); }
+  const li = veLineOf(document.elementFromPoint(e.clientX, e.clientY));
+  if(li == null || (!d.on && li === d.li0)) return;
+  if(!d.on){ d.on = true; $('#ied-ve').classList.add('ve-msel-on'); bcBubble(false); veClose(); if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); }
+  getSelection().removeAllRanges();
+  VE.msel = [Math.min(d.li0, li), Math.max(d.li0, li)]; veMselPaint();
+});
+document.addEventListener('pointerup', e => {
+  const d = VMS.d; VMS.d = null; if(!d || !d.on) return;
+  const ve = $('#ied-ve'); if(ve) ve.classList.remove('ve-msel-on');
+  getSelection().removeAllRanges(); veMselBubble(e.clientX, e.clientY);
+}, true);
+document.addEventListener('keydown', e => {
+  if(!VE.msel || !veActive()) return;
+  if(e.key === 'Escape') return veMselClear();
+  if((e.ctrlKey || e.metaKey) && (e.key === 'c' || e.key === 'C' || e.code === 'KeyC')){ e.preventDefault(); const [a, z] = VE.msel; veClip(veCopyText(a, z, 'both'), 'המילים והאקורדים'); }
+}, true);
 let bcSelT = null;
 document.addEventListener('selectionchange', () => {
   if(!veActive()) return; clearTimeout(bcSelT);
@@ -13132,22 +13269,25 @@ function veEdPaste(e){
 }
 function veUsed(){ const s = new Set(); VE.model.forEach(m => { if(m.t === 'lyric') m.chords.forEach(c => s.add(c.name)); if(m.t === 'chords') m.toks.forEach(x => x.chord && s.add(x.name)); }); return [...s]; }
 function vePickerHTML(cur){
-  const p = parseChord(cur || '') || {root:'', suf:'', bass:''};
-  return `<div class="ve-pick" role="dialog" aria-label="בחירת אקורד">
-    ${veUsed().length ? `<div class="ve-row"><span class="ve-lbl">בשיר:</span><div class="ve-opts" dir="ltr">${veUsed().map(n => `<button type="button" class="ve-o used" data-set="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>` : ''}
-    <div class="ve-row"><span class="ve-lbl">שורש:</span><div class="ve-opts" dir="ltr">${VE_ROOTS.map(r => `<button type="button" class="ve-o ${p.root === r ? 'on' : ''}" data-root="${r}">${r}</button>`).join('')}</div></div>
-    <div class="ve-row"><span class="ve-lbl">סוג:</span><div class="ve-opts" dir="ltr">${VE_QUALS.map(([q, l]) => `<button type="button" class="ve-o ${p.root && p.suf === q ? 'on' : ''}" data-suf="${q}">${l}</button>`).join('')}${veCustom().map(q => `<span class="ve-cq"><button type="button" class="ve-o mine ${p.root && p.suf === q ? 'on' : ''}" data-suf="${esc(q)}" title="סוג שהוספת">${esc(q)}</button><button type="button" class="ve-x" data-delq="${esc(q)}" aria-label="הסרת ${esc(q)} מהרשימה">✕</button></span>`).join('')}</div></div>
-    <details class="ve-more" ${VE.moreOpen ? 'open' : ''}><summary>עוד סוגי אקורדים, והוספת סוג משלך</summary>
-      <div class="ve-opts" dir="ltr" style="margin:6px 0">${VE_MORE.map(q => `<button type="button" class="ve-o ${p.root && p.suf === q ? 'on' : ''}" data-suf="${esc(q)}">${esc(q)}</button>`).join('')}</div>
-      <div class="ve-act"><input class="ve-newq" dir="ltr" placeholder="סוג משלך, למשל 7#11" maxlength="10" aria-label="סוג אקורד חדש"><button type="button" class="btn small" data-addq="1">הוספה לרשימה שלי</button><span class="ve-qmsg muted"></span></div>
-    </details>
-    <div class="ve-row"><span class="ve-lbl">בס:</span><div class="ve-opts" dir="ltr"><button type="button" class="ve-o ${!p.bass ? 'on' : ''}" data-bass="">—</button>${VE_ROOTS.map(r => `<button type="button" class="ve-o ${p.bass === r ? 'on' : ''}" data-bass="${r}">/${r}</button>`).join('')}</div></div>
-    <div class="ve-row ve-act">
-      <input class="ve-in" dir="ltr" value="${esc(cur || '')}" placeholder="למשל Am7" aria-label="שם האקורד">
-      <button type="button" class="btn small primary" data-ve="ok">אישור</button>
-      ${VE.pick && VE.pick.edit ? `<button type="button" class="btn small ghost" data-ve="left" aria-label="הזזה שמאלה">◀</button><button type="button" class="btn small ghost" data-ve="right" aria-label="הזזה ימינה">▶</button><button type="button" class="btn small danger" data-ve="del">מחיקה</button>` : ''}
-      <button type="button" class="btn small ghost" data-ve="close">סגירה</button>
+  const p = parseChord(cur || '') || {root:'', suf:'', bass:''}, edit = VE.pick && VE.pick.edit, used = veUsed();
+  const sufBtn = q => `<button type="button" class="ve-o ${p.root && p.suf === q ? 'on' : ''}" data-suf="${esc(q)}">${esc(q)}</button>`;
+  return `<div class="ve-pick ve-cpick" role="dialog" aria-label="בחירת אקורד">
+    <div class="ve-top">
+      <input class="ve-in" dir="ltr" value="${esc(cur || '')}" placeholder="הקלידו, למשל Am7" aria-label="שם האקורד" autocomplete="off" spellcheck="false">
+      <button type="button" class="ve-ib ok" data-ve="ok" title="אישור (Enter)" aria-label="אישור">✓</button>
+      ${edit && VE.pick.kind === 'lyric' ? `<button type="button" class="ve-ib" data-ve="right" title="הזזה ימינה" aria-label="הזזה ימינה">→</button><button type="button" class="ve-ib" data-ve="left" title="הזזה שמאלה" aria-label="הזזה שמאלה">←</button>` : ''}
+      ${edit ? `<button type="button" class="ve-ib del" data-ve="del" title="מחיקת האקורד" aria-label="מחיקה">🗑</button>` : ''}
+      <button type="button" class="ve-ib" data-ve="close" title="סגירה בלי שינוי (Esc)" aria-label="סגירה">✕</button>
     </div>
+    ${used.length ? `<div class="ve-opts ve-used" dir="ltr">${used.map(n => `<button type="button" class="ve-o used ${n === cur ? 'on' : ''}" data-set="${esc(n)}">${esc(n)}</button>`).join('')}</div>` : ''}
+    <div class="ve-roots" dir="ltr">${VE_ROOTS.map(r => `<button type="button" class="ve-o ${p.root === r ? 'on' : ''}" data-root="${r}">${r}</button>`).join('')}</div>
+    <div class="ve-opts" dir="ltr">${VE_QUALS.map(([q, l]) => `<button type="button" class="ve-o ${p.root && p.suf === q ? 'on' : ''}" data-suf="${q}">${q ? l : 'מז׳'}</button>`).join('')}${veCustom().map(q => `<span class="ve-cq"><button type="button" class="ve-o mine ${p.root && p.suf === q ? 'on' : ''}" data-suf="${esc(q)}" title="סוג שהוספת">${esc(q)}</button><button type="button" class="ve-x" data-delq="${esc(q)}" aria-label="הסרת ${esc(q)} מהרשימה">✕</button></span>`).join('')}</div>
+    <details class="ve-more" ${VE.moreOpen ? 'open' : ''}><summary>עוד: בס, סוגים נוספים</summary>
+      <div class="ve-roots" dir="ltr" style="margin-top:6px"><button type="button" class="ve-o ${!p.bass ? 'on' : ''}" data-bass="" title="בלי בס">—</button>${VE_ROOTS.slice(0, 11).map(r => `<button type="button" class="ve-o ${p.bass === r ? 'on' : ''}" data-bass="${r}">/${r}</button>`).join('')}<button type="button" class="ve-o ${p.bass === 'B' ? 'on' : ''}" data-bass="B">/B</button></div>
+      <div class="ve-opts" dir="ltr" style="margin:6px 0">${VE_MORE.map(sufBtn).join('')}</div>
+      <div class="ve-act"><input class="ve-newq" dir="ltr" placeholder="סוג משלך, למשל 7#11" maxlength="10" aria-label="סוג אקורד חדש"><button type="button" class="btn small" data-addq="1">הוספה לרשימה</button><span class="ve-qmsg muted"></span></div>
+    </details>
+    <div class="ve-hint muted">לחיצה על אקורד מהשיר או על סוג מכניסה מיד · לחיצה מחוץ לחלון שומרת</div>
   </div>`;
 }
 function veOpen(anchor, ctx){
@@ -13162,6 +13302,12 @@ function veOpen(anchor, ctx){
   $$('.ve-hl').forEach(x => x.classList.remove('ve-hl')); anchor.classList.add('ve-hl');
   const inp = pk.querySelector('.ve-in'); inp.focus(); inp.select();
 }
+function vePickFlush(){ /* לחיצה מחוץ לחלון: אם שונה האקורד, שומרים אותו */
+  const pk = VE.pick, inp = $('#ied-ve-wrap .ve-cpick .ve-in'); if(!pk || !inp) return false;
+  const v = inp.value.trim(); if(!v || v === (pk.cur || '') && pk.edit || !parseChord(v)) return false;
+  if(!pk.edit && !pk.touched) return false;
+  veApply(v); return true;
+}
 function veClose(){ VE.pick = null; $$('#ied-ve-wrap .ve-pick').forEach(x => x.remove()); $$('.ve-hl').forEach(x => x.classList.remove('ve-hl')); }
 function veApply(name){
   const pk = VE.pick; if(!pk) return;
@@ -13171,6 +13317,8 @@ function veApply(name){
   if(pk.kind === 'lyric'){ if(pk.edit) m.chords[pk.ci].name = name; else m.chords.push({pos:pk.pos, name}); }
   else { if(pk.ti === 'new') m.toks.push({name, chord:true}); else m.toks[pk.ti].name = name; }
   veClose(); veCommit();
+  /* בשורת אקורדים (סולו, פתיחה…) ממשיכים מיד לאקורד הבא; Esc או לחיצה בחוץ מסיימים */
+  if(pk.kind === 'chords' && pk.ti === 'new'){ const c = $(`#ied-ve .ve-chip.add[data-li="${pk.li}"]`); if(c) veOpen(c, {kind:'chords', li:pk.li, ti:'new', edit:false, cur:'', chain:true}); }
 }
 function veMove(d){
   const pk = VE.pick, m = VE.model[pk.li], c = m.chords[pk.ci]; m.dirty = true;
@@ -13201,6 +13349,8 @@ function veEnter(){
   veRender();
 }
 function wireVE(root){
+  if(!window.__vePickDoc){ window.__vePickDoc = true;
+    document.addEventListener('pointerdown', e => { if(!VE.pick || !$('#ied-ve-wrap .ve-cpick') || e.target.closest('#ied-ve-wrap')) return; if(!vePickFlush()) veClose(); }, true); }
   const wrap = $('#ied-ve-wrap');
   /* גרירת אקורד: האקורד נצמד לאות הקרובה ביותר בשורה, תוך כדי תנועה */
   const veDropAt = (x, y, li0) => {
@@ -13275,7 +13425,7 @@ function wireVE(root){
     };
     window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
   });
-  root.addEventListener('click', e => { const t = e.target.closest('[data-vt]'); if(t) vePlace(t.dataset.vt); });
+  root.addEventListener('click', e => { const q = e.target.closest('[data-qsec]'); if(q) return veQuickSec(q.dataset.qsec); const t = e.target.closest('[data-vt]'); if(t) vePlace(t.dataset.vt); });
   wrap.addEventListener('input', e => { if(e.target.classList.contains('ve-edin')) VE.edVal = e.target.value; });
   wrap.addEventListener('paste', e => { if(e.target.classList.contains('ve-edin')) veEdPaste(e); });
   wrap.addEventListener('keydown', e => {
@@ -13353,6 +13503,7 @@ function wireVE(root){
         VE.moreOpen = true; const anc = $('.ve-hl'); const nm = (cur.root || 'C') + q; if(anc) veOpen(anc, Object.assign({}, VE.pick, {cur:nm}));
         return;
       }
+      if(b.dataset.root || b.dataset.bass != null) VE.pick.touched = true;
       if(b.dataset.root){ cur.root = b.dataset.root; }
       if(b.dataset.suf != null) cur.suf = b.dataset.suf;
       if(b.dataset.bass != null) cur.bass = b.dataset.bass;
@@ -13361,7 +13512,7 @@ function wireVE(root){
         pk.querySelectorAll('[data-root]').forEach(x => x.classList.toggle('on', x.dataset.root === cur.root));
         pk.querySelectorAll('[data-suf]').forEach(x => x.classList.toggle('on', x.dataset.suf === cur.suf));
         pk.querySelectorAll('[data-bass]').forEach(x => x.classList.toggle('on', x.dataset.bass === (cur.bass || '')));
-        if(b.dataset.suf != null && !VE.pick.edit) veApply(inp.value);
+        if(b.dataset.suf != null && cur.root) veApply(inp.value);
         return;
       }
       if(b.dataset.ve === 'ok') return veApply(inp.value);
@@ -13375,13 +13526,14 @@ function wireVE(root){
       if(b.dataset.ve === 'right') return veMove(1);
       return;
     }
+    if(VE.pick && e.target.closest('.ve-ch, .ve-c, .ve-chip') && vePickFlush()){ const x = e.clientX, y = e.clientY; requestAnimationFrame(() => { const el = document.elementFromPoint(x, y); if(el) el.click(); }); return; }
     const ch = e.target.closest('.ve-ch:not(.none)');
     if(ch){ const m = VE.model[+ch.dataset.li]; return veOpen(ch, {kind:'lyric', li:+ch.dataset.li, ci:+ch.dataset.ci, edit:true, cur:m.chords[+ch.dataset.ci].name}); }
     const c = e.target.closest('.ve-c');
     if(c){ const li = +c.dataset.li, i = +c.dataset.i, m = VE.model[li], ex = m.chords.findIndex(x => x.pos === i); if(ex >= 0) return veOpen(c, {kind:'lyric', li, ci:ex, edit:true, cur:m.chords[ex].name}); return veOpen(c, {kind:'lyric', li, pos:i, edit:false, cur:veUsed().slice(-1)[0] || ''}); }
     const chip = e.target.closest('.ve-chip');
     if(chip){ const li = +chip.dataset.li, ti = chip.dataset.ti === 'new' ? 'new' : +chip.dataset.ti; return veOpen(chip, {kind:'chords', li, ti, edit:ti !== 'new', cur:ti === 'new' ? '' : VE.model[li].toks[ti].name}); }
-    if(!e.target.closest('.ve-pick')) veClose();
+    if(!e.target.closest('.ve-pick')){ if(!vePickFlush()) veClose(); }
   });
   wrap.addEventListener('toggle', e => { if(e.target.matches && e.target.matches('.ve-more')) VE.moreOpen = e.target.open; }, true);
   wrap.addEventListener('keydown', e => {
@@ -13393,6 +13545,7 @@ function wireVE(root){
     }
     if(e.target.closest('.ve-newq') && e.key === 'Enter'){ e.preventDefault(); e.target.closest('.ve-more').querySelector('[data-addq]').click(); return; }
     if(!e.target.closest('.ve-in')) return;
+    if(VE.pick && e.key.length === 1) VE.pick.touched = true;
     if(e.key === 'Enter'){ e.preventDefault(); veApply(e.target.value); }
     if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); veClose(); }
     e.target.classList.remove('bad');
