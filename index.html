@@ -6703,15 +6703,36 @@ function degOf(note){
   if(k.minor ? iv !== 1 : iv === 6){ let lo = 0; st.forEach((v, j) => { if(v < iv) lo = j; }); return {d:String(lo + 1), acc:'#', out:true}; }
   const hi = st.findIndex(v => v > iv); return {d:String(hi + 1), acc:'b', out:true};
 }
+/* דרגת הבס באקורד עם בס (Eb/F): ביחס לשורש של האקורד עצמו, לא לסולם של השיר. Eb/F = 4/2 בסי במול.
+   צליל של האקורד מקבל מספר נקי (Gm/Bb = 6/3, F7/Eb = 5/7), וצליל אחר מקבל # או b לפי שם האות */
+function bassDeg(root, bass, suf){
+  const R = NOTE_IDX[root], Bn = NOTE_IDX[bass]; if(R == null || Bn == null) return null;
+  const iv = (Bn - R + 12) % 12, q = String(suf || ''), maj7 = /maj|M7|Δ/.test(q);
+  const minor = /^(m(?!aj)|min|-)/.test(q) || /dim|°|ø|m7b5/.test(q), dim = /dim|°|ø|m7b5|b5/.test(q), aug = /aug|\+|#5/.test(q);
+  const tones = {};
+  if(!/sus/.test(q)) tones[minor ? 3 : 4] = '3';
+  tones[dim ? 6 : aug ? 8 : 7] = '5';
+  if(/dim7|°7/.test(q)) tones[9] = '7'; else if(maj7) tones[11] = '7'; else if(/7|9|11|13/.test(q)) tones[10] = '7';
+  if(/6/.test(q)) tones[9] = '6';
+  if(iv === 0) return {d:'1', acc:'', out:false};
+  if(tones[iv]) return {d:tones[iv], acc:'', out:false};
+  const L = 'CDEFGAB', st = SCALE_STEPS.maj, dg = (L.indexOf(bass[0]) - L.indexOf(root[0]) + 7) % 7;
+  const diff = ((iv - st[dg] + 18) % 12) - 6;
+  if(diff === 0) return {d:String(dg + 1), acc:'', out:false};
+  if(Math.abs(diff) === 1) return {d:String(dg + 1), acc:diff > 0 ? '#' : 'b', out:false};
+  const F = {1:['2', 'b'], 3:['3', 'b'], 6:['5', 'b'], 8:['6', 'b'], 10:['7', 'b']}, f = F[iv];
+  return f ? {d:f[0], acc:f[1], out:false} : {d:String(st.indexOf(iv) + 1), acc:'', out:false};
+}
 const degTxt = r => r.d + (r.acc || '');
 const degPart = r => esc(r.d) + (r.acc ? `<span class="doff">${esc(r.acc)}</span>` : '');
 function degLabel(name){
   const c = parseChord(name); if(!c || !DEG.ctx) return {t:name, out:false};
   const r = degOf(c.root); if(!r) return {t:name, out:false};
-  const b = c.bass ? degOf(c.bass) : null;
+  const b = c.bass ? bassDeg(c.root, c.bass, c.suf) : null;
   const t = c.pre + degTxt(r) + c.suf + (b ? '/' + degTxt(b) : c.bass ? '/' + c.bass : '') + c.post;
   const html = esc(c.pre) + degPart(r) + (c.suf ? `<span class="dq">${esc(c.suf)}</span>` : '') + (b ? '/' + degPart(b) : c.bass ? '/' + esc(c.bass) : '') + esc(c.post);
-  return {t, html, out:r.out || !!(b && b.out)};
+  const bo = c.bass ? degOf(c.bass) : null; /* בס מחוץ לסולם של השיר עדיין מסומן בצבע */
+  return {t, html, out:r.out || !!(bo && bo.out)};
 }
 const chordSpan = name => { if(!DEG.ctx) return `<b class="ch" data-c="${esc(name)}">${esc(name)}</b>`; const l = degLabel(name); return `&lrm;<b class="ch deg${l.out ? ' out' : ''}" data-c="${esc(name)}" title="${esc(name)}">${l.html || esc(l.t)}</b>`; };
 const degBtnHTML = () => `<button class="btn small deg-tog" data-deg type="button" aria-pressed="${DEG.on}" title="הצגת דרגת כל אקורד בסולם של השיר">${DEG.on ? 'הצגת אקורדים' : 'הצגת דרגות'}</button><button class="btn small prog-tog" data-progsel type="button" aria-pressed="${PROG.sel}" title="מסמנים רצף אקורדים בשיר ושומרים אותו כרצף דרגות">סימון רצף</button>`;
