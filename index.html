@@ -1023,6 +1023,8 @@ th.g-name:hover .pg-g-acts, .pg-g-acts:focus-within{ opacity:1; }
 .ve-hl.line{ border-radius:8px; opacity:.55; }
 .ve-line .ve-txt{ position:relative; z-index:1; }
 .ve-hasnt .ve-txt{ padding-top:1.2em; }
+.dg-find{ outline:3px solid #7c3aed !important; outline-offset:1px; border-radius:5px; background:#ede9fe !important; color:#5b21b6 !important; animation:dgFind 1.2s ease-in-out 3; }
+@keyframes dgFind{ 50%{ outline-color:transparent; } }
 .ve-cline{ position:relative; }
 .ve-cline.ve-hasnt-c{ padding-top:1.5em; }
 .ve-nt{ position:absolute; pointer-events:auto; display:flex; flex-direction:column; align-items:center; white-space:nowrap; font:800 .62em/1.1 'Assistant',Arial,sans-serif; color:#c2410c; cursor:pointer; z-index:3; padding:0 2px; }
@@ -3961,6 +3963,39 @@ async function onProgLib(e){
   if(act === 'del'){ if(!confirm('למחוק את הרצף?')) return; const r = await tCall('teacherDeleteContent', {id:it.id}); LIB.items = r.items; if(T.data) T.data.progs = r.items.filter(i => i.kind === 'prog'); if(PROG.ref === it.id) PROG.ref = null; renderProgLib(); }
   if(act === 'open') progOpenSong(it.data.song);
 }
+/* פתיחת שיר מתוך "הדרגות בשירים שלי": מסמנים בשיר את כל המקומות של הדרגה שבחרתם */
+const DGF = {names:null, label:'', t:0};
+function degFindSet(key, sid){
+  DGF.names = null; if(!key) return;
+  const sg = degSongs().find(x => x.id === sid); if(!sg) return;
+  const k0 = detectKey(sg.sheet, sg.key); if(!k0) return;
+  const ctx = {pc:(k0.pc + (k0.minor ? 3 : 0)) % 12, minor:false}; ctx.tl = String(spellForKey(k0, 0)[ctx.pc] || '')[0] || '';
+  const keep = DEG.ctx, names = new Set();
+  try{
+    DEG.ctx = ctx;
+    sheetChordNames(sg.sheet).forEach(name => {
+      const c = parseChord(name); if(!c || NOTE_IDX[c.root] == null) return; const r = degOf(c.root); if(!r) return;
+      const q = progQ(c.suf), label = DGL.full ? degLabel(name).t : degTxt(r) + q;
+      if((ctx.minor ? 'n:' : 'j:') + label === key){ names.add(name); DGF.label = label; }
+    });
+  } finally { DEG.ctx = keep; }
+  if(!names.size) return;
+  DGF.names = names; DGF.t = Date.now();
+  if(!DEG.on){ DEG.on = true; try{ localStorage.setItem('pritah.deg', '1'); }catch(err){} }
+  [200, 700, 1500].forEach(ms => setTimeout(degFindMark, ms));
+}
+function degFindMark(){
+  if(!DGF.names || Date.now() - DGF.t > 4000) return;
+  const view = $('.view.active') || document; let n = 0, first = null;
+  const hit = el => { el.classList.add('dg-find'); if(!el.offsetParent) return; n++; if(!first) first = el; };
+  view.querySelectorAll('.ch[data-c]').forEach(el => { if(DGF.names.has(el.dataset.c)) hit(el); });
+  view.querySelectorAll('#ied-ve .ve-ch[data-ci]').forEach(el => { const m = VE.model && VE.model[+el.dataset.li], c = m && m.chords && m.chords[+el.dataset.ci]; if(c && DGF.names.has(c.name)) hit(el); });
+  view.querySelectorAll('#ied-ve .ve-chip[data-ti]').forEach(el => { const m = VE.model && VE.model[+el.dataset.li], c = m && m.toks && m.toks[+el.dataset.ti]; if(c && DGF.names.has(c.name)) hit(el); });
+  if(!n || view.dataset.dgfDone == DGF.t) return;
+  view.dataset.dgfDone = DGF.t;
+  first.scrollIntoView({block:'center', behavior:'smooth'});
+  toast(`מסומנים בשיר ${n} מקומות של הדרגה ${DGF.label}`);
+}
 function progOpenSong(sg){
   if(!sg || !sg.id) return;
   try{
@@ -4607,7 +4642,7 @@ async function onDegLib(e){
   if(a === 'full'){ DGL.full = b.dataset.v === '1'; DGL.open = null; return renderDegLib(); }
   if(a === 'rel'){ DEG.rel = !DEG.rel; try{ localStorage.setItem('pritah.degrel', DEG.rel ? '1' : '0'); }catch(err){} DGL.open = null; return renderDegLib(); }
   if(a === 'songs'){ DGL.open = DGL.open === key ? null : key; return renderDegLib(); }
-  if(a === 'open') return progOpenSong({view:b.dataset.sv, id:b.dataset.sid});
+  if(a === 'open'){ degFindSet(key, b.dataset.sid); return progOpenSong({view:b.dataset.sv, id:b.dataset.sid}); }
   const e0 = degScan().find(x => x.key === key);
   if(a === 'play' && e0){ const tonic = progTonicFor({minor:e0.minor}); progPlay(progChordsIn({toks:[{iv:e0.iv, s:e0.s, b:e0.b}]}, tonic, e0.minor)); }
   if(a === 'hide' || a === 'unhide'){
@@ -6670,7 +6705,9 @@ function trChord(tok, n, spell){
   const sp = spell || SPELL, t = r => sp[(NOTE_IDX[r] + n + 120) % 12];
   return c.pre + t(c.root) + c.suf + (c.bass ? '/' + t(c.bass) : '') + c.post;
 }
+const TABLINE_RE = /\|\s*-{2,}|-{2,}\s*\||-{5,}/; /* שורת טאב (D|-----|) היא לא שורת אקורדים, גם אם מופיעה בה אות של מיתר */
 function isChordLine(line){
+  if(TABLINE_RE.test(line)) return false;
   const toks = line.trim().split(/\s+/).filter(t => t && !NOISE_RE.test(t));
   return toks.length > 0 && toks.every(t => parseChord(t));
 }
