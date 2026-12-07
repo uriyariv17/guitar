@@ -1023,6 +1023,8 @@ th.g-name:hover .pg-g-acts, .pg-g-acts:focus-within{ opacity:1; }
 .ve-hl.line{ border-radius:8px; opacity:.55; }
 .ve-line .ve-txt{ position:relative; z-index:1; }
 .ve-hasnt .ve-txt{ padding-top:1.2em; }
+.dg-back{ position:fixed; z-index:60; bottom:18px; inset-inline-start:18px; background:#7c3aed; color:#fff; border:0; border-radius:999px; padding:10px 18px; font:800 .95rem 'Assistant',Arial,sans-serif; box-shadow:0 6px 18px rgba(0,0,0,.22); cursor:pointer; }
+.dg-back:hover{ background:#6d28d9; }
 .dg-find{ outline:3px solid #7c3aed !important; outline-offset:1px; border-radius:5px; background:#ede9fe !important; color:#5b21b6 !important; animation:dgFind 1.2s ease-in-out 3; }
 @keyframes dgFind{ 50%{ outline-color:transparent; } }
 .ve-cline{ position:relative; }
@@ -1291,6 +1293,7 @@ dialog.inl-dlg form{ max-height:none; overflow:visible; }
 .sheet .ch.deg .dq{ font-size:.72em; vertical-align:super; line-height:0; margin-inline-start:1px; font-weight:600; }
 .sheet .ch.deg .doff{ font-size:.8em; font-weight:700; margin-inline-start:1px; }
 .sheet .ch.deg.out{ background:#ffe066; color:#5a4300; padding:0 3px; border-radius:4px; }
+body.dgf-on .sheet .ch.deg.out:not(.dg-find){ background:none; color:inherit; } /* בזמן חיפוש דרגה: רק הדרגה שחיפשתם צבועה */
 .deg-tog[aria-pressed="true"]{ background:var(--blue); color:#fff; border-color:var(--blue); }
 .pr-ntools{ margin:10px 0 6px; align-items:center; }
 .pr-ntools [aria-pressed="true"]{ background:#E0A400; color:#1b1300; border-color:#E0A400; }
@@ -3965,6 +3968,20 @@ async function onProgLib(e){
 }
 /* פתיחת שיר מתוך "הדרגות בשירים שלי": מסמנים בשיר את כל המקומות של הדרגה שבחרתם */
 const DGF = {names:null, label:'', t:0};
+/* כפתור חזרה: מחזיר לרשימת הדרגות, לאותה דרגה פתוחה ולאותו מקום בדף */
+const DGR = {y:0, key:null, label:''};
+function degBackShow(){
+  let el = $('#dg-back');
+  if(!el){
+    el = document.createElement('button'); el.type = 'button'; el.id = 'dg-back'; el.className = 'dg-back'; document.body.appendChild(el);
+    el.addEventListener('click', () => {
+      el.hidden = true; DGL.open = DGR.key; showView('theory'); renderDegLib();
+      const go = () => { scrollTo(0, DGR.y); const r = DGR.key && document.querySelector(`#th-degs [data-dk="${CSS.escape(DGR.key)}"]`); if(r){ r.classList.add('ve-flash'); } };
+      requestAnimationFrame(go); setTimeout(go, 150);
+    });
+  }
+  el.textContent = '↩ חזרה לרשימת הדרגות'; el.hidden = false;
+}
 function degFindSet(key, sid){
   DGF.names = null; if(!key) return;
   const sg = degSongs().find(x => x.id === sid); if(!sg) return;
@@ -3992,9 +4009,11 @@ function degFindMark(){
   view.querySelectorAll('#ied-ve .ve-ch[data-ci]').forEach(el => { const m = VE.model && VE.model[+el.dataset.li], c = m && m.chords && m.chords[+el.dataset.ci]; if(c && DGF.names.has(c.name)) hit(el); });
   view.querySelectorAll('#ied-ve .ve-chip[data-ti]').forEach(el => { const m = VE.model && VE.model[+el.dataset.li], c = m && m.toks && m.toks[+el.dataset.ti]; if(c && DGF.names.has(c.name)) hit(el); });
   if(!n || view.dataset.dgfDone == DGF.t) return;
+  document.body.classList.add('dgf-on');
+  setTimeout(() => document.addEventListener('pointerdown', function off(){ document.body.classList.remove('dgf-on'); $$('.dg-find').forEach(x => x.classList.remove('dg-find')); document.removeEventListener('pointerdown', off, true); }, true), 600);
   view.dataset.dgfDone = DGF.t;
   first.scrollIntoView({block:'center', behavior:'smooth'});
-  toast(`מסומנים בשיר ${n} מקומות של הדרגה ${DGF.label}`);
+  toast(`מסומנים בסגול ${n} מקומות של הדרגה ${DGF.label}. לחיצה בכל מקום מחזירה את התצוגה הרגילה`);
 }
 function progOpenSong(sg){
   if(!sg || !sg.id) return;
@@ -4642,7 +4661,7 @@ async function onDegLib(e){
   if(a === 'full'){ DGL.full = b.dataset.v === '1'; DGL.open = null; return renderDegLib(); }
   if(a === 'rel'){ DEG.rel = !DEG.rel; try{ localStorage.setItem('pritah.degrel', DEG.rel ? '1' : '0'); }catch(err){} DGL.open = null; return renderDegLib(); }
   if(a === 'songs'){ DGL.open = DGL.open === key ? null : key; return renderDegLib(); }
-  if(a === 'open'){ degFindSet(key, b.dataset.sid); return progOpenSong({view:b.dataset.sv, id:b.dataset.sid}); }
+  if(a === 'open'){ DGR.y = scrollY; DGR.key = key; degFindSet(key, b.dataset.sid); progOpenSong({view:b.dataset.sv, id:b.dataset.sid}); return degBackShow(); }
   const e0 = degScan().find(x => x.key === key);
   if(a === 'play' && e0){ const tonic = progTonicFor({minor:e0.minor}); progPlay(progChordsIn({toks:[{iv:e0.iv, s:e0.s, b:e0.b}]}, tonic, e0.minor)); }
   if(a === 'hide' || a === 'unhide'){
@@ -13854,6 +13873,7 @@ const VIEWS = ['links','piano','home','metronome','tuner','chords','fretboard','
 let currentView = 'home';
 function showView(v){
   if(!VIEWS.includes(v)) v = 'home';
+  if(v === 'theory'){ const db = $('#dg-back'); if(db) db.hidden = true; }
   if(v === 'home') renderHomeState();
   if(v === 'fretboard') fbTab(FBT.tab);
   if(v === 'piano'){ if(T.data && typeof loadPianoSamples === 'function') loadPianoSamples(); renderPiano(); }
