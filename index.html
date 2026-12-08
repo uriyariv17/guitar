@@ -1221,6 +1221,12 @@ body.ve-dragging, body.ve-dragging *{ cursor:grabbing !important; user-select:no
 .ve-roots .ve-o{ min-width:0; padding:6px 0; font-size:.8rem; }
 .ve-cpick .ve-o{ min-height:32px; }
 .ve-hint{ font-size:.72rem; }
+.ve-ptl{ font-size:.88rem; }
+.ve-allb{ appearance:none; border:1px dashed var(--chord); background:color-mix(in srgb, var(--chord) 8%, var(--surface)); color:var(--chord); border-radius:9px; padding:6px 10px; font:700 .86rem 'Assistant',Arial,sans-serif; cursor:pointer; text-align:start; }
+.ve-allb:hover{ background:var(--chord); color:#fff; }
+.ve-rall{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:10px 12px; margin:0 0 10px; border:1px solid var(--line); border-radius:12px; background:var(--surface-2); }
+.ve-rall-c{ display:inline-flex; flex-wrap:wrap; gap:4px; }
+.ve-rall small{ opacity:.6; font-weight:600; }
 @media (max-width:520px){ .ve-roots{ grid-template-columns:repeat(6, minmax(0,1fr)); } }
 .ve-in.bad{ border-color:var(--red); box-shadow:0 0 0 2px color-mix(in srgb, var(--red) 25%, transparent); }
 
@@ -9775,6 +9781,7 @@ function inlineEditorHTML(head){
         <button type="button" class="btn small" data-vt="txt">${INL.live ? '+ הוראה (x2, עצירה)' : '+ הערה'}</button>
         <button type="button" class="btn small" data-vt="link">+ הקלטה</button>
         <button type="button" class="btn small" data-vt="tab">+ טאב / סולו</button>
+        <button type="button" class="btn small" data-rall="1" title="להחליף אקורד מסוים בכל השיר, למשל כל ה־C ב־Cadd9">🔁 החלפת אקורד</button>
         <span class="ve-tmsg" id="ve-tmsg"></span>
         <span class="ied-sp"></span>
         <details class="ied-menu"><summary class="btn small ghost">⋯ עוד</summary><div class="ied-menu-b">
@@ -13465,11 +13472,35 @@ function veEdPaste(e){
   VE.model.splice(li + 1, 0, ...extra);
   veCommit();
 }
+/* החלפת אקורד בכל השיר */
+function veCount(name){ let n = 0; (VE.model || []).forEach(m => { if(m.t === 'lyric') m.chords.forEach(c => { if(c.name === name) n++; }); if(m.t === 'chords') m.toks.forEach(x => { if(x.chord && x.name === name) n++; }); }); return n; }
+function veReplaceAll(from, to){
+  if(!from || !to || from === to){ veRallToggle(false); return; }
+  let n = 0;
+  VE.model.forEach(m => {
+    if(m.t === 'lyric') m.chords.forEach(c => { if(c.name === from){ c.name = to; n++; m.dirty = true; } });
+    if(m.t === 'chords') m.toks.forEach(x => { if(x.chord && x.name === from){ x.name = to; n++; m.dirty = true; } });
+  });
+  veRallToggle(false);
+  if(!n) return toast('לא נמצא ' + from + ' בשיר');
+  veCommit();
+  const sh = x => VE.toShown ? VE.toShown(x) : x;
+  toast(`🔁 הוחלפו ${n} פעמים: ${sh(from)} ← ${sh(to)}`);
+}
+function veRallToggle(on){
+  const ex = $('#ve-rall'); if(on === undefined) on = !ex; if(ex) ex.remove(); if(!on) return;
+  const used = veUsed(), sh = x => VE.chipLabel ? VE.chipLabel(x) : x, ve = $('#ied-ve'); if(!ve) return;
+  ve.insertAdjacentHTML('beforebegin', `<div id="ve-rall" class="ve-rall"><b>🔁 איזה אקורד להחליף בכל השיר?</b>
+    <span class="ve-rall-c" dir="ltr">${used.length ? used.map(n => `<button type="button" class="ve-o" dir="ltr" data-rfrom="${esc(n)}" title="${veCount(n)} פעמים בשיר">${esc(sh(n))} <small>×${veCount(n)}</small></button>`).join('') : '<span class="muted">אין עדיין אקורדים בשיר</span>'}</span>
+    <button type="button" class="btn small ghost" data-rx="1">סגירה</button></div>`);
+}
 function veUsed(){ const s = new Set(); VE.model.forEach(m => { if(m.t === 'lyric') m.chords.forEach(c => s.add(c.name)); if(m.t === 'chords') m.toks.forEach(x => x.chord && s.add(x.name)); }); return [...s]; }
 function vePickerHTML(cur){
   const p = parseChord(cur || '') || {root:'', suf:'', bass:''}, edit = VE.pick && VE.pick.edit, used = veUsed();
   const sufBtn = q => `<button type="button" class="ve-o ${p.root && p.suf === q ? 'on' : ''}" data-suf="${esc(q)}">${esc(q)}</button>`;
+  const pk0 = VE.pick || {}, orig = pk0.edit ? (pk0.kind === 'lyric' ? (VE.model[pk0.li].chords[pk0.ci] || {}).name : (VE.model[pk0.li].toks[pk0.ti] || {}).name) : null, nSame = orig ? veCount(orig) : 0;
   return `<div class="ve-pick ve-cpick" role="dialog" aria-label="בחירת אקורד">
+    ${pk0.kind === 'all' ? `<div class="ve-ptl">🔁 החלפת כל ה־<b dir="ltr">${esc(cur)}</b> בשיר (${veCount(pk0.from)} פעמים) ב:</div>` : ''}
     <div class="ve-top">
       <input class="ve-in" dir="ltr" value="${esc(cur || '')}" placeholder="הקלידו, למשל Am7" aria-label="שם האקורד" autocomplete="off" spellcheck="false">
       <button type="button" class="ve-ib ok" data-ve="ok" title="אישור (Enter)" aria-label="אישור">✓</button>
@@ -13478,6 +13509,7 @@ function vePickerHTML(cur){
       ${edit ? `<button type="button" class="ve-ib del" data-ve="del" title="מחיקת האקורד" aria-label="מחיקה">🗑</button>` : ''}
       <button type="button" class="ve-ib" data-ve="close" title="סגירה בלי שינוי (Esc)" aria-label="סגירה">✕</button>
     </div>
+    ${nSame > 1 ? `<button type="button" class="ve-allb" data-ve="all" title="אותו שינוי לכל המופעים של האקורד הזה בשיר">🔁 להחליף את כל ה־<b dir="ltr">${esc(VE.toShown ? VE.toShown(orig) : orig)}</b> בשיר (${nSame})</button>` : ''}
     ${used.length ? `<div class="ve-opts ve-used" dir="ltr">${used.map(n => `<button type="button" class="ve-o used ${n === cur ? 'on' : ''}" data-set="${esc(n)}">${esc(n)}</button>`).join('')}</div>` : ''}
     <div class="ve-roots" dir="ltr">${VE_ROOTS.map(r => `<button type="button" class="ve-o ${p.root === r ? 'on' : ''}" data-root="${r}">${r}</button>`).join('')}</div>
     <div class="ve-opts" dir="ltr">${VE_QUALS.map(([q, l]) => `<button type="button" class="ve-o ${p.root && p.suf === q ? 'on' : ''}" data-suf="${q}">${q ? l : 'מז׳'}</button>`).join('')}${veCustom().map(q => `<span class="ve-cq"><button type="button" class="ve-o mine ${p.root && p.suf === q ? 'on' : ''}" data-suf="${esc(q)}" title="סוג שהוספת">${esc(q)}</button><button type="button" class="ve-x" data-delq="${esc(q)}" aria-label="הסרת ${esc(q)} מהרשימה">✕</button></span>`).join('')}</div>
@@ -13512,6 +13544,7 @@ function veApply(name){
   const pk = VE.pick; if(!pk) return;
   name = String(name || '').trim(); if(!parseChord(name)){ const i = $('#ied-ve-wrap .ve-in'); if(i){ i.classList.add('bad'); i.focus(); } return; }
   if(VE.fromShown) name = VE.fromShown(name);
+  if(pk.kind === 'all'){ veClose(); return veReplaceAll(pk.from, name); }
   const m = VE.model[pk.li]; m.dirty = true;
   if(pk.kind === 'lyric'){ if(pk.edit) m.chords[pk.ci].name = name; else m.chords.push({pos:pk.pos, name}); }
   else { if(pk.ti === 'new') m.toks.push({name, chord:true}); else m.toks[pk.ti].name = name; }
@@ -13634,6 +13667,11 @@ function wireVE(root){
     };
     window.addEventListener('pointermove', move, {passive:false}); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up); window.addEventListener('keydown', key, true);
   });
+  root.addEventListener('click', e => {
+    if(e.target.closest('[data-rall]')) return veRallToggle();
+    const rf = e.target.closest('[data-rfrom]'); if(rf) return veOpen(rf, {kind:'all', from:rf.dataset.rfrom, edit:false, cur:rf.dataset.rfrom});
+    if(e.target.closest('[data-rx]')) return veRallToggle(false);
+  });
   root.addEventListener('click', e => { const q = e.target.closest('[data-qsec]'); if(q) return veQuickSec(q.dataset.qsec); const t = e.target.closest('[data-vt]'); if(t) vePlace(t.dataset.vt); });
   wrap.addEventListener('input', e => { if(e.target.classList.contains('ve-edin')) VE.edVal = e.target.value; });
   wrap.addEventListener('paste', e => { if(e.target.classList.contains('ve-edin')) veEdPaste(e); });
@@ -13731,6 +13769,11 @@ function wireVE(root){
         m.toks.splice(VE.pick.ti, n);
         if(!m.toks.some(x => x.chord)) VE.model.splice(VE.pick.li, 1);
       } veClose(); return veCommit(); }
+      if(b.dataset.ve === 'all'){
+        const v = inp.value.trim(); if(!parseChord(v)){ inp.classList.add('bad'); inp.focus(); return; }
+        const pk = VE.pick, orig = pk.kind === 'lyric' ? VE.model[pk.li].chords[pk.ci].name : VE.model[pk.li].toks[pk.ti].name;
+        veClose(); return veReplaceAll(orig, VE.fromShown ? VE.fromShown(v) : v);
+      }
       if(b.dataset.ve === 'note' || b.dataset.ve === 'prob'){
         const at = veChordNoteAt(VE.pick); if(!at) return;
         const r = $('.ve-hl') ? $('.ve-hl').getBoundingClientRect() : b.getBoundingClientRect(); veClose();
