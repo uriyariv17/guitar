@@ -409,7 +409,59 @@ textarea#fso-sheet{ min-height:240px; font-family:'Assistant',Arial,sans-serif; 
 #vb-user{ opacity:.9; font-weight:600; }
 .setlist li.sl-moved{ border-color:var(--blue); box-shadow:0 0 0 2px color-mix(in srgb, var(--blue) 30%, transparent); }
 .setlist{ list-style:none; margin:0; padding:0; display:grid; gap:6px; }
-.setlist li{ display:grid; grid-template-columns:auto minmax(0,1fr) auto auto; gap:10px; align-items:center; padding:8px 10px; border:1px solid var(--line); border-radius:12px; background:var(--surface); }
+.setlist li{ display:grid; grid-template-columns:auto minmax(0,1fr) auto auto auto; gap:10px; align-items:center; padding:8px 10px; border:1px solid var(--line); border-radius:12px; background:var(--surface); }
+/* 🎯 משימות אישיות מול כל שיר */
+.y-notif ul{ margin:6px 0 0; padding:0; list-style:none; display:grid; gap:4px; }
+.y-notif li .lnk{ text-align:start; }
+.y-notif{ border-color:color-mix(in srgb, var(--amber, #f59e0b) 50%, var(--line)); }
+.y-mail{ margin-top:10px; }
+.y-mail summary{ cursor:pointer; font-weight:600; font-size:.92rem; }
+.pt-green{ background:color-mix(in srgb, #16a34a 11%, var(--surface)) !important; border-color:color-mix(in srgb, #16a34a 45%, var(--line)) !important; }
+.t-task.pt-green{ border-radius:10px; padding-inline:10px; }
+.pt-sdone{ display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border:1px solid color-mix(in srgb, #ea580c 40%, var(--line)); border-radius:999px; background:color-mix(in srgb, #ea580c 7%, var(--surface)); color:#9a3412; font-weight:700; font-size:.85rem; cursor:pointer; white-space:nowrap; user-select:none; }
+.pt-sdone input{ width:17px; height:17px; accent-color:#16a34a; margin:0; }
+.pt-sdone.on{ border-color:#16a34a; background:#dcfce7; color:#166534; }
+.pt-insong-w{ display:flex; flex-wrap:wrap; gap:8px; align-items:flex-start; margin:10px 0 4px; }
+.pt-insong-w > .pt-sdone{ margin-top:6px; }
+.pt-insong{ flex:1 1 320px; padding:8px 12px; border:1px solid color-mix(in srgb, #7c3aed 30%, var(--line)); border-radius:12px; background:color-mix(in srgb, #7c3aed 4%, var(--surface)); }
+.pt-insong > summary{ cursor:pointer; font-weight:700; display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.pt-insong .pt-panel{ border:0; background:none; padding:0; }
+.pt-insong .pt-h{ display:none; }
+.ptq{ position:absolute; z-index:120; width:min(380px, calc(100vw - 16px)); background:var(--surface); border:1px solid color-mix(in srgb, #7c3aed 40%, var(--line)); border-radius:12px; box-shadow:0 10px 28px rgba(0,0,0,.18); padding:10px; display:grid; gap:8px; }
+.ptq-h{ font-size:.9rem; }
+.ptq-in{ flex:1; min-width:0; }
+.ptq-alt{ justify-self:start; font-size:.85rem; }
+.vsel-pt{ color:#5b21b6; }
+.pt-panel{ grid-column:1 / -1; margin-top:4px; padding:10px 12px; border:1px solid color-mix(in srgb, #7c3aed 30%, var(--line)); border-radius:12px; background:color-mix(in srgb, #7c3aed 5%, var(--surface)); display:grid; gap:8px; }
+.pt-h{ display:flex; flex-wrap:wrap; gap:4px 10px; align-items:baseline; }
+.pt-h .muted{ font-size:.8rem; }
+.pt-list{ display:grid; gap:4px; }
+.pt-it{ display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:8px; align-items:start; padding:6px 8px; border-radius:9px; background:var(--surface); border:1px solid var(--line); }
+.pt-it input{ width:18px; height:18px; margin-top:3px; accent-color:#7c3aed; }
+.pt-it.done .pt-txt, .pt-it.done .pt-part{ opacity:.5; text-decoration:line-through; }
+.pt-body{ min-width:0; line-height:1.5; }
+.pt-part{ appearance:none; border:0; background:color-mix(in srgb, #7c3aed 12%, transparent); color:#5b21b6; border-radius:6px; padding:1px 7px; font:700 .84rem 'Assistant',Arial,sans-serif; cursor:pointer; margin-inline-end:6px; }
+.pt-part:hover{ background:#7c3aed; color:#fff; }
+.pt-part.all{ background:var(--surface-2); color:var(--ink-2); }
+.pt-txt{ font-size:.95rem; }
+.pt-x{ appearance:none; border:0; background:none; color:var(--ink-2); cursor:pointer; font-size:.9rem; padding:2px 6px; border-radius:6px; }
+.pt-x:hover{ color:var(--red); background:var(--surface-2); }
+.pt-add{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+.pt-sel{ max-width:240px; flex:0 1 240px; }
+.pt-in{ flex:1 1 220px; min-width:0; }
+.pt-empty{ margin:0; font-size:.9rem; }
+.pt-btn.on{ border-color:#7c3aed; color:#5b21b6; }
+.pt-n{ display:inline-block; min-width:18px; padding:0 5px; border-radius:999px; background:#7c3aed; color:#fff; font-size:.75rem; line-height:18px; text-align:center; }
+.pt-n.ok{ background:var(--green, #16a34a); }
+.sl-pt{ display:flex; }
+.pt-sum{ margin:0 0 12px; padding:8px 12px; border:1px solid color-mix(in srgb, #7c3aed 30%, var(--line)); border-radius:12px; background:color-mix(in srgb, #7c3aed 5%, var(--surface)); }
+.pt-sum summary{ cursor:pointer; font-weight:700; }
+.pt-grp{ margin-top:10px; display:grid; gap:4px; }
+.pt-grp-h{ font-weight:800; font-size:.9rem; }
+.pt-hint{ margin:0 0 10px; }
+@keyframes ptFlash{ 0%, 60%{ background:color-mix(in srgb, #7c3aed 22%, transparent); box-shadow:0 0 0 6px color-mix(in srgb, #7c3aed 22%, transparent); } 100%{ background:transparent; box-shadow:0 0 0 0 transparent; } }
+.pt-flash{ animation:ptFlash 2.4s ease-out; border-radius:6px; }
+@media (max-width:640px){ .setlist li{ grid-template-columns:auto minmax(0,1fr) auto; } .sl-pt{ grid-column:2 / -1; } }
 .sl-num{ font-family:'Secular One',Arial,sans-serif; font-size:1.3rem; color:var(--velvet); min-width:28px; text-align:center; }
 .sl-name{ appearance:none; border:0; background:none; padding:2px 0; text-align:start; cursor:pointer; color:var(--ink); font:inherit; display:grid; }
 .sl-name b{ font-size:1.05rem; }
@@ -2388,6 +2440,7 @@ body.prog-sel-on .sheet .ch[data-c]{ cursor:crosshair; outline:1px dashed #8b5cf
     <h3 id="yp-title">חבר חדש בהרכב</h3>
     <label class="field">שם<input id="yp-name" required maxlength="60"></label>
     <label class="field">תפקיד קבוע <small>(לא חובה)</small><input id="yp-role" maxlength="60" list="role-list" placeholder="למשל: שירה, תופים"></label>
+    <label class="field">מייל להתראות <small>(לא חובה, של החבר או של ההורים)</small><input id="yp-mail" type="email" dir="ltr" maxlength="120" placeholder="name@gmail.com"></label>
     <label class="field">קוד כניסה <small>4 עד 8 ספרות</small>
       <div class="row" style="flex-wrap:nowrap"><input id="yp-pin" inputmode="numeric" required pattern="\d{4,8}" style="direction:ltr;text-align:center"><button type="button" class="btn" id="yp-gen">קוד אקראי</button></div>
     </label>
@@ -4768,7 +4821,7 @@ function serverHandle(req, store, teacherPassword){
     return {done:true, message:String(d.success || 'תודה! קיבלנו את הפרטים.')};
   }
   const nPerson = r => ({id:String(r.id), groupId:String(r.groupId || ''), name:String(r.name || ''), role:String(r.role || ''), pin:String(r.pin || ''), staff:bool(r.staff), createdAt:String(r.createdAt || ''), email:String(r.email || '')});
-  const nRec = r => ({id:String(r.id), scope:String(r.scope || ''), ownerId:String(r.ownerId || ''), groupId:String(r.groupId || ''), taskId:String(r.taskId || ''), fileId:String(r.fileId || ''), url:String(r.url || ''), name:String(r.name || ''), mime:String(r.mime || ''), size:num(r.size), note:String(r.note || ''), createdAt:String(r.createdAt || ''), heard:bool(r.heard), comment:String(r.comment || ''), commentBy:String(r.commentBy || '')});
+  const nRec = r => ({id:String(r.id), scope:String(r.scope || ''), ownerId:String(r.ownerId || ''), groupId:String(r.groupId || ''), taskId:String(r.taskId || ''), songId:String(r.songId || ''), fileId:String(r.fileId || ''), url:String(r.url || ''), name:String(r.name || ''), mime:String(r.mime || ''), size:num(r.size), note:String(r.note || ''), createdAt:String(r.createdAt || ''), heard:bool(r.heard), comment:String(r.comment || ''), commentBy:String(r.commentBy || '')});
   const storeRecording = (rq, path, viewers) => {
     const mime = String(rq.mime || '').split(';')[0].trim().toLowerCase(), data = String(rq.data || '');
     if(!/^(audio|video)\//.test(mime)) throw new Error('אפשר להעלות רק קובץ שמע או וידאו.');
@@ -4893,24 +4946,44 @@ function serverHandle(req, store, teacherPassword){
     if(a === 'youthLogin'){
       const people = store.all('YouthPeople').map(nPerson);
       const vis = me.staff ? people : people.filter(p => p.groupId === me.groupId || p.staff).map(p => ({id:p.id, groupId:p.groupId, name:p.name, role:p.role, staff:p.staff}));
-      return {recs:store.all('Recs').map(nRec).filter(r => r.scope === 'youth' && (me.staff ? canGroup(r.groupId) : r.ownerId === me.id)), me:{id:me.id, name:me.name, role:me.role, staff:me.staff, groupId:me.groupId}, people:vis, items:store.all('Youth').map(nY).filter(it => canGroup(it.groupId)).filter(it => me.staff || (it.kind !== 'ledger' && it.kind !== 'pricing' && it.kind !== 'lead')).filter(it => it.kind !== 'ynote' || it.data.visibility === 'all' || it.authorId === me.id || (it.data.visibility === 'to' && (it.data.to || []).indexOf(me.id) >= 0))};
+      return {recs:store.all('Recs').map(nRec).filter(r => r.scope === 'youth' && (me.staff ? canGroup(r.groupId) : r.ownerId === me.id)), me:{id:me.id, name:me.name, role:me.role, staff:me.staff, groupId:me.groupId, email:me.email}, people:vis, items:store.all('Youth').map(nY).filter(it => canGroup(it.groupId)).filter(it => it.kind !== 'ptask' || it.authorId === me.id).filter(it => me.staff || (it.kind !== 'ledger' && it.kind !== 'pricing' && it.kind !== 'lead')).filter(it => it.kind !== 'ynote' || it.data.visibility === 'all' || it.authorId === me.id || (it.data.visibility === 'to' && (it.data.to || []).indexOf(me.id) >= 0))};
     }
     if(a === 'youthUploadRec'){
-      const task = store.all('Youth').map(nY).find(t => t.kind === 'task' && t.id === String(req.taskId));
-      if(!task || !canGroup(task.groupId)) throw new Error('המשימה לא נמצאה.');
-      const grp = store.all('Youth').map(nY).find(g => g.kind === 'group' && g.id === task.groupId);
-      const viewers = store.all('YouthPeople').map(nPerson).filter(p => p.staff && p.email).map(p => p.email);
-      const f = storeRecording(req, ['הרכבים צעירים', grp ? String(grp.data.name || 'הרכב') : 'הרכב', me.name], viewers);
-      const row = Object.assign({id:newId(), scope:'youth', ownerId:me.id, groupId:task.groupId, taskId:task.id, note:String(req.note || '').slice(0, 500), createdAt:now(), heard:false, comment:'', commentBy:''}, f);
-      store.insert('Recs', row); return {rec:nRec(row)};
+      /* הקלטה למשימה, או "הגשה מהבית" בלי משימה (אפשר לצרף שיר) */
+      const Y0 = store.all('Youth').map(nY);
+      let task = null, gid = '', song = null;
+      if(req.taskId){ task = Y0.find(t => t.kind === 'task' && t.id === String(req.taskId)); if(!task || !canGroup(task.groupId)) throw new Error('המשימה לא נמצאה.'); gid = task.groupId; }
+      else { if(me.staff) throw new Error('הגשה מהבית היא לחברי ההרכב.'); gid = me.groupId; }
+      if(req.songId){ song = Y0.find(x => x.kind === 'song' && x.id === String(req.songId) && x.groupId === gid) || null; }
+      const grp = Y0.find(g => g.kind === 'group' && g.id === gid);
+      const staffMails = store.all('YouthPeople').map(nPerson).filter(p => p.staff && p.email).map(p => p.email);
+      const f = storeRecording(req, ['הרכבים צעירים', grp ? String(grp.data.name || 'הרכב') : 'הרכב', me.name], staffMails);
+      const row = Object.assign({id:newId(), scope:'youth', ownerId:me.id, groupId:gid, taskId:task ? task.id : '', songId:song ? song.id : '', note:String(req.note || '').slice(0, 500), createdAt:now(), heard:false, comment:'', commentBy:''}, f);
+      store.insert('Recs', row);
+      const S = settingsObj(), what = task ? 'למשימה: ' + String(task.data.title || '') : 'הגשה מהבית' + (song ? ' לשיר: ' + String(song.data.name || '') : '');
+      if(staffMails.length) mail(staffMails.slice(0, 20).join(','), '🎧 הגשה חדשה מ' + me.name + (grp ? ' (' + String(grp.data.name || '') + ')' : ''), me.name + ' שלח/ה הקלטה ' + what + (row.note ? '\n\nהערה: ' + row.note : '') + (S.siteUrl ? '\n\nלהאזנה: ' + S.siteUrl + '#youth' : ''));
+      return {rec:nRec(row)};
+    }
+    if(a === 'youthSetEmail'){
+      const em = String(req.email || '').trim();
+      if(em && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) throw new Error('כתובת המייל לא נראית תקינה.');
+      const raw = store.all('YouthPeople').find(x => String(x.id) === me.id); if(!raw) throw new Error('לא נמצא.');
+      raw.email = em; store.update('YouthPeople', raw); return {email:em};
     }
     if(a === 'youthRecFeedback'){
       if(!me.staff) throw new Error('רק המנחים יכולים לסמן הקלטות.');
       const raw = store.all('Recs').find(r => String(r.id) === String(req.id) && String(r.scope) === 'youth');
       if(!raw || !canGroup(String(raw.groupId))) throw new Error('ההקלטה לא נמצאה.');
       if(req.heard !== undefined) raw.heard = bool(req.heard);
+      const hadComment = String(raw.comment || '');
       if(req.comment !== undefined){ raw.comment = String(req.comment || '').slice(0, 1000); raw.commentBy = me.name; }
-      store.update('Recs', raw); return {rec:nRec(raw)};
+      store.update('Recs', raw);
+      if(req.comment !== undefined && raw.comment && raw.comment !== hadComment){
+        const owner = store.all('YouthPeople').map(nPerson).find(p => p.id === String(raw.ownerId));
+        const S = settingsObj();
+        if(owner && owner.email) mail(owner.email, '💬 ' + me.name + ' הגיב/ה להקלטה שלך', 'היי ' + owner.name + ',\n\n' + me.name + ' כתב/ה על ההקלטה שלך:\n' + raw.comment + (S.siteUrl ? '\n\nכניסה להרכב: ' + S.siteUrl + '#youth' : ''));
+      }
+      return {rec:nRec(raw)};
     }
     if(a === 'youthDeleteRec'){
       const raw = store.all('Recs').find(r => String(r.id) === String(req.id) && String(r.scope) === 'youth');
@@ -4919,7 +4992,7 @@ function serverHandle(req, store, teacherPassword){
       trashRec(raw); store.remove('Recs', r => String(r.id) === String(req.id)); return {};
     }
     if(a === 'youthSave'){
-      const KINDS = ['group','song','task','rehearsal','post','rsvp','ynote','tdone','ledger','pricing','lead'], STAFF_ONLY = ['group','song','rehearsal','ledger','pricing','lead'], list = req.items || [], out = [];
+      const KINDS = ['group','song','task','rehearsal','post','rsvp','ynote','tdone','ledger','pricing','lead','ptask'], STAFF_ONLY = ['group','song','rehearsal','ledger','pricing','lead'], list = req.items || [], out = [];
       if(!list.length) throw new Error('אין מה לשמור.');
       list.forEach(it => {
         if(KINDS.indexOf(it.kind) < 0) throw new Error('סוג פריט לא מוכר.');
@@ -4936,7 +5009,7 @@ function serverHandle(req, store, teacherPassword){
         if(raw){
           if(String(raw.kind) !== it.kind || !canGroup(String(raw.groupId))) throw new Error('אין הרשאה לפריט הזה.');
           if(!me.staff && (it.kind === 'post' || it.kind === 'rsvp' || it.kind === 'tdone') && String(raw.authorId) !== me.id) throw new Error('אפשר לערוך רק דברים שכתבת.');
-          if(it.kind === 'ynote' && String(raw.authorId) !== me.id) throw new Error('אפשר לערוך רק הערות שכתבת.');
+          if((it.kind === 'ynote' || it.kind === 'ptask') && String(raw.authorId) !== me.id) throw new Error('אפשר לערוך רק דברים שכתבת.');
           raw.data = json; raw.updatedAt = now(); store.update('Youth', raw); out.push(nY(raw)); return;
         }
         const id = /^[A-Za-z0-9_]{4,60}$/.test(String(it.id || '')) ? String(it.id) : newId();
@@ -4944,6 +5017,12 @@ function serverHandle(req, store, teacherPassword){
         if(it.kind !== 'group' && !(it.kind === 'lead' && me.staff && !gid) && (!canGroup(gid) || !groupExists(gid))) throw new Error('אין הרשאה להרכב הזה.');
         const row = {id, groupId:gid, kind:it.kind, data:json, authorId:me.id, updatedAt:now()};
         store.insert('Youth', row); out.push(nY(row));
+        if(it.kind === 'task'){ /* משימה חדשה: מייל למי שצריך לבצע אותה (למי שהשאיר כתובת) */
+          const ppl = store.all('YouthPeople').map(nPerson), as = String(data.assignee || '');
+          const to = (as && as !== 'all' ? ppl.filter(p => p.id === as) : ppl.filter(p => !p.staff && p.groupId === gid)).filter(p => p.email && p.id !== me.id).map(p => p.email);
+          const S = settingsObj();
+          if(to.length) mail(to.slice(0, 40).join(','), '📝 משימה חדשה: ' + String(data.title || ''), me.name + ' הוסיף/ה משימה חדשה:\n\n' + String(data.title || '') + (data.details ? '\n' + String(data.details) : '') + (data.dueDate ? '\n\nעד: ' + String(data.dueDate).split('-').reverse().join('.') : '') + (S.siteUrl ? '\n\nכניסה להרכב: ' + S.siteUrl + '#youth' : ''));
+        }
       });
       return {items:out};
     }
@@ -4959,7 +5038,7 @@ function serverHandle(req, store, teacherPassword){
         store.remove('YouthPeople', x => String(x.groupId) === id && !bool(x.staff));
       } else {
         store.remove('Youth', x => String(x.id) === id);
-        if(String(raw.kind) === 'song') store.remove('Youth', x => String(x.kind) === 'ynote' && nY(x).data.songId === id);
+        if(String(raw.kind) === 'song') store.remove('Youth', x => (String(x.kind) === 'ynote' || String(x.kind) === 'ptask') && nY(x).data.songId === id);
         if(String(raw.kind) === 'task') store.remove('Youth', x => String(x.kind) === 'tdone' && nY(x).data.taskId === id);
       }
       return {};
@@ -4974,11 +5053,11 @@ function serverHandle(req, store, teacherPassword){
       if(p.id){
         const raw = all.find(x => String(x.id) === String(p.id));
         if(!raw || bool(raw.staff)) throw new Error('החבר לא נמצא.');
-        raw.name = name; raw.pin = ppin; raw.role = String(p.role || '').slice(0, 60); store.update('YouthPeople', raw);
+        raw.name = name; raw.pin = ppin; raw.role = String(p.role || '').slice(0, 60); if(p.email !== undefined) raw.email = String(p.email || '').trim().slice(0, 120); store.update('YouthPeople', raw);
         return {person:nPerson(raw)};
       }
       if(!groupExists(gid)) throw new Error('ההרכב לא נמצא.');
-      const np = {id:newId(), groupId:gid, name, role:String(p.role || '').slice(0, 60), pin:ppin, staff:false, createdAt:now()};
+      const np = {id:newId(), groupId:gid, name, role:String(p.role || '').slice(0, 60), pin:ppin, staff:false, createdAt:now(), email:String(p.email || '').trim().slice(0, 120)};
       store.insert('YouthPeople', np); return {person:nPerson(np)};
     }
     if(a === 'youthDeletePerson'){
@@ -4999,12 +5078,12 @@ function serverHandle(req, store, teacherPassword){
     const pin = String(req.pin || '').trim();
     const me = pin ? store.all('Members').map(nMember).find(m => m.pin === pin) : null;
     if(!me) throw new Error('הקוד לא נמצא. בדקו אותו מול מי שמנהל את הלהקה.');
-    const visible = it => !(it.kind === 'note' && it.data.visibility !== 'all' && it.authorId !== me.id && !(it.data.visibility === 'to' && (it.data.to || []).indexOf(me.id) >= 0));
+    const visible = it => !(it.kind === 'note' && it.data.visibility !== 'all' && it.authorId !== me.id && !(it.data.visibility === 'to' && (it.data.to || []).indexOf(me.id) >= 0)) && !(it.kind === 'ptask' && it.authorId !== me.id);
     if(a === 'bandLogin'){
       return {member:{id:me.id, name:me.name, role:me.role}, members:store.all('Members').map(nMember).map(m => ({id:m.id, name:m.name, role:m.role})), items:store.all('Band').map(nBand).filter(visible)};
     }
     if(a === 'bandSave'){
-      const KINDS = ['candidate','bsong','setlist','note','form','arr'], list = req.items || [];
+      const KINDS = ['candidate','bsong','setlist','note','form','arr','ptask'], list = req.items || [];
       if(!list.length) throw new Error('אין מה לשמור.');
       const all = store.all('Band'), out = [];
       list.forEach(it => {
@@ -5014,7 +5093,7 @@ function serverHandle(req, store, teacherPassword){
         const raw = it.id ? all.find(x => String(x.id) === String(it.id)) : null;
         if(raw){
           if(String(raw.kind) !== it.kind) throw new Error('סוג פריט לא תואם.');
-          if(it.kind === 'note' && String(raw.authorId) !== me.id) throw new Error('אפשר לערוך רק הערות שכתבת.');
+          if((it.kind === 'note' || it.kind === 'ptask') && String(raw.authorId) !== me.id) throw new Error('אפשר לערוך רק דברים שכתבת.');
           if(it.kind === 'arr' && String(raw.authorId) !== me.id){ let od = {}; try{ od = typeof raw.data === 'string' ? JSON.parse(raw.data || '{}') : (raw.data || {}); }catch(err){} if((od.editors || []).indexOf(me.id) < 0) throw new Error('רק מי שמפיק את העיבוד, או מי שהוא הוסיף כעורך, יכול לשנות אותו.'); }
           raw.data = data; raw.updatedAt = now(); store.update('Band', raw); out.push(nBand(raw));
           if(it.kind === 'bsong') syncBandSong(String(raw.id), it.data || {});
@@ -5031,9 +5110,9 @@ function serverHandle(req, store, teacherPassword){
     if(a === 'bandDelete'){
       const id = String(req.id), raw = store.all('Band').find(x => String(x.id) === id);
       if(!raw) return {};
-      if(String(raw.kind) === 'note' && String(raw.authorId) !== me.id) throw new Error('אפשר למחוק רק הערות שכתבת.');
+      if((String(raw.kind) === 'note' || String(raw.kind) === 'ptask') && String(raw.authorId) !== me.id) throw new Error('אפשר למחוק רק דברים שכתבת.');
       store.remove('Band', x => String(x.id) === id);
-      if(String(raw.kind) === 'bsong') store.remove('Band', x => String(x.kind) === 'note' && nBand(x).data.songId === id);
+      if(String(raw.kind) === 'bsong') store.remove('Band', x => (String(x.kind) === 'note' || String(x.kind) === 'ptask') && nBand(x).data.songId === id);
       return {};
     }
   }
@@ -7369,13 +7448,15 @@ function renderSetlist(){
   const pool = bSongs().filter(s => !order.includes(s.id));
   let h = `<div class="spread" style="margin-bottom:12px"><div><h2>הסטליסט</h2><p class="muted">${songs.length} שירים${total ? `, בערך ${fmtDur(total)} דקות` : ''}</p></div><button class="btn small" data-act="booklet">חוברת תפקידים (PDF)</button>
     ${pool.length ? `<select id="sl-add" style="max-width:260px" aria-label="הוספת שיר לסטליסט"><option value="">הוספת שיר לסטליסט…</option>${pool.map(s => `<option value="${esc(s.id)}">${esc(s.data.name)}</option>`).join('')}</select>` : ''}</div>`;
+  h += ptSummaryHTML('b');
   h += songs.length ? `<ol class="setlist">${songs.map((s, i) => {
     const n = visibleNotes(s.id).length, k = bandKey(s, Number(s.data.shift) || 0);
-    return `<li data-id="${esc(s.id)}">
+    return `<li data-id="${esc(s.id)}" class="${ptSongDone('b', s.id) ? 'pt-green' : ''}">
       <span class="sl-num">${i + 1}</span>
       <button class="sl-name" data-act="open"><b>${esc(s.data.name)}</b>${s.data.artist ? `<small>${esc(s.data.artist)}</small>` : ''}</button>
       <span class="chips">${k ? `<span class="chip" dir="ltr">${esc(k)}</span>` : ''}${s.data.bpm ? `<span class="chip">${s.data.bpm} BPM</span>` : ''}${s.data.duration ? `<span class="chip">${fmtDur(s.data.duration)}</span>` : ''}${n ? `<span class="chip warn">${n} הערות</span>` : ''}</span>
       <span class="sl-acts"><button class="btn ghost small" data-act="up" ${i === 0 ? 'disabled' : ''} aria-label="הזזה למעלה">▲</button><button class="btn ghost small" data-act="down" ${i === songs.length - 1 ? 'disabled' : ''} aria-label="הזזה למטה">▼</button><button class="btn ghost small danger" data-act="out" aria-label="הוצאה מהסטליסט">✕</button></span>
+      <span class="sl-pt">${ptDoneHTML('b', s)}${ptBtnHTML('b', s)}</span>${ptPanelHTML('b', s)}
     </li>`; }).join('')}</ol>`
     : `<p class="empty">הסטליסט ריק. בחרו שיר מהרשימה למעלה, או הוסיפו שירים בלשונית "כל השירים".</p>`;
   $('#vb-main').innerHTML = h;
@@ -7386,7 +7467,7 @@ function renderBandSongs(){
   $('#vb-main').innerHTML = `<div class="spread" style="margin-bottom:12px"><h2>כל השירים</h2><div class="row" style="gap:6px"><button class="btn small" data-act="booklet">חוברת תפקידים (PDF)</button><button class="btn primary" data-act="new-song">שיר חדש</button></div></div>
     <div class="row" style="margin-bottom:12px"><input type="search" id="bs-q" placeholder="חיפוש שיר או אמן" style="max-width:260px" value="${esc(B.songQ)}" aria-label="חיפוש שיר">
     <div class="seg" id="bs-f">${[['all', 'הכול'], ['set', 'בסטליסט'], ['pool', 'לא מבוצעים כרגע']].map(([v, l]) => `<button data-v="${v}" aria-pressed="${B.songF === v}">${l}</button>`).join('')}</div></div>
-    <div id="bs-list"></div>`;
+    <div id="bs-pts">${ptSummaryHTML('b')}</div><div id="bs-list"></div>`;
   renderBandSongList();
 }
 function renderBandSongList(){
@@ -7394,10 +7475,171 @@ function renderBandSongList(){
   const list = bSongs().filter(s => (B.songF === 'all' || (B.songF === 'set') === order.includes(s.id)) && (!q || (s.data.name + ' ' + (s.data.artist || '')).toLowerCase().includes(q)));
   $('#bs-list').innerHTML = list.length ? list.map(s => {
     const pos = order.indexOf(s.id);
-    return `<div class="t-task" data-id="${esc(s.id)}"><div><button class="sl-name" data-act="open"><b>${esc(s.data.name)}</b>${s.data.artist ? `<small>${esc(s.data.artist)}</small>` : ''}</button>
+    return `<div class="t-task ${ptSongDone('b', s.id) ? 'pt-green' : ''}" data-id="${esc(s.id)}"><div><button class="sl-name" data-act="open"><b>${esc(s.data.name)}</b>${s.data.artist ? `<small>${esc(s.data.artist)}</small>` : ''}</button>
       <div class="chips" style="margin-top:4px">${pos >= 0 ? `<span class="chip ok">בסטליסט, מקום ${pos + 1}</span>` : '<span class="chip">לא מבוצע כרגע</span>'}${s.data.sheet ? '<span class="chip">מילים ואקורדים</span>' : ''}${arOf(s.id) ? '<span class="chip ar-chip">עיבוד</span>' : ''}</div></div>
-      <div class="acts"><button class="btn ghost small" data-act="toggle-set">${pos >= 0 ? 'הוצאה מהסטליסט' : 'הוספה לסטליסט'}</button></div></div>`;
+      <div class="acts">${ptDoneHTML('b', s)}${ptBtnHTML('b', s)}<button class="btn ghost small" data-act="toggle-set">${pos >= 0 ? 'הוצאה מהסטליסט' : 'הוספה לסטליסט'}</button></div>${ptPanelHTML('b', s)}</div>`;
   }).join('') : `<p class="empty">${bOf('bsong').length ? 'לא נמצאו שירים.' : 'עוד אין שירים. לחצו על "שיר חדש" כדי להוסיף את הראשון, אפשר גם מקובץ PDF.'}</p>`;
+}
+
+
+/* ===== 🎯 המשימות האישיות שלי מול כל שיר (VELVET והרכבים צעירים). כל אחד רואה רק את שלו ===== */
+const PT = {open:new Set(), sum:false};
+const ptMe = c => c === 'y' ? (Y.me && Y.me.id) : (B.member && B.member.id);
+const ptSong = (c, id) => c === 'y' ? yGet(id) : bGet(id);
+function ptList(c, songId){
+  const me = ptMe(c), all = c === 'y' ? yOf('ptask') : bOf('ptask');
+  return all.filter(t => t.authorId === me && !t.data.st && (!songId || t.data.songId === songId) && ptSong(c, t.data.songId)).sort((a, b) => (a.data.done ? 1 : 0) - (b.data.done ? 1 : 0) || String(a.data.createdAt || '').localeCompare(String(b.data.createdAt || '')));
+}
+function ptSave(c, items){ return c === 'y' ? ySave(items) : bSave(items); }
+function ptDel(c, id){ if(c === 'y'){ yDel(id); renderYouth(); } else bDel(id); }
+/* החלקים של השיר: כל השיר, כל קטע (פזמון, בית…) וכל שורה */
+function ptParts(sheet){
+  const out = [{k:'all', label:'כל השיר', text:'', n:0}], seen = {};
+  let sec = '';
+  String(sheet || '').split('\n').forEach((raw, li) => {
+    if(!raw.trim() || TABLINE_RE.test(raw)) return;
+    const sh = secHead(raw);
+    if(sh && sh.name){ const k = 's:' + sh.name.toLowerCase(); const n = seen[k] = (seen[k] == null ? 0 : seen[k] + 1); sec = sh.name; out.push({k:'sec', label:sh.name + (n ? ` (${n + 1})` : ''), text:sh.name, n, line:li}); return; }
+    if(isChordLine(raw) || /^\{\{/.test(raw.trim())) return;
+    const t = noteLineKey(raw).replace(/\s+/g, ' ').trim(); if(!t) return;
+    const k = 'l:' + t; const n = seen[k] = (seen[k] == null ? 0 : seen[k] + 1);
+    out.push({k:'line', label:t.length > 44 ? t.slice(0, 42) + '…' : t, text:t, n, line:li, sec});
+  });
+  return out;
+}
+function ptItemHTML(c, t, withSong){
+  const d = t.data, pt = d.part || {k:'all', label:'כל השיר'}, s = withSong ? ptSong(c, d.songId) : null;
+  return `<div class="pt-it ${d.done ? 'done' : ''}" data-pt-id="${esc(t.id)}" data-pt-c="${c}">
+    <input type="checkbox" data-pt="done" ${d.done ? 'checked' : ''} aria-label="סימון שסיימתי">
+    <div class="pt-body">${s ? `<button type="button" class="lnk pt-song" data-pt="open">${esc(s.data.name)}</button> · ` : ''}<button type="button" class="pt-part ${pt.k}" data-pt="go" title="מעבר למקום בשיר" dir="auto">${pt.k === 'sec' ? '▸ ' : ''}<bdi>${pt.k === 'line' ? '“' : ''}${esc(pt.label)}${pt.k === 'line' ? '”' : ''}</bdi></button>
+      <span class="pt-txt" dir="auto">${esc(d.text || '')}</span></div>
+    <button type="button" class="pt-x" data-pt="del" aria-label="מחיקת המשימה">✕</button></div>`;
+}
+/* "סיימתי לעבוד עליו" / "דורש עבודה" לכל שיר (אישי). שיר שסיימתי - השורה שלו ירוקה */
+function ptStatusItem(c, songId){ const me = ptMe(c); return (c === 'y' ? yOf('ptask') : bOf('ptask')).find(t => t.authorId === me && t.data.st && t.data.songId === songId); }
+const ptSongDone = (c, id) => { const t = ptStatusItem(c, id); return !!(t && t.data.done); };
+function ptDoneHTML(c, s){
+  const on = ptSongDone(c, s.id);
+  return `<label class="pt-sdone ${on ? 'on' : ''}" title="סימון אישי, רק את/ה רואה אותו"><input type="checkbox" data-pt="sdone" data-pt-c="${c}" data-song="${esc(s.id)}" ${on ? 'checked' : ''}><span>${on ? 'סיימתי לעבוד עליו' : 'דורש עבודה'}</span></label>`;
+}
+function ptPanelHTML(c, s, force){
+  if(!force && !PT.open.has(s.id)) return '';
+  const list = ptList(c, s.id), parts = ptParts(s.data.sheet);
+  let lastSec = null;
+  const opts = parts.map((p, i) => { let pre = ''; if(p.k === 'line' && p.sec && p.sec !== lastSec){ lastSec = p.sec; } return `<option value="${i}">${p.k === 'line' ? '   “' + esc(p.label) + '”' : p.k === 'sec' ? '▸ ' + esc(p.label) : esc(p.label)}</option>`; }).join('');
+  return `<div class="pt-panel" data-pt-song="${esc(s.id)}" data-pt-c="${c}">
+    <div class="pt-h"><b>🎯 המשימות שלי ב"${esc(s.data.name)}"</b><span class="muted">רק את/ה רואה אותן</span></div>
+    ${list.length ? `<div class="pt-list">${list.map(t => ptItemHTML(c, t)).join('')}</div>` : '<p class="muted pt-empty">עוד אין משימות לשיר הזה. בחרו חלק בשיר וכתבו על מה לעבוד.</p>'}
+    <div class="pt-add"><select class="pt-sel" aria-label="איזה חלק בשיר">${opts}</select><input class="pt-in" maxlength="300" placeholder="על מה לעבוד? למשל: המעבר לפזמון, קצב יציב" aria-label="המשימה"><button type="button" class="btn small primary" data-pt="add">הוספה</button></div>
+    ${parts.length < 2 ? '<p class="hint" style="margin:4px 0 0">כשיהיו בשיר מילים ואקורדים, אפשר יהיה לבחור כאן קטע או שורה מסוימים.</p>' : ''}
+  </div>`;
+}
+function ptBtnHTML(c, s){
+  const l = ptList(c, s.id), open = l.filter(t => !t.data.done).length;
+  return `<button type="button" class="btn ghost small pt-btn ${PT.open.has(s.id) ? 'on' : ''}" data-pt="toggle" data-pt-c="${c}" data-song="${esc(s.id)}" aria-expanded="${PT.open.has(s.id)}">🎯 המשימות שלי${l.length ? ` <span class="pt-n ${open ? '' : 'ok'}">${open ? open : '✓'}</span>` : ''}</button>`;
+}
+function ptSummaryHTML(c){
+  const all = ptList(c), open = all.filter(t => !t.data.done);
+  if(!all.length) return `<p class="hint pt-hint">🎯 ליד כל שיר יש כפתור "המשימות שלי": שם מקשרים חלק מהשיר (קטע או שורה) ורושמים על מה לעבוד. רק את/ה רואה אותן.</p>`;
+  const bySong = new Map(); open.forEach(t => { if(!bySong.has(t.data.songId)) bySong.set(t.data.songId, []); bySong.get(t.data.songId).push(t); });
+  return `<details class="pt-sum" ${PT.sum ? 'open' : ''} data-pt-sum="${c}"><summary>🎯 המשימות שלי בכל השירים: <b>${open.length}</b> פתוחות${all.length - open.length ? `, ${all.length - open.length} הושלמו` : ''}</summary>
+    ${open.length ? [...bySong].map(([sid, ts]) => `<div class="pt-grp"><div class="pt-grp-h">${esc((ptSong(c, sid) || {data:{}}).data.name || '')}</div>${ts.map(t => ptItemHTML(c, t)).join('')}</div>`).join('') : '<p class="muted">אין משימות פתוחות. כל הכבוד!</p>'}
+  </details>`;
+}
+/* מעבר לחלק בשיר: פותחים את השיר ומחפשים את הקטע או השורה */
+function ptGo(c, t){
+  const part = t.data.part || {k:'all'}, sid = t.data.songId;
+  if(c === 'y'){ Y.songId = sid; Y.rehId = null; renderYouth(); } else { B.songId = sid; B.arr = false; renderBand(); }
+  scrollTo(0, 0);
+  if(part.k === 'all') return;
+  let tries = 0;
+  const go = () => {
+    const root = $(c === 'y' ? '#yo-main' : '#vb-main'); if(!root) return;
+    const norm = x => String(x || '').replace(/\s+/g, ' ').replace(/[:：]\s*$/, '').trim().toLowerCase();
+    const want = norm(part.text);
+    const txt = el => { const k = el.cloneNode(true); k.querySelectorAll('.ch, .ve-ovl, .ve-ch, .ve-nt, button.ve-chip, .ve-cdel').forEach(x => x.remove()); return norm(k.textContent); };
+    const els = [...root.querySelectorAll('.ln, .ve-line, .ve-sec, .ve-cline, .ve-raw')].filter(el => !el.closest('.pt-panel, .ve-tools, #ve-tools, .ve-pick, #ve-rall') && !el.parentElement.closest('.ln, .ve-line'));
+    const hits = els.filter(el => { const t0 = txt(el); return part.k === 'sec' ? t0 === want || t0.replace(/^\[|\]$/g, '') === want : t0.includes(want.slice(0, 60)); });
+    const el = hits[Math.min(part.n || 0, hits.length - 1)];
+    if(!el){ if(++tries < 6) return setTimeout(go, 250); return toast('לא מצאתי את החלק הזה בשיר. אולי הוא השתנה.'); }
+    el.scrollIntoView({block:'center', behavior:'smooth'}); el.classList.remove('pt-flash'); void el.offsetWidth; el.classList.add('pt-flash');
+    toast('🎯 ' + (t.data.text || part.label));
+  };
+  setTimeout(go, 200);
+}
+function ptRerender(c){ if(c === 'y') renderYouth(); else renderBand(); }
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-pt]'); if(!b || b.tagName === 'INPUT') return;
+  const act = b.dataset.pt, it = b.closest('[data-pt-id]'), panel = b.closest('.pt-panel');
+  const c = b.dataset.ptC || (it && it.dataset.ptC) || (panel && panel.dataset.ptC) || 'b';
+  if(act === 'toggle'){ const id = b.dataset.song; PT.open.has(id) ? PT.open.delete(id) : PT.open.add(id); ptRerender(c); if(PT.open.has(id)) requestAnimationFrame(() => { const i = $(`.pt-panel[data-pt-song="${CSS.escape(id)}"] .pt-in`); if(i) i.focus({preventScroll:true}); }); return; }
+  if(act === 'add') return ptAdd(panel);
+  const t = it && (c === 'y' ? yGet(it.dataset.ptId) : bGet(it.dataset.ptId)); if(!t) return;
+  if(act === 'del'){ if(confirm('למחוק את המשימה?')) ptDel(c, t.id); return; }
+  if(act === 'go') return ptGo(c, t);
+  if(act === 'open'){ if(c === 'y'){ Y.songId = t.data.songId; renderYouth(); } else { B.songId = t.data.songId; renderBand(); } scrollTo(0, 0); }
+});
+document.addEventListener('change', e => {
+  const sd = e.target.closest('[data-pt="sdone"]');
+  if(sd){ const c = sd.dataset.ptC, ex = ptStatusItem(c, sd.dataset.song); ptSave(c, [{id:ex ? ex.id : '', kind:'ptask', data:{songId:sd.dataset.song, st:true, done:sd.checked, at:new Date().toISOString()}}]); if(sd.checked) toast('✓ סומן: סיימתי לעבוד על השיר'); return; }
+  const b = e.target.closest('[data-pt="done"]'); if(!b) return;
+  const it = b.closest('[data-pt-id]'), c = it.dataset.ptC, t = c === 'y' ? yGet(it.dataset.ptId) : bGet(it.dataset.ptId); if(!t) return;
+  ptSave(c, [{id:t.id, kind:'ptask', data:Object.assign({}, t.data, {done:b.checked, doneAt:b.checked ? new Date().toISOString() : ''})}]);
+});
+document.addEventListener('toggle', e => { if(e.target.matches && e.target.matches('.pt-sum')) PT.sum = e.target.open; }, true);
+document.addEventListener('keydown', e => { if(e.key === 'Enter' && e.target.matches && e.target.matches('.pt-in')){ e.preventDefault(); ptAdd(e.target.closest('.pt-panel')); } });
+function ptSongBoxHTML(c, s){
+  const l = ptList(c, s.id), open = l.filter(t => !t.data.done).length;
+  return `<div class="pt-insong-w">${ptDoneHTML(c, s)}<details class="pt-insong" ${PT.inSong ? 'open' : ''} data-pt-insong="1"><summary>🎯 המשימות שלי בשיר${l.length ? `: <b>${open}</b> פתוחות` : ''}</summary>
+    <p class="hint" style="margin:6px 0">הכי מהיר: ${c === 'b' ? 'לוחצים על מילה בשיר, ובבועה בוחרים <b>🎯 משימה</b>' : 'לוחצים על שורה בשיר'}, כותבים על מה לעבוד ו־Enter.</p>
+    ${ptPanelHTML(c, s, true)}</details></div>`;
+}
+/* חלון קטן לרישום משימה על שורה או קטע ישר מתוך השיר */
+function ptPartFromBand(li, sel){
+  const M = VE.model || [], key = m => !m ? '' : (m.t === 'lyric' ? m.text : m.t === 'chords' ? m.toks.filter(x => x.chord).map(x => x.name).join(' ') : m.text || '').replace(/\s+/g, ' ').trim();
+  const m = M[li]; if(!m) return null;
+  let sec = ''; for(let i = li; i >= 0; i--) if(M[i].t === 'sec'){ sec = veSecName(M[i].text); break; }
+  if(m.t === 'sec'){ const nm = veSecName(m.text); let n = 0; for(let i = 0; i < li; i++) if(M[i].t === 'sec' && veSecName(M[i].text).toLowerCase() === nm.toLowerCase()) n++; return {k:'sec', label:nm + (n ? ` (${n + 1})` : ''), text:nm, n}; }
+  const t = key(m); if(!t) return null;
+  let n = 0; for(let i = 0; i < li; i++) if(key(M[i]) === t) n++;
+  const s0 = String(sel || '').replace(/\s+/g, ' ').trim();
+  return {k:'line', label:(s0 && s0.length < t.length ? s0 : (t.length > 44 ? t.slice(0, 42) + '…' : t)), text:t, n, sec};
+}
+function ptPartFromSheet(sheet, li){
+  const L = String(sheet || '').split('\n'), raw = L[li]; if(raw == null) return null;
+  const sh = secHead(raw);
+  if(sh && sh.name){ let n = 0; for(let i = 0; i < li; i++){ const h = secHead(L[i]); if(h && h.name.toLowerCase() === sh.name.toLowerCase()) n++; } return {k:'sec', label:sh.name + (n ? ` (${n + 1})` : ''), text:sh.name, n}; }
+  const k = x => noteLineKey(x).replace(/\s+/g, ' ').trim(), t = k(raw); if(!t) return null;
+  let n = 0; for(let i = 0; i < li; i++) if(!isChordLine(L[i]) && k(L[i]) === t) n++;
+  return {k:'line', label:t.length > 44 ? t.slice(0, 42) + '…' : t, text:t, n};
+}
+function ptQuick(c, songId, part, x, y, alt){
+  ptQuickClose();
+  const el = document.createElement('div'); el.id = 'ptq'; el.className = 'ptq'; el.dataset.c = c; el.dataset.song = songId;
+  el.innerHTML = `<div class="ptq-h">🎯 משימה על <b class="pt-part ${part.k}" dir="auto"><bdi>${esc(part.label)}</bdi></b></div>
+    <div class="row" style="gap:6px;flex-wrap:nowrap"><input class="ptq-in" maxlength="300" placeholder="על מה לעבוד? (Enter)" aria-label="המשימה"><button type="button" class="btn small primary" data-q="ok">הוספה</button><button type="button" class="btn small ghost" data-q="x" aria-label="סגירה">✕</button></div>
+    ${alt ? `<button type="button" class="lnk ptq-alt" data-q="alt">${alt.label}</button>` : ''}`;
+  document.body.appendChild(el);
+  const w = el.offsetWidth, h = el.offsetHeight;
+  el.style.left = (Math.max(8, Math.min(innerWidth - w - 8, x - w / 2)) + scrollX) + 'px';
+  el.style.top = ((y + h + 20 < innerHeight ? y + 12 : y - h - 12) + scrollY) + 'px';
+  const inp = el.querySelector('.ptq-in'); inp.focus({preventScroll:true});
+  const save = () => { const text = inp.value.trim(); if(!text){ inp.focus(); return; } ptSave(c, [{id:'', kind:'ptask', data:{songId, text, part, done:false, createdAt:new Date().toISOString()}}]); ptQuickClose(); toast('🎯 נוספה משימה: ' + text); };
+  el.addEventListener('pointerdown', e => e.stopPropagation());
+  el.addEventListener('click', e => { const b = e.target.closest('[data-q]'); if(!b) return; if(b.dataset.q === 'ok') save(); else if(b.dataset.q === 'x') ptQuickClose(); else if(b.dataset.q === 'alt'){ ptQuickClose(); alt.fn(); } });
+  inp.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); save(); } if(e.key === 'Escape') ptQuickClose(); });
+}
+function ptQuickClose(){ const el = $('#ptq'); if(el) el.remove(); }
+document.addEventListener('pointerdown', e => { const q = $('#ptq'); if(q && !q.contains(e.target)) ptQuickClose(); });
+document.addEventListener('toggle', e => { if(e.target.matches && e.target.matches('.pt-insong')) PT.inSong = e.target.open; }, true);
+function ptAdd(panel){
+  if(!panel) return;
+  const c = panel.dataset.ptC, sid = panel.dataset.ptSong, s = ptSong(c, sid); if(!s) return;
+  const inp = panel.querySelector('.pt-in'), text = inp.value.trim(), parts = ptParts(s.data.sheet), part = parts[+panel.querySelector('.pt-sel').value] || parts[0];
+  if(!text && part.k === 'all'){ inp.focus(); inp.placeholder = 'צריך לכתוב על מה לעבוד, או לבחור חלק בשיר'; return; }
+  const sel = panel.querySelector('.pt-sel').value;
+  ptSave(c, [{id:'', kind:'ptask', data:{songId:sid, text, part:{k:part.k, label:part.label, text:part.text, n:part.n, line:part.line}, done:false, createdAt:new Date().toISOString()}}]);
+  requestAnimationFrame(() => { const p2 = $(`.pt-panel[data-pt-song="${CSS.escape(sid)}"]`); if(p2){ const i = p2.querySelector('.pt-in'); i.focus({preventScroll:true}); p2.querySelector('.pt-sel').value = sel; } });
 }
 
 /* שיר */
@@ -8086,6 +8328,7 @@ function bandLiveTopHTML(s){
       <div class="seg" id="vb-nf" title="אילו הערות להציג">${[['all', 'כל ההערות'], ['mine', 'רק שלי'], ['pub', 'רק כלליות']].map(([v, l]) => `<button data-v="${v}" aria-pressed="${B.filter === v}">${l}</button>`).join('')}</div>
     </div>
     <p class="muted" style="margin:6px 0 0">${saved ? `הלהקה מנגנת ב־${esc(bandKey(s, saved))}. המקור ב־${esc(orig)}.` : `הלהקה מנגנת בסולם המקורי${orig ? `, ${esc(orig)}` : ''}.`}${dirty ? ' הסולם שבחרת עכשיו מוצג רק לך, עד שתשמור אותו. העריכה נשמרת בסולם המקורי.' : ''}</p>
+    ${ptSongBoxHTML('b', s)}
     <div class="att-chords" id="vb-chords"></div>`;
 }
 function bandLiveGen(s){
@@ -8892,6 +9135,7 @@ function renderYouth0(){
   $('#yo-fuck').hidden = !(g && g.data.fuckBtn);
   $$('#yo-tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === Y.tab && !Y.songId && !Y.rehId));
   $('#yo-tab-mgmt').hidden = !yStaff();
+  { const hb = $('#yo-tabs [data-v="home"]'); if(hb){ if(!hb.dataset.l) hb.dataset.l = hb.textContent; const nn = g ? yNotifs().length : 0; hb.innerHTML = esc(hb.dataset.l) + (nn ? ` <span class="yc-badge">🔔 ${nn}</span>` : ''); } }
   { const tc = $('#yo-tab-cands'), nn = yAll('lead').filter(l => (l.data.status || 'new') === 'new').length; tc.hidden = !yStaff(); tc.innerHTML = 'מועמדים' + (nn ? ` <span class="yc-badge">${nn}</span>` : ''); }
   $('#yo-tabs').hidden = !g;
   if(!logged || !g) $('#yo-fuck').hidden = true;
@@ -8904,6 +9148,56 @@ function renderYouth0(){
   Y.songId = null; Y.rehId = null;
   if((Y.tab === 'mgmt' || Y.tab === 'cands') && !yStaff()) Y.tab = 'home';
   ({home:yHome, songs:ySongsList, rehs:yRehsList, tasks:yTasksList, members:yMembersView, mgmt:yMgmt, cands:yCands})[Y.tab]();
+}
+
+/* 🔔 עדכונים: משימות חדשות ותגובות להקלטות (נשמר במכשיר מה כבר ראית) */
+function ySeen(){ try{ return JSON.parse(localStorage.getItem('pritah.yseen.' + Y.me.id) || 'null'); }catch(e){ return null; } }
+function ySeenSave(o){ try{ localStorage.setItem('pritah.yseen.' + Y.me.id, JSON.stringify(o)); }catch(e){} }
+function yNotifs(){
+  if(!Y.me) return [];
+  let seen = ySeen();
+  if(!seen){ seen = {t:new Date(Date.now() - 7 * 864e5).toISOString(), recs:{}}; ySeenSave(seen); }
+  const out = [];
+  if(Y.me.staff){
+    (Y.recs || []).filter(r => r.groupId === Y.gid && !r.heard && r.createdAt > seen.t).forEach(r => { const tk = r.taskId ? yGet(r.taskId) : null, sg = r.songId ? yGet(r.songId) : null; out.push({ic:'🎧', at:r.createdAt, text:`${yName(r.ownerId)} שלח/ה הקלטה ${tk ? 'למשימה "' + tk.data.title + '"' : 'מהבית' + (sg ? ' לשיר "' + sg.data.name + '"' : '')}`, tab:'tasks'}); });
+  } else {
+    yOf('task').filter(t => isDoer(t) && !myTaskDone(t) && t.authorId !== Y.me.id && String(t.data.createdAt || '') > seen.t).forEach(t => out.push({ic:'📝', at:t.data.createdAt, text:`משימה חדשה: ${t.data.title}`, tab:'tasks'}));
+    (Y.recs || []).filter(r => r.ownerId === Y.me.id && (r.comment || r.heard)).forEach(r => { const k = (r.heard ? 'h' : '') + '|' + (r.comment || ''); if((seen.recs || {})[r.id] === k) return; const tk = r.taskId ? yGet(r.taskId) : null; out.push({ic:r.comment ? '💬' : '👂', at:r.createdAt, text:r.comment ? `${r.commentBy || 'המנחים'} הגיב/ה להקלטה שלך${tk ? ' ("' + tk.data.title + '")' : ''}: ${r.comment}` : `המנחים האזינו להקלטה שלך${tk ? ' ("' + tk.data.title + '")' : ''}`, tab:r.taskId ? 'tasks' : 'home'}); });
+  }
+  return out.sort((a, b) => String(b.at).localeCompare(String(a.at)));
+}
+function yNotifSeen(){
+  const o = ySeen() || {recs:{}}; o.t = new Date().toISOString(); o.recs = o.recs || {};
+  (Y.recs || []).forEach(r => { if(r.ownerId === Y.me.id) o.recs[r.id] = (r.heard ? 'h' : '') + '|' + (r.comment || ''); });
+  ySeenSave(o); renderYouth();
+}
+function yNotifHTML(){
+  const ns = yNotifs(); if(!ns.length) return '';
+  return `<section class="y-card y-notif"><div class="spread"><h3>🔔 חדש בשבילך (${ns.length})</h3><button class="btn small" data-act="notif-seen">ראיתי</button></div>
+    <ul>${ns.slice(0, 12).map(n => `<li><button type="button" class="lnk" data-act="tab" data-v="${n.tab}">${n.ic} ${esc(n.text.length > 140 ? n.text.slice(0, 138) + '…' : n.text)}</button> <span class="muted">${fmtDate(n.at)}</span></li>`).join('')}</ul></section>`;
+}
+/* 📤 הגשה מהבית: הקלטה או קובץ, עם שיר (לא חובה), בלי צורך במשימה */
+function yHomeSubmitHTML(){
+  if(Y.me.staff) return '';
+  const songs = yOf('song').sort((a, b) => String(a.data.name).localeCompare(String(b.data.name), 'he')), keep = ($('#yh-song') || {}).value || '';
+  const mine = (Y.recs || []).filter(r => r.ownerId === Y.me.id && !r.taskId).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  return `<section class="y-card y-submit"><h3>📤 הגשה מהבית</h3>
+    <p class="muted" style="margin:0 0 8px">הקלטתם משהו בבית? שלחו אותו למנחים, והם יקבלו התראה.</p>
+    <label class="field" style="margin-bottom:8px">לאיזה שיר? <small>(לא חובה)</small><select id="yh-song"><option value="">בלי שיר מסוים</option>${songs.map(x => `<option value="${esc(x.id)}" ${x.id === keep ? 'selected' : ''}>${esc(x.data.name)}</option>`).join('')}</select></label>
+    ${recUploaderHTML('youth', 'home')}
+    ${mine.length ? `<details style="margin-top:10px"><summary>ההגשות שלי (${mine.length})</summary>${recListHTML(mine.map(r => Object.assign({}, r, {note:(r.songId && yGet(r.songId) ? '🎵 ' + yGet(r.songId).data.name + (r.note ? ' · ' : '') : '') + (r.note || '')})), {scope:'youth', feedback:false, showOwner:false, canDelete:r => !r.heard, ownerName:yName})}</details>` : ''}
+    ${yEmailHTML()}
+  </section>`;
+}
+function yEmailHTML(){
+  const em = Y.me.email || '';
+  return `<details class="y-mail" ${em ? '' : ''}><summary>✉️ התראות במייל${em ? `: <bdi dir="ltr">${esc(em)}</bdi>` : ' (לא מוגדר)'}</summary>
+    <p class="muted" style="margin:6px 0">כאן אפשר להשאיר מייל (שלך או של ההורים), ונשלח אליו מייל כשמקבלים משימה חדשה או תגובה מהמנחים על הקלטה.</p>
+    <div class="row"><input id="yh-mail" type="email" dir="ltr" maxlength="120" placeholder="name@gmail.com" value="${esc(em)}" style="flex:1;min-width:200px"><button class="btn small" data-act="save-mail">שמירה</button></div><p class="err" id="yh-mail-err"></p></details>`;
+}
+async function ySaveMail(){
+  const v = $('#yh-mail').value.trim();
+  try{ const r = await yCall('youthSetEmail', {email:v}, $('#yh-mail-err')); Y.me.email = r.email; toast(r.email ? 'נשמר. ההתראות יישלחו ל־' + r.email : 'ההתראות במייל כבויות'); renderYouth(); }catch(e){}
 }
 
 /* לוח */
@@ -8922,7 +9216,7 @@ function yRecInbox(){
   if(!yStaff()) return '';
   const nw = (Y.recs || []).filter(r => !r.heard && r.groupId === Y.gid).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   if(!nw.length) return '';
-  return `<section class="y-card rec-inbox"><h3>הקלטות שמחכות להאזנה (${nw.length})</h3><ul>${nw.slice(0, 10).map(r => { const tk = yGet(r.taskId); return `<li><b>${esc(yName(r.ownerId))}</b> <span class="muted">${esc(tk ? tk.data.title : '')}, ${fmtDate(r.createdAt)}</span></li>`; }).join('')}</ul><button class="btn small" data-act="tab" data-v="tasks">להאזנה במשימות</button></section>`;
+  return `<section class="y-card rec-inbox"><h3>הקלטות שמחכות להאזנה (${nw.length})</h3><ul>${nw.slice(0, 10).map(r => { const tk = yGet(r.taskId); const sg = r.songId ? yGet(r.songId) : null; return `<li><b>${esc(yName(r.ownerId))}</b> <span class="muted">${esc(tk ? tk.data.title : '📤 הגשה מהבית' + (sg ? ': ' + sg.data.name : ''))}, ${fmtDate(r.createdAt)}</span></li>`; }).join('')}</ul><button class="btn small" data-act="tab" data-v="tasks">להאזנה במשימות</button></section>`;
 }
 function yHome(){
   const next = upcomingRehs()[0];
@@ -8931,7 +9225,9 @@ function yHome(){
   $('#yo-main').innerHTML = `
     <div class="y-home">
       <div class="stack">
+        ${yNotifHTML()}
         ${yRecInbox()}
+        ${yHomeSubmitHTML()}
         <section class="y-card">
           <h3>החזרה הבאה</h3>
           ${next ? `<button class="y-reh-head" data-act="open-reh" data-id="${esc(next.id)}"><b>${esc(fmtRehDate(next))}</b>${next.data.place ? `<span class="muted">${esc(next.data.place)}</span>` : ''}</button>
@@ -8961,11 +9257,12 @@ function yHome(){
 function ySongsList(){
   const songs = yOf('song').sort((a, b) => String(a.data.name).localeCompare(String(b.data.name), 'he'));
   $('#yo-main').innerHTML = `<div class="spread" style="margin-bottom:12px"><h2>שירים</h2>${ySongEdit() ? '<button class="btn primary" data-act="new-song">שיר חדש</button>' : ''}</div>
+    ${ptSummaryHTML('y')}
     ${songs.length > 1 ? `<div class="row ss-row" style="margin-bottom:10px">${ssBox('ys', 'חיפוש שיר לפי שם או אמן')}<span class="muted ss-count" data-ss="ys"></span></div>` : ''}
     <div data-ss-scope="ys" data-ss-items=".t-task">${songs.length ? songs.map(s => { const st = SONG_STATUS.find(x => x.id === (s.data.status || 'learning')); const mine = (s.data.roles || {})[Y.me.id];
-      return `<div class="t-task"><div><button class="sl-name" data-act="open-song" data-id="${esc(s.id)}"><b>${esc(s.data.name)}</b>${s.data.artist ? `<small>${esc(s.data.artist)}</small>` : ''}</button>
+      return `<div class="t-task ${ptSongDone('y', s.id) ? 'pt-green' : ''}"><div><button class="sl-name" data-act="open-song" data-id="${esc(s.id)}"><b>${esc(s.data.name)}</b>${s.data.artist ? `<small>${esc(s.data.artist)}</small>` : ''}</button>
         <div class="chips" style="margin-top:4px"><span class="chip due ${st.cls}">${st.label}</span>${s.data.sheet ? '<span class="chip">אקורדים</span>' : ''}</div></div>
-        <div class="acts"><button class="btn ghost small" data-act="open-song" data-id="${esc(s.id)}">פתיחה</button></div></div>`; }).join('')
+        <div class="acts">${ptDoneHTML('y', s)}${ptBtnHTML('y', s)}<button class="btn ghost small" data-act="open-song" data-id="${esc(s.id)}">פתיחה</button></div>${ptPanelHTML('y', s)}</div>`; }).join('')
     : `<p class="empty">${yStaff() ? 'עוד אין שירים. לחצו על "שיר חדש". אפשר גם לייבא מילים ואקורדים מ־PDF.' : 'המנחים עוד לא הוסיפו שירים.'}</p>`}</div>`;
 }
 function youthDetailsHTML(d, isNew){
@@ -9013,6 +9310,7 @@ function ySongView(){
     <div class="spread" style="margin:8px 0"><div><h2>${esc(d.name)}</h2>${d.artist ? `<p class="muted">${esc(d.artist)}</p>` : ''}</div>
       <div class="row">${d.url ? `<button class="btn small media-link-btn" data-act="yt" data-id="${esc(s.id)}">השיר המקורי</button>` : ''}${ySongEdit() ? '<button class="btn small" data-act="edit-song">עריכה</button>' : ''}${yStaff() ? '<button class="btn small danger" data-act="del-song">מחיקה</button>' : ''}</div></div>
     <div class="chips"><span class="chip due ${st.cls}">${st.label}</span></div>
+    ${ptSongBoxHTML('y', s)}
     ${d.note ? `<p style="white-space:pre-line;margin-top:10px">${linkifyAnswer(d.note)}</p>` : ''}
 `;
   if(d.sheet && d.sheet.trim()){
@@ -9154,7 +9452,15 @@ function yTasksList(){
     .sort((a, b) => (a.data.dueDate || '9999').localeCompare(b.data.dueDate || '9999'));
   $('#yo-main').innerHTML = `<div class="spread" style="margin-bottom:12px"><h2>משימות</h2><button class="btn primary" data-act="new-task">משימה חדשה</button></div>
     <div class="seg" id="yo-taskf" style="margin-bottom:12px">${[['open', 'פתוחות'], ['mine', 'שלי לביצוע'], ['done', 'הושלמו']].map(([v, l]) => `<button data-v="${v}" aria-pressed="${f === v}">${l}</button>`).join('')}</div>
+    ${yStaff() ? yHomeRecsHTML() : ''}
     ${list.length ? `<div class="y-tasks">${list.map(yTaskHTML).join('')}</div>` : `<p class="empty">${f === 'done' ? 'עוד אין משימות שכולם השלימו.' : f === 'mine' ? 'אין לך משימות פתוחות. כל הכבוד!' : 'אין משימות פתוחות.'}</p>`}`;
+}
+function yHomeRecsHTML(){
+  const rs = (Y.recs || []).filter(r => r.groupId === Y.gid && !r.taskId).sort((a, b) => (a.heard ? 1 : 0) - (b.heard ? 1 : 0) || b.createdAt.localeCompare(a.createdAt));
+  if(!rs.length) return '';
+  const nNew = rs.filter(r => !r.heard).length;
+  return `<details class="y-card y-homerecs" ${nNew ? 'open' : ''} style="margin-bottom:12px"><summary><b>📤 הגשות מהבית</b> (${rs.length}${nNew ? `, ${nNew} חדשות` : ''})</summary>
+    ${recListHTML(rs.map(r => Object.assign({}, r, {note:(r.songId && yGet(r.songId) ? '🎵 ' + yGet(r.songId).data.name + (r.note ? ' · ' : '') : '') + (r.note || '')})), {scope:'youth', feedback:true, showOwner:true, canDelete:() => true, ownerName:yName})}</details>`;
 }
 function openYTaskDlg(t, rehId){
   Y.editTask = t || null;
@@ -9194,12 +9500,12 @@ function genYouthPin(){ const used = new Set(Y.people.map(p => p.pin)); let p; d
 function openYPersonDlg(p){
   Y.editPerson = p || null;
   $('#yp-title').textContent = p ? 'עריכת חבר' : 'חבר חדש בהרכב';
-  $('#yp-name').value = p ? p.name : ''; $('#yp-role').value = p ? p.role : ''; $('#yp-pin').value = p ? p.pin : genYouthPin();
+  $('#yp-name').value = p ? p.name : ''; $('#yp-role').value = p ? p.role : ''; $('#yp-mail').value = p ? (p.email || '') : ''; $('#yp-pin').value = p ? p.pin : genYouthPin();
   $('#yp-err').textContent = ''; $('#dlg-yperson').showModal(); $('#yp-name').focus();
 }
 async function saveYPerson(e){
   e.preventDefault();
-  const person = {id:Y.editPerson ? Y.editPerson.id : '', groupId:Y.gid, name:$('#yp-name').value, role:$('#yp-role').value, pin:$('#yp-pin').value};
+  const person = {id:Y.editPerson ? Y.editPerson.id : '', groupId:Y.gid, name:$('#yp-name').value, role:$('#yp-role').value, pin:$('#yp-pin').value, email:$('#yp-mail').value.trim()};
   try{ const r = await yCall('youthSavePerson', {person}, $('#yp-err')); Y.people = Y.people.filter(x => x.id !== r.person.id).concat([r.person]); $('#dlg-yperson').close(); renderYouth(); }catch(err){}
 }
 
@@ -9217,6 +9523,8 @@ async function onYouthMain(e){
     const li = Number(lnClick.dataset.l), raw = String(yGet(Y.songId).data.sheet || '').split('\n')[li];
     const mineHl = ((Y.byLine || {})[li] || []).find(n => n.authorId === Y.me.id && !n.data.text);
     if(mineHl) return openYNoteDlg(mineHl, mineHl.data.line, mineHl.data.lineText || '');
+    const part = ptPartFromSheet(yGet(Y.songId).data.sheet, li);
+    if(part) return ptQuick('y', Y.songId, part, e.clientX, e.clientY, plainLine(raw) ? {label:'💬 במקום זה: הערה להרכב על השורה', fn:() => openYNoteDlg(null, li, plainLine(raw))} : null);
     if(plainLine(raw)) openYNoteDlg(null, li, plainLine(raw));
     return;
   }
@@ -9236,6 +9544,8 @@ async function onYouthMain(e){
   }
   if(act === 'open-song'){ Y.rehId = null; Y.songId = id; Y.shift = Number(yGet(id).data.shift) || 0; renderYouth(); return window.scrollTo(0, 0); }
   if(act === 'open-reh'){ Y.songId = null; Y.rehId = id; renderYouth(); return window.scrollTo(0, 0); }
+  if(act === 'notif-seen') return yNotifSeen();
+  if(act === 'save-mail') return ySaveMail();
   if(act === 'post'){ const text = $('#yo-post').value.trim(); if(!text) return; await ySave([{id:'', kind:'post', groupId:Y.gid, data:{text, createdAt:new Date().toISOString(), pinned:false}}]); return; }
   if(act === 'pin-post'){ const p = yGet(id); return ySave([{id, kind:'post', groupId:Y.gid, data:Object.assign({}, p.data, {pinned:!p.data.pinned})}]); }
   if(act === 'del-post'){ if(!confirm('למחוק את ההודעה?')) return; await yDel(id); return renderYouth(); }
@@ -9797,7 +10107,7 @@ function inlineEditorHTML(head){
     ${head || ''}
     <div id="ied-spaste-slot">${SPASTE.open ? spasteHTML() : ''}</div>
     <div class="ied-visual" ${INL.mode === 'text' ? 'hidden' : ''}>
-      <p class="hint ied-hint">${INL.live ? '<b>לוחצים על מילה</b> ובוחרים בבועה: 🎸 אקורד, צבע, 💬 הערה או ⚠️ בעייתי. <b>כותבים</b> ישר במילים. <b>לוחצים על אקורד</b> כדי לשנות, <b>גוררים</b> כדי להזיז. <b>גוררים לאורך כמה שורות</b> כדי להעתיק אקורדים או מילים+אקורדים. <b>הכול נשמר לבד.</b>' : '<b>לוחצים על מילה</b> ובוחרים "🎸 אקורד כאן" כדי להוסיף אקורד. <b>כותבים</b> ישר במילים (Enter = שורה חדשה). <b>לוחצים על אקורד</b> כדי לשנות, <b>גוררים</b> כדי להזיז. <b>גוררים לאורך כמה שורות</b> כדי להעתיק.'}</p>
+      <p class="hint ied-hint">${INL.live ? '<b>לוחצים על מילה</b> ובוחרים בבועה: 🎸 אקורד, צבע, 💬 הערה, ⚠️ בעייתי או 🎯 משימה שלי. <b>כותבים</b> ישר במילים. <b>לוחצים על אקורד</b> כדי לשנות, <b>גוררים</b> כדי להזיז. <b>גוררים לאורך כמה שורות</b> כדי להעתיק אקורדים או מילים+אקורדים. <b>הכול נשמר לבד.</b>' : '<b>לוחצים על מילה</b> ובוחרים "🎸 אקורד כאן" כדי להוסיף אקורד. <b>כותבים</b> ישר במילים (Enter = שורה חדשה). <b>לוחצים על אקורד</b> כדי לשנות, <b>גוררים</b> כדי להזיז. <b>גוררים לאורך כמה שורות</b> כדי להעתיק.'}</p>
       <div class="ied-ve-wrap" id="ied-ve-wrap"><div class="ied-ve" id="ied-ve"></div></div>
     </div>
     <div class="ied-textmode" ${INL.mode === 'text' ? '' : 'hidden'}>
@@ -12399,7 +12709,8 @@ async function recSend(box){
     const who = ctx === 'student' ? S.student.name : Y.me.name;
     const name = (REC.fileName || `${who} ${new Date().toLocaleDateString('he-IL').replace(/\./g, '-')}`) + ext;
     const data = await blobToB64(REC.blob);
-    const r = ctx === 'student' ? await api('studentUploadRec', {pin:S.pin, taskId, name, mime:REC.mime, data, note:keepNote}) : await api('youthUploadRec', {pin:Y.pin, taskId, name, mime:REC.mime, data, note:keepNote});
+    const home = ctx === 'youth' && taskId === 'home', songId = home ? (($('#yh-song') || {}).value || '') : '';
+    const r = ctx === 'student' ? await api('studentUploadRec', {pin:S.pin, taskId, name, mime:REC.mime, data, note:keepNote}) : await api('youthUploadRec', {pin:Y.pin, taskId:home ? '' : taskId, songId, name, mime:REC.mime, data, note:keepNote});
     if(ctx === 'student'){ S.recs = (S.recs || []).concat([r.rec]); } else { Y.recs = (Y.recs || []).concat([r.rec]); }
     recCleanup(); recRerender(ctx); toast('ההקלטה נשלחה. כל הכבוד!');
   }catch(e){ REC.phase = 'ready'; recRerender(ctx); const m2 = $(`.rec-up[data-task="${CSS.escape(taskId)}"] .rec-msg`); if(m2) m2.textContent = 'השליחה נכשלה: ' + e.message; }
@@ -12968,7 +13279,7 @@ function bcBubble(show){
   const live = bcLive();
   const own = live ? ((VE.bcNotes && VE.bcNotes.get(info.li)) || []).filter(n => n.authorId === B.member.id && n.data.len > 0 && !n.data.problem && n.data.pos < info.wb && n.data.pos + n.data.len > info.wa) : [];
   const m = VE.model[info.li], at = info.collapsed ? info.a : info.wa, hasCh = m && m.t === 'lyric' && m.chords.some(c => c.pos === at);
-  el.innerHTML = `<button type="button" class="vsel-b vsel-ch" data-bc="chord">🎸 ${hasCh ? 'שינוי אקורד' : 'אקורד כאן'}</button>${live ? `<span class="vsel-sep"></span>${Object.keys(BC_HL).filter(c => c !== 'red').map(c => `<button type="button" class="vsel-c" data-bc="col" data-v="${c}" style="background:${BC_HL[c]}" title="צביעה"></button>`).join('')}${own.length ? '<button type="button" class="vsel-b" data-bc="uncol" title="הסרת הצבע">⌫</button>' : ''}<button type="button" class="vsel-b" data-bc="note">💬 הערה</button><button type="button" class="vsel-b vsel-pb" data-bc="prob">⚠️ בעייתי</button>` : ''}<span class="vsel-sep"></span><button type="button" class="vsel-b" data-bc="secmenu" title="קטע חדש מעל השורה">📑 קטע</button>${info.collapsed ? '' : '<button type="button" class="vsel-b" data-bc="cpc" title="העתקת האקורדים שבקטע שסימנתם">📋 אקורדים</button><button type="button" class="vsel-b" data-bc="cpb" title="העתקת המילים עם האקורדים מעליהן">📋 מילים+אקורדים</button>'}`;
+  el.innerHTML = `<button type="button" class="vsel-b vsel-ch" data-bc="chord">🎸 ${hasCh ? 'שינוי אקורד' : 'אקורד כאן'}</button>${live ? `<span class="vsel-sep"></span>${Object.keys(BC_HL).filter(c => c !== 'red').map(c => `<button type="button" class="vsel-c" data-bc="col" data-v="${c}" style="background:${BC_HL[c]}" title="צביעה"></button>`).join('')}${own.length ? '<button type="button" class="vsel-b" data-bc="uncol" title="הסרת הצבע">⌫</button>' : ''}<button type="button" class="vsel-b" data-bc="note">💬 הערה</button><button type="button" class="vsel-b vsel-pb" data-bc="prob">⚠️ בעייתי</button><button type="button" class="vsel-b vsel-pt" data-bc="ptask" title="משימה אישית שלי על המקום הזה">🎯 משימה</button>` : ''}<span class="vsel-sep"></span><button type="button" class="vsel-b" data-bc="secmenu" title="קטע חדש מעל השורה">📑 קטע</button>${info.collapsed ? '' : '<button type="button" class="vsel-b" data-bc="cpc" title="העתקת האקורדים שבקטע שסימנתם">📋 אקורדים</button><button type="button" class="vsel-b" data-bc="cpb" title="העתקת המילים עם האקורדים מעליהן">📋 מילים+אקורדים</button>'}`;
   el.hidden = false; VE.bub = info;
   const rg = document.createRange(), node = veTxNode(info.tx);
   if(node){ rg.setStart(node, Math.min(info.wa, node.length)); rg.setEnd(node, Math.min(Math.max(info.wb, info.wa), node.length)); }
@@ -12981,6 +13292,11 @@ function bcBubbleClick(e){
   const b = e.target.closest('[data-bc]'), info = VE.bub; if(!b || !info) return;
   if(b.dataset.bc === 'chord'){ bcBubble(false); const at = info.collapsed ? info.a : info.wa; return veAddAt(info.tx, Math.min(at, info.tx.textContent.length)); }
   if(b.dataset.bc === 'prob'){ bcBubble(false); return bcMarkProblem(info); }
+  if(b.dataset.bc === 'ptask'){
+    const r = $('#vsel').getBoundingClientRect(), tx = $(`#ied-ve .ve-txt[data-li="${info.li}"]`), selTxt = !info.collapsed && tx ? tx.textContent.slice(info.wa, info.wb) : '';
+    const part = ptPartFromBand(info.li, selTxt); bcBubble(false); if(!part) return;
+    return ptQuick('b', B.songId, part, r.left + r.width / 2, r.bottom);
+  }
   if(b.dataset.bc === 'cpc' || b.dataset.bc === 'cpb'){ bcBubble(false); return veClip(veCopyText(info.li, info.li, b.dataset.bc === 'cpc' ? 'chords' : 'both', info.wa, info.wb), b.dataset.bc === 'cpc' ? 'האקורדים' : 'המילים והאקורדים'); }
   if(b.dataset.bc === 'secmenu'){ const el = $('#vsel'); el.innerHTML = veSecChips('bc') + '<button type="button" class="vsel-b" data-bc="secback">✕</button>'; return; }
   if(b.dataset.bc === 'secback'){ return bcBubble(true); }
