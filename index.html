@@ -551,7 +551,8 @@ body.synk #v-youth .sk-who h2{ font-size:clamp(1.7rem, 4vw, 2.4rem); line-height
 @keyframes skPulse{ 0%{ box-shadow:0 0 0 0 rgba(232,85,154,.6); } 100%{ box-shadow:0 0 0 18px rgba(232,85,154,0); } }
 @media (prefers-reduced-motion: reduce){ body.synk *, .sk-pass, .sk-pass *{ animation:none !important; transition:none !important; } body.synk .sk-wave polyline{ stroke-dashoffset:0; } }
 /* כל השירים */
-.ms-table td.ms-cell{ vertical-align:top; height:auto; min-height:44px; }
+.ms-table td.ms-cell{ vertical-align:top; height:44px; }
+.ms-warn{ padding:10px 14px; border-radius:12px; background:#fff7ed; border:1px solid #fdba74; color:#7c2d12; margin-bottom:10px; }
 .ms-cell.over{ background:color-mix(in srgb, var(--blue) 12%, var(--surface)); }
 .ms-song{ appearance:none; display:flex; flex-direction:column; align-items:center; gap:2px; width:100%; border:1px solid transparent; background:none; color:var(--blue); font:700 .9rem 'Assistant',Arial,sans-serif; padding:4px 3px; border-radius:8px; cursor:pointer; line-height:1.25; }
 .ms-song:hover{ background:var(--surface-2); border-color:var(--line); }
@@ -5704,9 +5705,12 @@ function serverHandle(req, store, teacherPassword){
       ps.forEach(x => { if(linkedP.has(String(x.id))) return; const e = g(rawData(x).name); if(e) e.p.push(x); });
       bs.forEach(x => { if(linkedB.has(String(x.id))) return; const e = g(rawData(x).name); if(e) e.b.push(x); });
       ys.forEach(x => { if(linkedY.has(String(x.id))) return; const e = g(rawData(x).name); if(e) e.y.push(x); });
-      const plan = [], groupsN = store.all('Youth').filter(x => String(x.kind) === 'group').length;
+      const plan = [], groupsN = store.all('Youth').filter(x => String(x.kind) === 'group').length, toRemove = [];
+      /* חשוב: בגיליון, מחיקת שורה מזיזה את השורות שאחריה. לכן מוחקים רק בסוף, וכל עדכון נעשה על שורה שנקראה מחדש */
+      const freshRow = (sheet, id) => store.all(sheet).find(x => String(x.id) === String(id));
+      if(!dry) canons.forEach(x => { const d = rawData(x); if(!String(d.name || '').trim() && !d.fromBand && !d.pianoId && !(d.youthIds || []).length && !String(d.sheet || '').trim()) toRemove.push(String(x.id)); });
       G.forEach(e => {
-        const own = e.c.filter(x => !rawData(x).fromBand), fb = e.c.filter(x => rawData(x).fromBand);
+        const isG = x => { const d = rawData(x); return d.tags ? !!d.tags.guitar : (!d.fromBand && !d.pianoId); }, own = e.c.filter(isG), fb = e.c.filter(x => !isG(x));
         const main = own[0] || fb[0] || null, extras = e.c.filter(x => x !== main && !(rawData(x).fromBand && main && rawData(main).fromBand));
         const mergeable = extras.filter(x => !(rawData(x).fromBand && main && rawData(main).fromBand));
         const changes = mergeable.length + e.p.length + e.b.length + e.y.length + (main && !rawData(main).tags ? 1 : 0);
@@ -5717,32 +5721,33 @@ function serverHandle(req, store, teacherPassword){
         const conflict = new Set(sheets).size > 1;
         plan.push({name:e.name, sources:srcs, conflict, copies:1 + mergeable.length + e.p.length + e.b.length + e.y.length});
         if(dry) return;
-        let cd, craw = main;
-        if(craw) cd = rawData(craw); else { cd = {name:e.name, loops:[], order:Date.now()}; craw = {id:newId(), kind:'song', data:'{}', updatedAt:now()}; store.insert('Content', craw); }
+        const isNew = !main, cid = main ? String(main.id) : newId();
+        const cd = main ? rawData(main) : {name:e.name, loops:[], order:Date.now()};
+        const writeCanon = () => { const r = freshRow('Content', cid); if(r){ r.data = JSON.stringify(cd); r.updatedAt = now(); store.update('Content', r); } else store.insert('Content', {id:cid, kind:'song', data:JSON.stringify(cd), updatedAt:now()}); };
         const t0 = songTagsOf(cd), preSheets = [cd.sheet].concat(mergeable.map(x => rawData(x).sheet));
         mergeable.forEach(x => { const xd = rawData(x); if(xd.fromBand && !cd.fromBand) cd.fromBand = xd.fromBand; if(xd.pianoId && !cd.pianoId) cd.pianoId = xd.pianoId; cd.youthIds = (cd.youthIds || []).concat(xd.youthIds || []); ['shape','genreId','url','bpm','note'].forEach(k => { if(!cd[k] && xd[k]) cd[k] = xd[k]; });
-          const xid = String(x.id); store.all('Students').forEach(sr => { const st = nStudent(sr); if(st.songs.indexOf(xid) >= 0){ sr.songs = Array.from(new Set(st.songs.map(s0 => s0 === xid ? String(craw.id) : s0))).join(','); store.update('Students', sr); } });
-          store.all('Tasks').forEach(tr => { const at = String(tr.attachments || ''); if(at.indexOf('v:' + xid) >= 0){ tr.attachments = at.split(',').map(k => k === 'v:' + xid ? 'v:' + craw.id : k).join(','); store.update('Tasks', tr); } });
-          store.remove('Content', y => String(y.id) === xid); });
+          const xid = String(x.id); store.all('Students').forEach(sr => { const st = nStudent(sr); if(st.songs.indexOf(xid) >= 0){ sr.songs = Array.from(new Set(st.songs.map(s0 => s0 === xid ? cid : s0))).join(','); store.update('Students', sr); } });
+          store.all('Tasks').forEach(tr => { const at = String(tr.attachments || ''); if(at.indexOf('v:' + xid) >= 0){ tr.attachments = at.split(',').map(k => k === 'v:' + xid ? 'v:' + cid : k).join(','); store.update('Tasks', tr); } });
+          toRemove.push(xid); });
         if(e.b.length && !cd.fromBand) cd.fromBand = String(e.b[0].id);
         if(e.p.length && !cd.pianoId){ cd.pianoId = String(e.p[0].id); const pd = rawData(e.p[0]); if(cd.tonic == null && pd.tonic != null){ cd.tonic = pd.tonic; cd.mode = pd.mode; } if(!cd.genreId && pd.genreId) cd.genreId = pd.genreId; }
         cd.youthIds = Array.from(new Set((cd.youthIds || []).concat(e.y.map(x => String(x.id)))));
-        cd.tags = {guitar:t0.guitar && !!own.length || !!own.length, piano:!!cd.pianoId, velvet:!!cd.fromBand, synk:!!cd.youthIds.length, allStu:!!(cd.tags && cd.tags.allStu)};
+        cd.tags = {guitar:!!own.length, piano:!!cd.pianoId, velvet:!!cd.fromBand, synk:!!cd.youthIds.length, allStu:!!(cd.tags && cd.tags.allStu)};
         /* הגרסה הכי מלאה של המילים והאקורדים היא זו שנשארת. גרסאות אחרות נשמרות בגיבוי בתוך העותק */
         const linked = [];
-        if(cd.fromBand){ const r = store.all('Band').find(x => String(x.id) === cd.fromBand); if(r) linked.push(['Band', r]); }
-        if(cd.pianoId){ const r = store.all('Content').find(x => String(x.id) === cd.pianoId); if(r) linked.push(['Content', r]); }
-        cd.youthIds.forEach(yid => { const r = store.all('Youth').find(x => String(x.id) === yid); if(r) linked.push(['Youth', r]); });
-        const recs = [['Content', craw]].concat(linked);
+        if(cd.fromBand){ const r = freshRow('Band', cd.fromBand); if(r) linked.push(['Band', r]); }
+        if(cd.pianoId){ const r = freshRow('Content', cd.pianoId); if(r) linked.push(['Content', r]); }
+        cd.youthIds.forEach(yid => { const r = freshRow('Youth', yid); if(r) linked.push(['Youth', r]); });
         let best = ''; preSheets.concat(linked.map(([, r]) => rawData(r).sheet)).forEach(sh => { sh = String(sh || ''); if(sh.length > best.length) best = sh; });
-        if(!cd.key){ recs.forEach(([, r]) => { if(!cd.key && rawData(r).key) cd.key = rawData(r).key; }); }
+        if(!cd.key){ linked.forEach(([, r]) => { if(!cd.key && rawData(r).key) cd.key = rawData(r).key; }); }
         if(String(cd.sheet || '').trim() && cd.sheet !== best) cd.sheetBackup = cd.sheet;
         cd.sheet = best; if(!cd.name) cd.name = e.name;
-        craw.data = JSON.stringify(cd); craw.updatedAt = now(); store.update('Content', craw);
-        recs.slice(1).forEach(([sh, r]) => { const rd = rawData(r); if(String(rd.sheet || '').trim() && rd.sheet !== best) rd.sheetBackup = rd.sheet; r.data = JSON.stringify(rd); store.update(sh, r); });
-        songPropagate(String(craw.id), {name:cd.name, sheet:cd.sheet, key:cd.key || ''}, {t:'c', id:String(craw.id)});
-        if(cd.tags.synk && cd.youthIds.length < groupsN){ synkCopies(cd, songPick(cd)); craw.data = JSON.stringify(cd); store.update('Content', craw); }
+        writeCanon();
+        linked.forEach(([sh, r0]) => { const r = freshRow(sh, r0.id); if(!r) return; const rd = rawData(r); if(String(rd.sheet || '').trim() && rd.sheet !== best){ rd.sheetBackup = rd.sheet; r.data = JSON.stringify(rd); store.update(sh, r); } });
+        songPropagate(cid, {name:cd.name, sheet:cd.sheet, key:cd.key || ''}, {t:'c', id:cid});
+        if(cd.tags.synk && cd.youthIds.length < groupsN){ synkCopies(cd, songPick(cd)); writeCanon(); }
       });
+      if(!dry && toRemove.length) store.remove('Content', x => toRemove.indexOf(String(x.id)) >= 0);
       return dry ? {plan} : {plan, items:store.all('Content').map(nContent), students:store.all('Students').map(nStudent)};
     }
     if(a === 'teacherSyncBandSongs'){
@@ -11535,6 +11540,10 @@ const MS = {q:'', f:'', sel:null};
 function msTonic(d){
   if(d.tonic != null && d.tonic !== '' && !isNaN(d.tonic)) return {pc:Number(d.tonic), mode:d.mode === 'min' ? 'min' : 'maj'};
   const k = parseChord(String(d.key || '').trim()); if(k && NOTE_IDX[k.root] != null) return {pc:NOTE_IDX[k.root], mode:/^m(?!aj)/.test(k.suf) ? 'min' : 'maj'};
+  if(d.shape){ /* שירי הגיטרה מסודרים לפי צורה: הטוניקה היא השם של הצורה (או התווית שהגדרת לה) */
+    const min = d.mode === 'min', lab = String((min ? minorLabels() : majorLabels())[d.shape] || d.shape).trim(), c = parseChord(lab.split(/[\s/]/)[0]);
+    if(c && NOTE_IDX[c.root] != null) return {pc:NOTE_IDX[c.root], mode:min ? 'min' : 'maj'};
+  }
   const dk = d.sheet ? detectKey(d.sheet, '') : null; return dk ? {pc:dk.pc, mode:dk.minor ? 'min' : 'maj'} : null;
 }
 function msStudents(id){ return ((T.data && T.data.students) || []).filter(st => (st.songs || []).includes(id)); }
@@ -11564,8 +11573,10 @@ function renderTeacherAll(){
     <tr class="sh-min">${ALL.map(pc => `<th>${minName((pc + 9) % 12)}</th>`).join('')}</tr>
     <tr>${ALL.map(pc => td(g.id, 'min', (pc + 9) % 12)).join('')}</tr></tbody>`;
   const cnt = k => all.filter(it => k === 'stu' ? msStudents(it.id).length || songTags(it.data).allStu : songTags(it.data)[k]).length;
-  box.innerHTML = `<div class="spread"><h2>🎵 כל השירים <small class="muted">(${all.length})</small></h2><div class="row" style="gap:6px"><button class="btn small" data-ms="unify">איחוד שירים כפולים</button><button class="btn small primary" data-ms="new">+ שיר חדש</button></div></div>
+  const linkedP = new Set(all.map(i => i.data.pianoId).filter(Boolean)), loose = pSongs().filter(i => !linkedP.has(i.id)).length;
+  box.innerHTML = `<div class="spread"><h2>🎵 כל השירים <small class="muted">(${all.length})</small></h2><div class="row" style="gap:6px"><button class="btn small ${loose || all.some(i => !i.data.tags) ? 'primary' : ''}" data-ms="unify">איחוד וחיבור כל השירים</button><button class="btn small primary" data-ms="new">+ שיר חדש</button></div></div>
     <p class="muted" style="margin:4px 0 10px;max-width:75ch">כל השירים מכל האזורים, במקום אחד. לחיצה על שיר פותחת את התגיות שלו: לאן הוא שייך ומי רואה אותו. חברי VELVET רואים רק שירים עם התגית VELVET, סינקופה רק עם התגית סינקופה, ותלמיד רק שירים שתייגת לו (או לכל התלמידים). כששיר משותף משתנה באזור אחד, הוא משתנה בכולם.</p>
+    ${loose || all.some(i => !i.data.tags) ? `<div class="ms-warn">⚠️ ${loose ? `${loose} שירי פסנתר, וגם שירי סינקופה,` : 'שירי פסנתר וסינקופה'} עוד לא חוברו למאגר, ולכן הם לא מופיעים כאן. לוחצים על <b>"איחוד וחיבור כל השירים"</b>: הוא מחבר את כל השירים מכל האזורים, ומאחד שירים שמופיעים בכמה מקומות. לפני הביצוע מוצגת רשימה לאישור.</div>` : ''}
     <div class="row" style="gap:8px;margin-bottom:10px"><input type="search" class="ms-q" placeholder="חיפוש שיר…" value="${esc(MS.q)}" style="max-width:240px" aria-label="חיפוש שיר">
       <div class="seg ms-f">${[['', 'הכול', all.length]].concat(SONG_CATS.filter(c => c.k !== 'allStu').map(c => [c.k, c.ic + ' ' + c.l, cnt(c.k)]), [['stu', '👤 תלמידים', cnt('stu')], ['none', 'בלי תגית', all.filter(it => !SONG_CATS.some(c => songTags(it.data)[c.k]) && !msStudents(it.id).length).length]]).map(([k, l, n]) => `<button type="button" data-ms="f" data-v="${k}" aria-pressed="${MS.f === k}">${l} <small>${n}</small></button>`).join('')}</div></div>
     <div class="ms-legend muted">${SONG_CATS.map(c => `<span><i class="ms-ic ${c.cls || ''}">${c.ic}</i> ${c.l}</span>`).join('')}<span><i class="ms-ic st">👤</i> תלמיד מסוים</span></div>
