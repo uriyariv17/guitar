@@ -550,6 +550,41 @@ body.synk #v-youth .sk-who h2{ font-size:clamp(1.7rem, 4vw, 2.4rem); line-height
 @keyframes skRing{ from{ stroke-dashoffset:214; } }
 @keyframes skPulse{ 0%{ box-shadow:0 0 0 0 rgba(232,85,154,.6); } 100%{ box-shadow:0 0 0 18px rgba(232,85,154,0); } }
 @media (prefers-reduced-motion: reduce){ body.synk *, .sk-pass, .sk-pass *{ animation:none !important; transition:none !important; } body.synk .sk-wave polyline{ stroke-dashoffset:0; } }
+/* כל השירים */
+.ms-table td.ms-cell{ vertical-align:top; height:auto; min-height:44px; }
+.ms-cell.over{ background:color-mix(in srgb, var(--blue) 12%, var(--surface)); }
+.ms-song{ appearance:none; display:flex; flex-direction:column; align-items:center; gap:2px; width:100%; border:1px solid transparent; background:none; color:var(--blue); font:700 .9rem 'Assistant',Arial,sans-serif; padding:4px 3px; border-radius:8px; cursor:pointer; line-height:1.25; }
+.ms-song:hover{ background:var(--surface-2); border-color:var(--line); }
+.ms-icons{ display:flex; gap:2px; flex-wrap:wrap; justify-content:center; }
+.ms-ic{ font-style:normal; font-size:.72rem; line-height:1; display:inline-grid; place-items:center; min-width:16px; height:16px; border-radius:4px; }
+.ms-ic.v{ background:#7b1e3c; color:#fff; font:800 .62rem 'Assistant',Arial,sans-serif; padding:0 3px; }
+.ms-ic.st{ font-size:.66rem; background:var(--surface-2); padding:0 2px; color:var(--ink); }
+.ms-legend{ display:flex; flex-wrap:wrap; gap:12px; font-size:.82rem; margin-bottom:8px; }
+.ms-f button small{ opacity:.6; }
+.ms-nokey{ margin-top:12px; padding:10px; border:1px dashed var(--line); border-radius:12px; }
+.ms-nk{ display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; } .ms-nk .ms-song{ width:auto; }
+.ms-dlg{ width:min(560px, calc(100vw - 24px)); border:1px solid var(--line); border-radius:18px; padding:18px; background:var(--surface); color:var(--ink); }
+.ms-dlg::backdrop{ background:rgba(0,0,0,.4); }
+.ms-dh{ display:flex; justify-content:space-between; align-items:center; } .ms-dh h3{ margin:0; }
+.ms-dlg h4{ margin:14px 0 6px; }
+.ms-cats{ display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:6px; }
+.ms-cat{ display:flex; align-items:center; gap:8px; padding:8px 10px; border:1px solid var(--line); border-radius:12px; cursor:pointer; }
+.ms-cat:has(input:checked){ border-color:var(--blue); background:color-mix(in srgb, var(--blue) 8%, var(--surface)); }
+.ms-cat .ms-ic{ font-size:1rem; min-width:22px; height:22px; } .ms-cat .ms-ic.v{ font-size:.7rem; }
+.ms-sts{ display:flex; flex-wrap:wrap; gap:4px 12px; max-height:180px; overflow:auto; margin-top:6px; }
+.ms-st{ display:flex; align-items:center; gap:5px; }
+.ms-open{ display:flex; flex-wrap:wrap; gap:6px; margin:6px 0; }
+.msu-list{ display:grid; gap:4px; max-height:46vh; overflow:auto; margin:8px 0; }
+.msu-it{ display:flex; flex-wrap:wrap; gap:4px 10px; align-items:baseline; padding:6px 10px; border:1px solid var(--line); border-radius:10px; }
+.msu-it span{ color:var(--ink-2); font-size:.88rem; }
+.msu-cf{ color:#9a3412 !important; background:#ffedd5; border-radius:999px; padding:0 8px; font-weight:700; }
+/* פס גלילה צף לטבלאות רחבות */
+.hs-bar{ position:fixed; bottom:14px; z-index:70; display:flex; align-items:center; gap:8px; padding:6px 10px; border-radius:999px; background:color-mix(in srgb, var(--surface) 92%, transparent); border:1px solid var(--line); box-shadow:0 8px 26px rgba(0,0,0,.18); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); }
+.hs-bar button{ appearance:none; border:0; background:var(--surface-2); color:var(--ink); width:34px; height:34px; border-radius:50%; cursor:pointer; font-size:.9rem; flex:none; }
+.hs-bar button:hover{ background:var(--blue); color:#fff; }
+.hs-bar input{ flex:1; min-width:0; accent-color:var(--blue); }
+.scroll-x{ cursor:grab; } .scroll-x.hs-drag{ cursor:grabbing; user-select:none; }
+.ms-table th.g-name, .pg-table th.g-name{ position:sticky; right:0; z-index:2; }
 /* טבלת תחושות */
 .th-modes{ display:flex; flex-wrap:wrap; gap:6px; align-items:stretch; }
 .th-modes .opt-l{ align-self:center; margin-inline-end:4px; }
@@ -2407,7 +2442,7 @@ body.prog-sel-on .sheet .ch[data-c]{ cursor:crosshair; outline:1px dashed #8b5cf
       <p class="err" id="t-err2"></p>
     </div>
     <div id="t-dash" hidden>
-      <div class="spread" style="margin-bottom:16px;align-items:flex-start"><div class="seg" id="t-mode" style="margin-bottom:0"><button data-v="students">תלמידים ומשימות</button><button data-v="chords">ספריית אקורדים</button><button data-v="songs">שירים</button><button data-v="band">VELVET</button><button data-v="youth">סינקופה</button><button data-v="settings">הגדרות</button></div><button class="btn small" id="t-logout2">יציאה</button></div>
+      <div class="spread" style="margin-bottom:16px;align-items:flex-start"><div class="seg" id="t-mode" style="margin-bottom:0"><button data-v="all">🎵 כל השירים</button><button data-v="students">תלמידים ומשימות</button><button data-v="chords">ספריית אקורדים</button><button data-v="songs">שירים</button><button data-v="band">VELVET</button><button data-v="youth">סינקופה</button><button data-v="settings">הגדרות</button></div><button class="btn small" id="t-logout2">יציאה</button></div>
       <div class="t-grid" id="t-students">
         <aside class="panel stack">
           <div class="spread"><h3>תלמידים</h3><button class="btn small primary" id="t-new-student">תלמיד חדש</button></div>
@@ -2419,6 +2454,7 @@ body.prog-sel-on .sheet .ch[data-c]{ cursor:crosshair; outline:1px dashed #8b5cf
       <section class="panel" id="t-chords" hidden></section>
       <section class="panel" id="t-shapes" hidden></section>
       <section class="panel" id="t-songs" hidden></section>
+      <section class="panel" id="t-all" hidden></section>
       <section class="panel" id="t-band" hidden></section>
       <section class="panel" id="t-settings" hidden></section>
       <section class="panel" id="t-youth" hidden></section>
@@ -4333,7 +4369,7 @@ function sheetChordNames(text){
 }
 function degSongs(){
   const out = [];
-  if(DGL.src.t && T.data) libOf('song').forEach(i => out.push({src:'t', view:'songs', id:i.id, name:i.data.name, sheet:i.data.sheet, key:i.data.key}));
+  if(DGL.src.t && T.data) libOf('song').filter(i => songTags(i.data).guitar !== false).forEach(i => out.push({src:'t', view:'songs', id:i.id, name:i.data.name, sheet:i.data.sheet, key:i.data.key}));
   if(DGL.src.p && T.data) pSongs().forEach(i => out.push({src:'p', view:'piano', id:i.id, name:i.data.name, sheet:i.data.sheet, key:i.data.key}));
   if(DGL.src.v && B.member) (B.items || []).filter(i => i.kind === 'bsong').forEach(i => out.push({src:'v', view:'velvet', id:i.id, name:i.data.name, sheet:i.data.sheet, key:i.data.key}));
   return out.filter(x => String(x.sheet || '').trim());
@@ -5221,6 +5257,34 @@ function serverHandle(req, store, teacherPassword){
   const trashRec = raw => { try{ if(raw.fileId && typeof DriveApp !== 'undefined') DriveApp.getFileById(String(raw.fileId)).setTrashed(true); }catch(e){} };
 
   const nY = r => { let d = {}; try{ d = typeof r.data === 'string' ? JSON.parse(r.data || '{}') : (r.data || {}); }catch(e){} return {id:String(r.id), groupId:String(r.groupId || ''), kind:String(r.kind), data:d, authorId:String(r.authorId || ''), updatedAt:String(r.updatedAt || '')}; };
+  /* ===== מאגר שירים אחד: השיר הראשי (Content song) והעותקים המקושרים שלו בפסנתר, ב־VELVET ובסינקופה ===== */
+  const SONG_SHARED = ['name', 'sheet', 'key', 'dir'];
+  const songPick = d => { const o = {}; SONG_SHARED.forEach(k => { if(d && d[k] !== undefined) o[k] = d[k]; }); return o; };
+  const rawData = r => { try{ return typeof r.data === 'string' ? JSON.parse(r.data || '{}') : (r.data || {}); }catch(e){ return {}; } };
+  const songTagsOf = d => d.tags || {guitar:!d.fromBand, piano:!!d.pianoId, velvet:!!d.fromBand, synk:!!(d.youthIds || []).length, allStu:false};
+  const songCanonOf = (t, id) => store.all('Content').find(x => String(x.kind) === 'song' && (d => t === 'b' ? d.fromBand === id : t === 'p' ? d.pianoId === id : (d.youthIds || []).indexOf(id) >= 0)(rawData(x)));
+  function songPropagate(cid, f, skip){
+    if(!f || !Object.keys(f).length) return;
+    const craw = store.all('Content').find(x => String(x.id) === cid); if(!craw) return;
+    const cd = rawData(craw), upd = (sheet, raw) => { const d = rawData(raw); Object.assign(d, f); raw.data = JSON.stringify(d); raw.updatedAt = now(); store.update(sheet, raw); };
+    const sk = (t, id) => skip && skip.t === t && skip.id === id;
+    if(!sk('c', cid)){ Object.assign(cd, f); craw.data = JSON.stringify(cd); craw.updatedAt = now(); store.update('Content', craw); }
+    if(cd.fromBand && !sk('b', cd.fromBand)){ const r = store.all('Band').find(x => String(x.id) === cd.fromBand); if(r) upd('Band', r); }
+    if(cd.pianoId && !sk('p', cd.pianoId)){ const r = store.all('Content').find(x => String(x.id) === cd.pianoId); if(r) upd('Content', r); }
+    (cd.youthIds || []).forEach(yid => { if(sk('y', yid)) return; const r = store.all('Youth').find(x => String(x.id) === yid); if(r) upd('Youth', r); });
+  }
+  const SRV_NOTE = {C:0, 'C#':1, Db:1, D:2, 'D#':3, Eb:3, E:4, F:5, 'F#':6, Gb:6, G:7, 'G#':8, Ab:8, A:9, 'A#':10, Bb:10, B:11};
+  const keyTonic = k => { const m = /^([A-G][#b]?)(m(?!aj))?/.exec(String(k || '').trim()); return m && SRV_NOTE[m[1]] != null ? {tonic:SRV_NOTE[m[1]], mode:m[2] ? 'min' : 'maj'} : null; };
+  /* שיר חדש בסינקופה, או שיר שתויג לסינקופה: עותק בכל אחד מההרכבים */
+  function synkCopies(d, base){
+    d.youthIds = d.youthIds || [];
+    const Yall = store.all('Youth');
+    Yall.map(nY).filter(g => g.kind === 'group').forEach(g => {
+      const ex = d.youthIds.map(id => Yall.find(x => String(x.id) === id)).find(r => r && String(r.groupId) === g.id);
+      if(ex){ const rd = rawData(ex); if(rd.hidden){ rd.hidden = false; Object.assign(rd, base); ex.data = JSON.stringify(rd); ex.updatedAt = now(); store.update('Youth', ex); } return; }
+      const id = newId(); store.insert('Youth', {id, groupId:g.id, kind:'song', data:JSON.stringify(Object.assign({status:'learning', roles:{}, shift:0}, base)), authorId:'teacher', updatedAt:now()}); d.youthIds.push(id);
+    });
+  }
   if(a === 'tabUpload'){
     const p = String(req.pin || '').trim();
     const ok = (teacherPassword && String(req.password || '') === String(teacherPassword)) || (p && (store.all('Members').map(nMember).some(m => m.pin === p) || store.all('YouthPeople').map(nPerson).some(x => x.pin === p)));
@@ -5312,7 +5376,7 @@ function serverHandle(req, store, teacherPassword){
     if(a === 'youthLogin'){
       const people = store.all('YouthPeople').map(nPerson);
       const vis = me.staff ? people : people.filter(p => p.groupId === me.groupId || p.staff).map(p => ({id:p.id, groupId:p.groupId, name:p.name, role:p.role, staff:p.staff}));
-      return {recs:store.all('Recs').map(nRec).filter(r => r.scope === 'youth' && (me.staff ? canGroup(r.groupId) : r.ownerId === me.id)), me:{id:me.id, name:me.name, role:me.role, staff:me.staff, groupId:me.groupId, email:me.email}, people:vis, items:store.all('Youth').map(nY).filter(it => canGroup(it.groupId)).filter(it => it.kind !== 'ptask' || it.authorId === me.id).filter(it => me.staff || (it.kind !== 'ledger' && it.kind !== 'pricing' && it.kind !== 'lead')).filter(it => it.kind !== 'ynote' || it.data.visibility === 'all' || it.authorId === me.id || (it.data.visibility === 'to' && (it.data.to || []).indexOf(me.id) >= 0))};
+      return {recs:store.all('Recs').map(nRec).filter(r => r.scope === 'youth' && (me.staff ? canGroup(r.groupId) : r.ownerId === me.id)), me:{id:me.id, name:me.name, role:me.role, staff:me.staff, groupId:me.groupId, email:me.email}, people:vis, items:store.all('Youth').map(nY).filter(it => canGroup(it.groupId)).filter(it => it.kind !== 'ptask' || it.authorId === me.id).filter(it => !(it.kind === 'song' && it.data.hidden)).filter(it => me.staff || (it.kind !== 'ledger' && it.kind !== 'pricing' && it.kind !== 'lead')).filter(it => it.kind !== 'ynote' || it.data.visibility === 'all' || it.authorId === me.id || (it.data.visibility === 'to' && (it.data.to || []).indexOf(me.id) >= 0))};
     }
     if(a === 'youthUploadRec'){
       /* הקלטה למשימה, או "הגשה מהבית" בלי משימה (אפשר לצרף שיר) */
@@ -5376,13 +5440,24 @@ function serverHandle(req, store, teacherPassword){
           if(String(raw.kind) !== it.kind || !canGroup(String(raw.groupId))) throw new Error('אין הרשאה לפריט הזה.');
           if(!me.staff && (it.kind === 'post' || it.kind === 'rsvp' || it.kind === 'tdone') && String(raw.authorId) !== me.id) throw new Error('אפשר לערוך רק דברים שכתבת.');
           if((it.kind === 'ynote' || it.kind === 'ptask') && String(raw.authorId) !== me.id) throw new Error('אפשר לערוך רק דברים שכתבת.');
-          raw.data = json; raw.updatedAt = now(); store.update('Youth', raw); out.push(nY(raw)); return;
+          raw.data = json; raw.updatedAt = now(); store.update('Youth', raw); out.push(nY(raw));
+          if(it.kind === 'song'){ const c = songCanonOf('y', String(raw.id)); if(c) songPropagate(String(c.id), songPick(data), {t:'y', id:String(raw.id)}); }
+          return;
         }
         const id = /^[A-Za-z0-9_]{4,60}$/.test(String(it.id || '')) ? String(it.id) : newId();
         const gid = it.kind === 'group' ? id : String(it.groupId || '');
         if(it.kind !== 'group' && !(it.kind === 'lead' && me.staff && !gid) && (!canGroup(gid) || !groupExists(gid))) throw new Error('אין הרשאה להרכב הזה.');
         const row = {id, groupId:gid, kind:it.kind, data:json, authorId:me.id, updatedAt:now()};
         store.insert('Youth', row); out.push(nY(row));
+        if(it.kind === 'song'){ /* שיר חדש בסינקופה: נכנס למאגר הכללי, ומופיע בכל ההרכבים */
+          const d0 = {name:String(data.name || ''), sheet:String(data.sheet || ''), key:String(data.key || ''), url:String(data.url || ''), dir:String(data.dir || ''), loops:[], order:Date.now(), youthIds:[id], tags:{guitar:false, piano:false, velvet:false, synk:true, allStu:false}};
+          const kt = keyTonic(d0.key); if(kt){ d0.tonic = kt.tonic; d0.mode = kt.mode; }
+          synkCopies(d0, songPick(d0));
+          store.insert('Content', {id:newId(), kind:'song', data:JSON.stringify(d0), updatedAt:now()});
+        }
+        if(it.kind === 'group'){ /* הרכב חדש מקבל את כל השירים של סינקופה */
+          store.all('Content').filter(x => String(x.kind) === 'song').forEach(cr => { const cd = rawData(cr); if(!songTagsOf(cd).synk) return; const yid = newId(); store.insert('Youth', {id:yid, groupId:id, kind:'song', data:JSON.stringify(Object.assign({status:'learning', roles:{}, shift:0}, songPick(cd))), authorId:'teacher', updatedAt:now()}); cd.youthIds = (cd.youthIds || []).concat([yid]); cr.data = JSON.stringify(cd); store.update('Content', cr); });
+        }
         if(it.kind === 'task'){ /* משימה חדשה: מייל למי שצריך לבצע אותה (למי שהשאיר כתובת) */
           const ppl = store.all('YouthPeople').map(nPerson), as = String(data.assignee || '');
           const to = (as && as !== 'all' ? ppl.filter(p => p.id === as) : ppl.filter(p => !p.staff && p.groupId === gid)).filter(p => p.email && p.id !== me.id).map(p => p.email);
@@ -5437,14 +5512,14 @@ function serverHandle(req, store, teacherPassword){
   const syncBandSong = (bid, bd) => {
     const fields = {name:String(bd.name || ''), url:String(bd.url || ''), bpm:num(bd.bpm), sheet:String(bd.sheet || ''), dir:String(bd.dir || ''), key:String(bd.key || ''), fromBand:bid};
     const raw = store.all('Content').find(x => String(x.kind) === 'song' && nContent(x).data.fromBand === bid);
-    if(raw){ raw.data = JSON.stringify(Object.assign(nContent(raw).data, fields)); raw.updatedAt = now(); store.update('Content', raw); }
-    else store.insert('Content', {id:newId(), kind:'song', data:JSON.stringify(Object.assign({note:bd.artist ? 'אמן: ' + bd.artist : '', loops:[], order:Date.now()}, fields)), updatedAt:now()});
+    if(raw){ const cur = nContent(raw).data; raw.data = JSON.stringify(Object.assign(cur, songPick(bd), bd.bpm ? {bpm:num(bd.bpm)} : {}, bd.url ? {url:String(bd.url)} : {})); raw.updatedAt = now(); store.update('Content', raw); songPropagate(String(raw.id), songPick(bd), {t:'b', id:bid}); }
+    else store.insert('Content', {id:newId(), kind:'song', data:JSON.stringify(Object.assign({note:bd.artist ? 'אמן: ' + bd.artist : '', loops:[], order:Date.now(), tags:{guitar:false, piano:false, velvet:true, synk:false, allStu:false}}, fields)), updatedAt:now()});
   };
   if(a.indexOf('band') === 0){
     const pin = String(req.pin || '').trim();
     const me = pin ? store.all('Members').map(nMember).find(m => m.pin === pin) : null;
     if(!me) throw new Error('הקוד לא נמצא. בדקו אותו מול מי שמנהל את הלהקה.');
-    const visible = it => !(it.kind === 'note' && it.data.visibility !== 'all' && it.authorId !== me.id && !(it.data.visibility === 'to' && (it.data.to || []).indexOf(me.id) >= 0)) && !(it.kind === 'ptask' && it.authorId !== me.id);
+    const visible = it => !(it.kind === 'note' && it.data.visibility !== 'all' && it.authorId !== me.id && !(it.data.visibility === 'to' && (it.data.to || []).indexOf(me.id) >= 0)) && !(it.kind === 'ptask' && it.authorId !== me.id) && !(it.kind === 'bsong' && it.data.hidden);
     if(a === 'bandLogin'){
       return {member:{id:me.id, name:me.name, role:me.role}, members:store.all('Members').map(nMember).map(m => ({id:m.id, name:m.name, role:m.role})), items:store.all('Band').map(nBand).filter(visible)};
     }
@@ -5489,6 +5564,7 @@ function serverHandle(req, store, teacherPassword){
     if(a === 'studentLogin'){
       const myTasks = store.all('Tasks').filter(t => String(t.studentId) === st.id).map(nTask);
       const songIds = new Set(st.songs);
+      store.all('Content').forEach(x => { if(String(x.kind) === 'song' && (rawData(x).tags || {}).allStu) songIds.add(String(x.id)); });
       myTasks.forEach(t => String(t.attachments || '').split(',').forEach(k => { if(k.indexOf('v:') === 0) songIds.add(k.slice(2)); }));
       const snotes = store.all('Content').map(nContent).filter(c => c.kind === 'snote' && (c.data.author === st.id || (c.data.author === 'teacher' && (c.data.visibility === 'all' || (c.data.visibility === 'to' && (c.data.to || []).indexOf(st.id) >= 0)))));
       return {snotes, recs:store.all('Recs').map(nRec).filter(r => r.scope === 'student' && r.ownerId === st.id), songs:store.all('Content').map(nContent).filter(c => c.kind === 'song' && songIds.has(c.id)), student:{id:st.id, name:st.name, weeklyGoal:st.weeklyGoal}, tasks:myTasks, logs:store.all('Logs').filter(l => String(l.studentId) === st.id).map(nLog), lessons:store.all('Lessons').filter(l => String(l.studentId) === st.id).map(nLesson)};
@@ -5587,6 +5663,87 @@ function serverHandle(req, store, teacherPassword){
     if(a === 'teacherDeleteRec'){
       const raw = store.all('Recs').find(r => String(r.id) === String(req.id)); if(!raw) return {};
       trashRec(raw); store.remove('Recs', r => String(r.id) === String(req.id)); return {};
+    }
+    if(a === 'teacherSongTags'){
+      const craw = store.all('Content').find(x => String(x.id) === String(req.id) && String(x.kind) === 'song'); if(!craw) throw new Error('השיר לא נמצא.');
+      const d = rawData(craw), t = req.tags || {}, base = Object.assign({name:'', sheet:'', key:'', url:'', dir:''}, songPick(d));
+      const setHidden = (sheet, id, h) => { const r = store.all(sheet).find(x => String(x.id) === id); if(!r) return false; const rd = rawData(r); rd.hidden = h; if(!h) Object.assign(rd, base); r.data = JSON.stringify(rd); r.updatedAt = now(); store.update(sheet, r); return true; };
+      if(t.velvet){ if(!(d.fromBand && setHidden('Band', d.fromBand, false))){ const id = newId(); store.insert('Band', {id, kind:'bsong', data:JSON.stringify(Object.assign({bpm:Number(d.bpm) || 0, artist:d.artist || ''}, base)), authorId:'teacher', updatedAt:now()}); d.fromBand = id; } }
+      else if(d.fromBand) setHidden('Band', d.fromBand, true);
+      if(t.piano){ if(!(d.pianoId && setHidden('Content', d.pianoId, false))){ const id = newId(), kt = keyTonic(d.key) || {tonic:Number(d.tonic) || 0, mode:d.mode === 'min' ? 'min' : 'maj'}; store.insert('Content', {id, kind:'psong', data:JSON.stringify(Object.assign({genreId:d.genreId || '', mode:d.mode === 'min' || d.mode === 'maj' ? d.mode : kt.mode, tonic:d.tonic != null ? Number(d.tonic) : kt.tonic, note:'', shift:0, order:Date.now()}, base)), updatedAt:now()}); d.pianoId = id; } }
+      else if(d.pianoId) setHidden('Content', d.pianoId, true);
+      if(t.synk) synkCopies(d, base); else (d.youthIds || []).forEach(id => setHidden('Youth', id, true));
+      d.tags = {guitar:!!t.guitar, piano:!!t.piano, velvet:!!t.velvet, synk:!!t.synk, allStu:!!t.allStu};
+      if(req.place){ if(req.place.genreId !== undefined) d.genreId = String(req.place.genreId || ''); if(req.place.tonic !== undefined){ d.tonic = Number(req.place.tonic); d.mode = req.place.mode === 'min' ? 'min' : 'maj'; } }
+      craw.data = JSON.stringify(d); craw.updatedAt = now(); store.update('Content', craw);
+      if(Array.isArray(req.students)){
+        const want = new Set(req.students.map(String));
+        store.all('Students').forEach(sr => { const st = nStudent(sr), has = st.songs.indexOf(String(craw.id)) >= 0, w = want.has(st.id); if(has !== w){ sr.songs = (w ? st.songs.concat([String(craw.id)]) : st.songs.filter(x => x !== String(craw.id))).join(','); store.update('Students', sr); } });
+      }
+      return {items:store.all('Content').map(nContent), students:store.all('Students').map(nStudent)};
+    }
+    if(a === 'teacherSongDeleteAll'){
+      const craw = store.all('Content').find(x => String(x.id) === String(req.id) && String(x.kind) === 'song'); if(!craw) return {};
+      const d = rawData(craw), id = String(craw.id);
+      if(d.fromBand){ store.remove('Band', x => String(x.id) === d.fromBand); store.remove('Band', x => (String(x.kind) === 'note' || String(x.kind) === 'ptask') && rawData(x).songId === d.fromBand); }
+      if(d.pianoId) store.remove('Content', x => String(x.id) === d.pianoId);
+      (d.youthIds || []).forEach(yid => { store.remove('Youth', x => String(x.id) === yid); store.remove('Youth', x => (String(x.kind) === 'ynote' || String(x.kind) === 'ptask') && rawData(x).songId === yid); });
+      store.remove('Content', x => String(x.id) === id);
+      store.all('Students').forEach(sr => { const st = nStudent(sr); if(st.songs.indexOf(id) >= 0){ sr.songs = st.songs.filter(x => x !== id).join(','); store.update('Students', sr); } });
+      return {items:store.all('Content').map(nContent), students:store.all('Students').map(nStudent)};
+    }
+    if(a === 'teacherSongsUnify'){
+      /* איחוד לפי שם: כל השירים מכל האזורים הופכים לשיר ראשי אחד עם תגיות. dry=true מחזיר רק תוכנית לאישור */
+      const dry = !!req.dry, norm = n => String(n || '').toLowerCase().replace(/[\s\-_.,'"׳״!?()]+/g, ' ').trim();
+      const C = store.all('Content'), canons = C.filter(x => String(x.kind) === 'song'), ps = C.filter(x => String(x.kind) === 'psong' && !rawData(x).hidden);
+      const bs = store.all('Band').filter(x => String(x.kind) === 'bsong' && !rawData(x).hidden), ys = store.all('Youth').filter(x => String(x.kind) === 'song' && !rawData(x).hidden);
+      const linkedB = new Set(), linkedP = new Set(), linkedY = new Set();
+      canons.forEach(x => { const d = rawData(x); if(d.fromBand) linkedB.add(d.fromBand); if(d.pianoId) linkedP.add(d.pianoId); (d.youthIds || []).forEach(i => linkedY.add(i)); });
+      const G = new Map(), g = n => { const k = norm(n); if(!k) return null; if(!G.has(k)) G.set(k, {name:String(n).trim(), c:[], p:[], b:[], y:[]}); return G.get(k); };
+      canons.forEach(x => { const e = g(rawData(x).name); if(e) e.c.push(x); });
+      ps.forEach(x => { if(linkedP.has(String(x.id))) return; const e = g(rawData(x).name); if(e) e.p.push(x); });
+      bs.forEach(x => { if(linkedB.has(String(x.id))) return; const e = g(rawData(x).name); if(e) e.b.push(x); });
+      ys.forEach(x => { if(linkedY.has(String(x.id))) return; const e = g(rawData(x).name); if(e) e.y.push(x); });
+      const plan = [], groupsN = store.all('Youth').filter(x => String(x.kind) === 'group').length;
+      G.forEach(e => {
+        const own = e.c.filter(x => !rawData(x).fromBand), fb = e.c.filter(x => rawData(x).fromBand);
+        const main = own[0] || fb[0] || null, extras = e.c.filter(x => x !== main && !(rawData(x).fromBand && main && rawData(main).fromBand));
+        const mergeable = extras.filter(x => !(rawData(x).fromBand && main && rawData(main).fromBand));
+        const changes = mergeable.length + e.p.length + e.b.length + e.y.length + (main && !rawData(main).tags ? 1 : 0);
+        if(!changes) return;
+        const srcs = [], cds = e.c.map(rawData);
+        if(own.length) srcs.push('גיטרה'); if(cds.some(x => x.fromBand) || e.b.length) srcs.push('VELVET'); if(e.p.length || cds.some(x => x.pianoId)) srcs.push('פסנתר'); if(e.y.length || cds.some(x => (x.youthIds || []).length)) srcs.push('סינקופה');
+        const sheets = [main].concat(mergeable, e.p, e.b, e.y).filter(Boolean).map(x => String(rawData(x).sheet || '').trim()).filter(Boolean);
+        const conflict = new Set(sheets).size > 1;
+        plan.push({name:e.name, sources:srcs, conflict, copies:1 + mergeable.length + e.p.length + e.b.length + e.y.length});
+        if(dry) return;
+        let cd, craw = main;
+        if(craw) cd = rawData(craw); else { cd = {name:e.name, loops:[], order:Date.now()}; craw = {id:newId(), kind:'song', data:'{}', updatedAt:now()}; store.insert('Content', craw); }
+        const t0 = songTagsOf(cd), preSheets = [cd.sheet].concat(mergeable.map(x => rawData(x).sheet));
+        mergeable.forEach(x => { const xd = rawData(x); if(xd.fromBand && !cd.fromBand) cd.fromBand = xd.fromBand; if(xd.pianoId && !cd.pianoId) cd.pianoId = xd.pianoId; cd.youthIds = (cd.youthIds || []).concat(xd.youthIds || []); ['shape','genreId','url','bpm','note'].forEach(k => { if(!cd[k] && xd[k]) cd[k] = xd[k]; });
+          const xid = String(x.id); store.all('Students').forEach(sr => { const st = nStudent(sr); if(st.songs.indexOf(xid) >= 0){ sr.songs = Array.from(new Set(st.songs.map(s0 => s0 === xid ? String(craw.id) : s0))).join(','); store.update('Students', sr); } });
+          store.all('Tasks').forEach(tr => { const at = String(tr.attachments || ''); if(at.indexOf('v:' + xid) >= 0){ tr.attachments = at.split(',').map(k => k === 'v:' + xid ? 'v:' + craw.id : k).join(','); store.update('Tasks', tr); } });
+          store.remove('Content', y => String(y.id) === xid); });
+        if(e.b.length && !cd.fromBand) cd.fromBand = String(e.b[0].id);
+        if(e.p.length && !cd.pianoId){ cd.pianoId = String(e.p[0].id); const pd = rawData(e.p[0]); if(cd.tonic == null && pd.tonic != null){ cd.tonic = pd.tonic; cd.mode = pd.mode; } if(!cd.genreId && pd.genreId) cd.genreId = pd.genreId; }
+        cd.youthIds = Array.from(new Set((cd.youthIds || []).concat(e.y.map(x => String(x.id)))));
+        cd.tags = {guitar:t0.guitar && !!own.length || !!own.length, piano:!!cd.pianoId, velvet:!!cd.fromBand, synk:!!cd.youthIds.length, allStu:!!(cd.tags && cd.tags.allStu)};
+        /* הגרסה הכי מלאה של המילים והאקורדים היא זו שנשארת. גרסאות אחרות נשמרות בגיבוי בתוך העותק */
+        const linked = [];
+        if(cd.fromBand){ const r = store.all('Band').find(x => String(x.id) === cd.fromBand); if(r) linked.push(['Band', r]); }
+        if(cd.pianoId){ const r = store.all('Content').find(x => String(x.id) === cd.pianoId); if(r) linked.push(['Content', r]); }
+        cd.youthIds.forEach(yid => { const r = store.all('Youth').find(x => String(x.id) === yid); if(r) linked.push(['Youth', r]); });
+        const recs = [['Content', craw]].concat(linked);
+        let best = ''; preSheets.concat(linked.map(([, r]) => rawData(r).sheet)).forEach(sh => { sh = String(sh || ''); if(sh.length > best.length) best = sh; });
+        if(!cd.key){ recs.forEach(([, r]) => { if(!cd.key && rawData(r).key) cd.key = rawData(r).key; }); }
+        if(String(cd.sheet || '').trim() && cd.sheet !== best) cd.sheetBackup = cd.sheet;
+        cd.sheet = best; if(!cd.name) cd.name = e.name;
+        craw.data = JSON.stringify(cd); craw.updatedAt = now(); store.update('Content', craw);
+        recs.slice(1).forEach(([sh, r]) => { const rd = rawData(r); if(String(rd.sheet || '').trim() && rd.sheet !== best) rd.sheetBackup = rd.sheet; r.data = JSON.stringify(rd); store.update(sh, r); });
+        songPropagate(String(craw.id), {name:cd.name, sheet:cd.sheet, key:cd.key || ''}, {t:'c', id:String(craw.id)});
+        if(cd.tags.synk && cd.youthIds.length < groupsN){ synkCopies(cd, songPick(cd)); craw.data = JSON.stringify(cd); store.update('Content', craw); }
+      });
+      return dry ? {plan} : {plan, items:store.all('Content').map(nContent), students:store.all('Students').map(nStudent)};
     }
     if(a === 'teacherSyncBandSongs'){
       store.all('Band').map(nBand).filter(x => x.kind === 'bsong').forEach(b => syncBandSong(b.id, b.data));
@@ -5696,10 +5853,20 @@ function serverHandle(req, store, teacherPassword){
         const data = JSON.stringify(it.data || {});
         if(data.length > 45000) throw new Error('הפריט גדול מדי לשמירה.');
         const raw = it.id ? all.find(x => String(x.id) === String(it.id)) : null;
-        if(raw){ raw.kind = it.kind; raw.data = data; raw.updatedAt = now(); store.update('Content', raw); out.push(nContent(raw)); return; }
+        if(raw){
+          raw.kind = it.kind; raw.data = data; raw.updatedAt = now(); store.update('Content', raw); out.push(nContent(raw));
+          if(it.kind === 'song') songPropagate(String(raw.id), songPick(it.data), {t:'c', id:String(raw.id)});
+          if(it.kind === 'psong'){ const c = songCanonOf('p', String(raw.id)); if(c) songPropagate(String(c.id), songPick(it.data), {t:'p', id:String(raw.id)}); }
+          return;
+        }
         const id = /^[A-Za-z0-9_]{4,40}$/.test(String(it.id || '')) ? String(it.id) : newId();
         const row = {id, kind:it.kind, data, updatedAt:now()};
         fresh.push(row); out.push(nContent(row));
+      });
+      fresh.filter(r => r.kind === 'psong').forEach(r => { /* שיר חדש בפסנתר נכנס גם למאגר הכללי */
+        const pd = JSON.parse(r.data), cid = newId();
+        fresh.push({id:cid, kind:'song', data:JSON.stringify(Object.assign({loops:[], order:Date.now(), genreId:pd.genreId || '', tonic:pd.tonic, mode:pd.mode, pianoId:r.id, tags:{guitar:false, piano:true, velvet:false, synk:false, allStu:false}}, songPick(pd))), updatedAt:now()});
+        out.push(nContent(fresh[fresh.length - 1]));
       });
       if(fresh.length){ if(store.insertMany) store.insertMany('Content', fresh); else fresh.forEach(r => store.insert('Content', r)); }
       return {items:out};
@@ -5987,10 +6154,11 @@ function renderTeacher0(){
   $('#t-login').hidden = logged; $('#t-dash').hidden = !logged;
   if(!logged) return;
   $$('#t-mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === tMode));
-  $('#t-students').hidden = tMode !== 'students'; $('#t-chords').hidden = tMode !== 'chords'; $('#t-shapes').hidden = tMode !== 'shapes'; $('#t-songs').hidden = tMode !== 'songs'; $('#t-band').hidden = tMode !== 'band'; $('#t-settings').hidden = tMode !== 'settings'; $('#t-youth').hidden = tMode !== 'youth';
+  $('#t-students').hidden = tMode !== 'students'; $('#t-chords').hidden = tMode !== 'chords'; $('#t-shapes').hidden = tMode !== 'shapes'; $('#t-songs').hidden = tMode !== 'songs'; $('#t-band').hidden = tMode !== 'band'; $('#t-settings').hidden = tMode !== 'settings'; $('#t-youth').hidden = tMode !== 'youth'; $('#t-all').hidden = tMode !== 'all';
   if(tMode === 'chords') return renderTeacherChords();
   if(tMode === 'shapes') return renderTeacherShapes();
   if(tMode === 'songs') return renderTeacherSongs();
+  if(tMode === 'all') return renderTeacherAll();
   if(tMode === 'band') return renderTeacherBand();
   if(tMode === 'settings') return renderTeacherSettings();
   if(tMode === 'youth') return renderTeacherYouth();
@@ -6816,10 +6984,12 @@ async function deleteShape(){
 
 /* ================== שירים מ־YouTube ================== */
 const SG = {player:null, ready:false, song:null, orig:0, target:0, rate:1, sync:store.get('pritah.songSync') === '1', loop:{a:null, b:null, on:false}, poll:null, alignPending:false, taps:[], loading:null};
-function songModel(d){ return {fromBand:d.fromBand || '', id:d.id || '', name:d.name || '', artist:d.artist || '', url:d.url || '', bpm:Number(d.bpm) || 0, note:d.note || '', sheet:d.sheet || '', dir:d.dir || '', key:d.key || '', shape:d.shape || '', mode:d.mode || 'maj', genreId:d.genreId || '', files:Array.isArray(d.files) ? d.files : [], loops:(d.loops || []).map(l => ({name:String(l.name || ''), a:Number(l.a) || 0, b:Number(l.b) || 0}))}; }
+function songModel(d){ return {tags:songTags(d), pianoId:d.pianoId || '', youthIds:d.youthIds || [], tonic:d.tonic, fromBand:d.fromBand || '', id:d.id || '', name:d.name || '', artist:d.artist || '', url:d.url || '', bpm:Number(d.bpm) || 0, note:d.note || '', sheet:d.sheet || '', dir:d.dir || '', key:d.key || '', shape:d.shape || '', mode:d.mode || 'maj', genreId:d.genreId || '', files:Array.isArray(d.files) ? d.files : [], loops:(d.loops || []).map(l => ({name:String(l.name || ''), a:Number(l.a) || 0, b:Number(l.b) || 0}))}; }
 function allSongs(){ return libOf('song').map(i => songModel(Object.assign({}, i.data, {id:i.id}))); }
 // מה שמוצג בלשונית "שירים": תלמיד מחובר רואה רק את השירים שלו, גם אם במכשיר מחובר גם המורה
-function viewSongs(){ if(S.student){ const ids = new Set((S.songs || []).map(i => i.id)); return allSongs().filter(x => ids.has(x.id)); } return T.data ? allSongs() : []; }
+function viewSongs(){ if(S.student){ const ids = new Set((S.songs || []).map(i => i.id)); return allSongs().filter(x => ids.has(x.id)); } return T.data ? guitarSongs() : []; }
+const songTags = d => d.tags || {guitar:!d.fromBand, piano:!!d.pianoId, velvet:!!d.fromBand, synk:!!(d.youthIds || []).length, allStu:false};
+function guitarSongs(){ return allSongs().filter(x => x.tags.guitar !== false); }
 function findSong(id){ return allSongs().find(s => s.id === id) || null; }
 function parseYouTube(u){
   u = String(u || '').trim();
@@ -7000,7 +7170,7 @@ function playSongFromTask(id, bpm, mark){ const s = findSong(id); if(!s) return;
 
 /* ניהול שירים אצל המורה */
 function renderTeacherSongs(){
-  const songs = allSongs();
+  const songs = guitarSongs();
   let h = `<div class="spread"><h2>שירים</h2><div class="row">${claptonImported() ? '' : '<button class="btn" data-act="clapton">הוספת רשימת Clapton</button>'}<button class="btn" data-act="open-songs-view">פתיחת הנגן</button><button class="btn" data-act="my-table">סידור לפי הטבלה שלי</button><button class="btn" data-act="bulk-open">ייבוא רשימת שירים</button><button class="btn" data-act="sync-band">העתקת שירי VELVET לספרייה</button><button class="btn primary" data-act="new-song">שיר חדש</button></div></div>
     <div class="row ss-row ss-top" style="margin-top:12px">${ssBox('tt', 'חיפוש שיר לפי שם…')}<span class="muted ss-count" data-ss="tt"></span></div>
     <p class="muted" style="margin-top:6px;max-width:62ch">הספרייה גלויה רק לך. תלמיד רואה רק שירים שצירפת אליו. השירים מסודרים לפי ז׳אנר, ובתוך כל ז׳אנר לפי צורת הנגינה C, A, G, E, D. לכל שיר אפשר להוסיף סרטון, מילים ואקורדים, או את שניהם. קטעים ללולאה שומרים מתוך הנגן: מסמנים התחלה וסוף ולוחצים "שמור את הקטע לשיר".</p>`;
@@ -11357,6 +11527,179 @@ function abListHTML(list, chip){
 /* טבלת הטוניקות בפסנתר */
 const PG_ROWS = [0,1,2,3,4,5,6,7,8,9,10,11];
 const majName = pc => ['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B'][pc];
+/* ================== 🎵 כל השירים: מאגר אחד עם תגיות (מורה בלבד) ================== */
+const SONG_CATS = [
+  {k:'guitar', ic:'🎸', l:'גיטרה'}, {k:'piano', ic:'🎹', l:'פסנתר'}, {k:'velvet', ic:'V', l:'VELVET', cls:'v'}, {k:'synk', ic:'🎤', l:'סינקופה'}, {k:'allStu', ic:'👥', l:'כל התלמידים'},
+];
+const MS = {q:'', f:'', sel:null};
+function msTonic(d){
+  if(d.tonic != null && d.tonic !== '' && !isNaN(d.tonic)) return {pc:Number(d.tonic), mode:d.mode === 'min' ? 'min' : 'maj'};
+  const k = parseChord(String(d.key || '').trim()); if(k && NOTE_IDX[k.root] != null) return {pc:NOTE_IDX[k.root], mode:/^m(?!aj)/.test(k.suf) ? 'min' : 'maj'};
+  const dk = d.sheet ? detectKey(d.sheet, '') : null; return dk ? {pc:dk.pc, mode:dk.minor ? 'min' : 'maj'} : null;
+}
+function msStudents(id){ return ((T.data && T.data.students) || []).filter(st => (st.songs || []).includes(id)); }
+function msIcons(it){
+  const t = songTags(it.data), n = msStudents(it.id).length;
+  return SONG_CATS.filter(c => t[c.k]).map(c => `<i class="ms-ic ${c.cls || ''}" title="${c.l}">${c.ic}</i>`).join('') + (n ? `<i class="ms-ic st" title="${n} תלמידים">👤${n > 1 ? n : ''}</i>` : '');
+}
+function msMatch(it){
+  const q = MS.q.trim().toLowerCase(), t = songTags(it.data);
+  if(q && !String(it.data.name || '').toLowerCase().includes(q)) return false;
+  if(MS.f === 'stu') return msStudents(it.id).length > 0 || t.allStu;
+  if(MS.f === 'none') return !SONG_CATS.some(c => t[c.k]) && !msStudents(it.id).length;
+  if(MS.f) return !!t[MS.f];
+  return true;
+}
+function renderTeacherAll(){
+  const box = $('#t-all'), all = libOf('song'), gs = genres().map(g => ({id:g.id, name:g.data.name})), gids = gs.map(g => g.id);
+  if(!gs.length || all.some(i => !gids.includes(i.data.genreId || ''))) gs.push({id:'', name:gs.length ? 'ללא ז׳אנר' : 'כללי'});
+  const vis = all.filter(msMatch), noKey = [];
+  const cell = {}; vis.forEach(it => { const t = msTonic(it.data); if(!t){ noKey.push(it); return; } const k = (it.data.genreId && gids.includes(it.data.genreId) ? it.data.genreId : '') + '|' + t.mode + t.pc; (cell[k] = cell[k] || []).push(it); });
+  const chip = it => `<button type="button" class="ms-song" data-ms="tags" data-id="${esc(it.id)}" draggable="true">${esc(it.data.name || 'ללא שם')}<span class="ms-icons">${msIcons(it)}</span></button>`;
+  const td = (gid, mode, pc) => `<td class="ms-cell" data-cell="${esc(gid)}|${mode}${pc}">${(cell[gid + '|' + mode + pc] || []).sort((a, b) => String(a.data.name).localeCompare(String(b.data.name), 'he')).map(chip).join('')}<button type="button" class="tt-add" data-ms="add" title="שיר חדש בתא הזה">+</button></td>`;
+  const ALL = [0,1,2,3,4,5,6,7,8,9,10,11];
+  const block = g => `<tbody>
+    <tr class="sh-maj"><th rowspan="4" class="g-name"><div>${esc(g.name)}</div></th>${ALL.map(pc => `<th>${majName(pc)}</th>`).join('')}</tr>
+    <tr>${ALL.map(pc => td(g.id, 'maj', pc)).join('')}</tr>
+    <tr class="sh-min">${ALL.map(pc => `<th>${minName((pc + 9) % 12)}</th>`).join('')}</tr>
+    <tr>${ALL.map(pc => td(g.id, 'min', (pc + 9) % 12)).join('')}</tr></tbody>`;
+  const cnt = k => all.filter(it => k === 'stu' ? msStudents(it.id).length || songTags(it.data).allStu : songTags(it.data)[k]).length;
+  box.innerHTML = `<div class="spread"><h2>🎵 כל השירים <small class="muted">(${all.length})</small></h2><div class="row" style="gap:6px"><button class="btn small" data-ms="unify">איחוד שירים כפולים</button><button class="btn small primary" data-ms="new">+ שיר חדש</button></div></div>
+    <p class="muted" style="margin:4px 0 10px;max-width:75ch">כל השירים מכל האזורים, במקום אחד. לחיצה על שיר פותחת את התגיות שלו: לאן הוא שייך ומי רואה אותו. חברי VELVET רואים רק שירים עם התגית VELVET, סינקופה רק עם התגית סינקופה, ותלמיד רק שירים שתייגת לו (או לכל התלמידים). כששיר משותף משתנה באזור אחד, הוא משתנה בכולם.</p>
+    <div class="row" style="gap:8px;margin-bottom:10px"><input type="search" class="ms-q" placeholder="חיפוש שיר…" value="${esc(MS.q)}" style="max-width:240px" aria-label="חיפוש שיר">
+      <div class="seg ms-f">${[['', 'הכול', all.length]].concat(SONG_CATS.filter(c => c.k !== 'allStu').map(c => [c.k, c.ic + ' ' + c.l, cnt(c.k)]), [['stu', '👤 תלמידים', cnt('stu')], ['none', 'בלי תגית', all.filter(it => !SONG_CATS.some(c => songTags(it.data)[c.k]) && !msStudents(it.id).length).length]]).map(([k, l, n]) => `<button type="button" data-ms="f" data-v="${k}" aria-pressed="${MS.f === k}">${l} <small>${n}</small></button>`).join('')}</div></div>
+    <div class="ms-legend muted">${SONG_CATS.map(c => `<span><i class="ms-ic ${c.cls || ''}">${c.ic}</i> ${c.l}</span>`).join('')}<span><i class="ms-ic st">👤</i> תלמיד מסוים</span></div>
+    <div class="scroll-x pg-scroll ms-scroll"><table class="shape-table pg-table ms-table">${gs.map(block).join('')}</table></div>
+    ${noKey.length ? `<div class="ms-nokey"><b>בלי טוניקה ידועה (${noKey.length})</b> <span class="muted">אפשר לגרור שיר לתא בטבלה</span><div class="ms-nk">${noKey.map(chip).join('')}</div></div>` : ''}`;
+}
+function msDialog(it){
+  const d = it.data, t = songTags(d), sts = (T.data.students || []).slice().sort((a, b) => a.name.localeCompare(b.name, 'he')), mine = new Set(msStudents(it.id).map(x => x.id));
+  let dl = $('#dlg-ms'); if(!dl){ dl = document.createElement('dialog'); dl.id = 'dlg-ms'; dl.className = 'ms-dlg'; document.body.appendChild(dl); dl.addEventListener('click', msDlgClick); }
+  dl.dataset.id = it.id;
+  const tn = msTonic(d);
+  dl.innerHTML = `<div class="ms-dh"><h3>${esc(d.name || 'ללא שם')}</h3><button type="button" class="btn ghost small" data-mt="x" aria-label="סגירה">✕</button></div>
+    <p class="muted" style="margin:0">${tn ? (tn.mode === 'maj' ? majName(tn.pc) + ' מז׳ור' : minName(tn.pc) + ' (מינור)') : 'טוניקה לא ידועה'}${d.sheet ? ' · יש מילים ואקורדים' : ' · עוד אין מילים ואקורדים'}</p>
+    <h4>לאן השיר שייך?</h4>
+    <div class="ms-cats">${SONG_CATS.map(c => `<label class="ms-cat ${c.cls || ''}"><input type="checkbox" data-cat="${c.k}" ${t[c.k] ? 'checked' : ''}><span class="ms-ic ${c.cls || ''}">${c.ic}</span><b>${c.l}</b></label>`).join('')}</div>
+    <h4>תלמידים מסוימים</h4>
+    <input type="search" class="ms-stq" placeholder="חיפוש תלמיד" style="max-width:220px" aria-label="חיפוש תלמיד">
+    <div class="ms-sts">${sts.map(st => `<label class="ms-st"><input type="checkbox" data-st="${esc(st.id)}" ${mine.has(st.id) ? 'checked' : ''}> ${esc(st.name)}</label>`).join('') || '<span class="muted">אין עדיין תלמידים</span>'}</div>
+    <p class="hint">הסרת התגית VELVET או סינקופה מסתירה את השיר שם, בלי למחוק הערות ותפקידים. החזרת התגית מחזירה אותו.</p>
+    <div class="ms-open">${[t.guitar && ['guitar', '🎸 פתיחה בגיטרה'], t.piano && d.pianoId && ['piano', '🎹 פתיחה בפסנתר'], t.velvet && d.fromBand && B.member && ['velvet', 'פתיחה ב־VELVET'], t.synk && Y.me && ['synk', '🎤 פתיחה בסינקופה']].filter(Boolean).map(([k, l]) => `<button type="button" class="btn small ghost" data-mt="open" data-k="${k}">${l}</button>`).join('')}</div>
+    <p class="err" id="ms-err"></p>
+    <div class="row" style="gap:6px"><button type="button" class="btn primary" data-mt="save">שמירה</button><button type="button" class="btn ghost" data-mt="x">ביטול</button><button type="button" class="btn ghost danger" data-mt="del" style="margin-inline-start:auto">מחיקה מכל המקומות</button></div>`;
+  if(!dl.open) dl.showModal();
+}
+async function msDlgClick(e){
+  const dl = $('#dlg-ms'), b = e.target.closest('[data-mt]'); if(e.target === dl){ dl.close(); return; } if(!b) return;
+  const it = libOf('song').find(i => i.id === dl.dataset.id); if(!it) return dl.close();
+  const a = b.dataset.mt;
+  if(a === 'x') return dl.close();
+  if(a === 'open'){ dl.close(); return msOpen(it, b.dataset.k); }
+  if(a === 'del'){
+    const t = songTags(it.data), where = SONG_CATS.filter(c => t[c.k] && c.k !== 'allStu').map(c => c.l).join(', ');
+    if(!confirm(`למחוק את "${it.data.name}" מכל המקומות${where ? ' (' + where + ')' : ''}? הערות ותפקידים בשיר יימחקו גם הם.`)) return;
+    const r = await tCall('teacherSongDeleteAll', {id:it.id}, $('#ms-err')); msApply(r); dl.close(); toast('השיר נמחק'); return;
+  }
+  if(a === 'save'){
+    const tags = {}; $$('#dlg-ms [data-cat]').forEach(x => tags[x.dataset.cat] = x.checked);
+    const students = $$('#dlg-ms [data-st]').filter(x => x.checked).map(x => x.dataset.st);
+    b.disabled = true;
+    try{ const r = await tCall('teacherSongTags', {id:it.id, tags, students}, $('#ms-err')); msApply(r); dl.close(); toast('נשמר: ' + (SONG_CATS.filter(c => tags[c.k]).map(c => c.ic).join(' ') || 'בלי תגיות') + (students.length ? ' · ' + students.length + ' תלמידים' : '')); }
+    catch(err){} finally{ b.disabled = false; }
+  }
+}
+function msApply(r){
+  if(r.items){ LIB.items = LIB.items.filter(i => i.kind !== 'song' && i.kind !== 'psong').concat(r.items.filter(i => i.kind === 'song' || i.kind === 'psong')); T.data.songs = libOf('song'); }
+  if(r.students) T.data.students = r.students;
+  refreshLib();
+}
+function msOpen(it, k){
+  const d = it.data;
+  if(k === 'guitar'){ showView('songs'); const sg = findSong(it.id); if(sg){ openSong(sg); renderSongList(); } return; }
+  if(k === 'piano'){ PN.tab = 'grid'; PN.songId = d.pianoId; showView('piano'); return; }
+  if(k === 'velvet'){ B.songId = d.fromBand; B.viewShift = 0; showView('velvet'); return; }
+  if(k === 'synk'){ const y = (Y.items || []).find(x => (d.youthIds || []).includes(x.id) && x.groupId === Y.gid) || (Y.items || []).find(x => (d.youthIds || []).includes(x.id)); if(y){ Y.gid = y.groupId; Y.songId = y.id; Y.shift = 0; } showView('youth'); }
+}
+async function msUnify(){
+  const box = $('#t-all'); let r;
+  try{ r = await tCall('teacherSongsUnify', {dry:true}); }catch(e){ return; }
+  if(!r.plan.length){ toast('אין שירים כפולים לאיחוד. הכול כבר מסודר.'); return; }
+  let dl = $('#dlg-msu'); if(!dl){ dl = document.createElement('dialog'); dl.id = 'dlg-msu'; dl.className = 'ms-dlg'; document.body.appendChild(dl); }
+  dl.innerHTML = `<div class="ms-dh"><h3>איחוד שירים לפי שם</h3><button type="button" class="btn ghost small" data-u="x">✕</button></div>
+    <p>אלה השירים שיאוחדו לשיר אחד עם תגיות. <b>${r.plan.filter(x => x.conflict).length}</b> מהם שמורים בגרסאות שונות: נשארת הגרסה הכי מלאה של המילים והאקורדים, והגרסאות האחרות נשמרות בגיבוי.</p>
+    <div class="msu-list">${r.plan.map(x => `<div class="msu-it ${x.conflict ? 'cf' : ''}"><b>${esc(x.name)}</b><span>${esc(x.sources.join(' + '))}</span>${x.conflict ? '<span class="msu-cf">גרסאות שונות</span>' : ''}</div>`).join('')}</div>
+    <p class="hint">שיר שמתויג לסינקופה יופיע בכל ההרכבים.</p>
+    <p class="err" id="msu-err"></p>
+    <div class="row" style="gap:6px"><button type="button" class="btn primary" data-u="go">איחוד ${r.plan.length} שירים</button><button type="button" class="btn ghost" data-u="x">ביטול</button></div>`;
+  dl.onclick = async e => { const b = e.target.closest('[data-u]'); if(!b) return; if(b.dataset.u === 'x') return dl.close(); b.disabled = true; b.textContent = 'מאחד…'; try{ const r2 = await tCall('teacherSongsUnify', {dry:false}, $('#msu-err')); msApply(r2); dl.close(); toast(`אוחדו ${r2.plan.length} שירים`); }catch(err){ b.disabled = false; b.textContent = 'לנסות שוב'; } };
+  dl.showModal();
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('#t-all [data-ms]'); if(!b) return;
+  const a = b.dataset.ms;
+  if(a === 'tags'){ const it = libOf('song').find(i => i.id === b.dataset.id); if(it) msDialog(it); return; }
+  if(a === 'f'){ MS.f = b.dataset.v; return renderTeacherAll(); }
+  if(a === 'unify') return msUnify();
+  if(a === 'new' || a === 'add'){
+    const name = (prompt('שם השיר:') || '').trim(); if(!name) return;
+    const data = {name, sheet:'', loops:[], order:Date.now(), tags:{guitar:true, piano:false, velvet:false, synk:false, allStu:false}};
+    const c = b.closest('.ms-cell'); if(c){ const [gid, k] = c.dataset.cell.split('|'); data.genreId = gid; data.mode = k.slice(0, 3); data.tonic = Number(k.slice(3)); data.key = data.mode === 'maj' ? majName(data.tonic) : minName(data.tonic); }
+    const r = await tCall('teacherSaveContent', {items:[{id:'', kind:'song', data}]}); mergeItems(r.items); T.data.songs = libOf('song'); renderTeacherAll();
+    const it = libOf('song').find(i => i.id === r.items[0].id); if(it) msDialog(it);
+  }
+});
+document.addEventListener('input', e => { if(e.target.matches && e.target.matches('#t-all .ms-q')){ MS.q = e.target.value; const pos = e.target.selectionStart; renderTeacherAll(); const i = $('#t-all .ms-q'); i.focus(); i.setSelectionRange(pos, pos); }
+  if(e.target.matches && e.target.matches('#dlg-ms .ms-stq')){ const q = e.target.value.trim().toLowerCase(); $$('#dlg-ms .ms-st').forEach(l => { l.hidden = q && !l.textContent.toLowerCase().includes(q); }); } });
+/* גרירת שיר לתא אחר: משנה את הטוניקה או הז׳אנר שלו */
+document.addEventListener('dragstart', e => { const s0 = e.target.closest && e.target.closest('#t-all .ms-song'); if(s0){ MS.drag = s0.dataset.id; e.dataTransfer.effectAllowed = 'move'; try{ e.dataTransfer.setData('text/plain', s0.dataset.id); }catch(err){} } });
+document.addEventListener('dragover', e => { const c = MS.drag && e.target.closest && e.target.closest('#t-all .ms-cell'); if(c){ e.preventDefault(); $$('#t-all .ms-cell.over').forEach(x => x !== c && x.classList.remove('over')); c.classList.add('over'); } });
+document.addEventListener('drop', async e => {
+  const c = MS.drag && e.target.closest && e.target.closest('#t-all .ms-cell'); if(!c) return; e.preventDefault();
+  const it = libOf('song').find(i => i.id === MS.drag); MS.drag = null; if(!it) return;
+  const [gid, k] = c.dataset.cell.split('|'), mode = k.slice(0, 3), tonic = Number(k.slice(3));
+  const data = Object.assign({}, it.data, {genreId:gid, mode, tonic, key:mode === 'maj' ? majName(tonic) : minName(tonic)});
+  const r = await tCall('teacherSaveContent', {items:[{id:it.id, kind:'song', data}]}); mergeItems(r.items); renderTeacherAll(); toast(`${it.data.name} → ${data.key}`);
+});
+document.addEventListener('dragend', () => { MS.drag = null; $$('#t-all .ms-cell.over').forEach(x => x.classList.remove('over')); });
+
+/* ===== גלילה ימינה ושמאלה בטבלאות רחבות: פס גלילה צף שזמין מכל מקום, חצים, וגרירה עם העכבר ===== */
+const HS = {el:null, raf:0};
+function hsBar(){
+  let b = $('#hs-bar');
+  if(!b){
+    b = document.createElement('div'); b.id = 'hs-bar'; b.className = 'hs-bar'; b.hidden = true;
+    b.innerHTML = `<button type="button" data-hs="r" aria-label="גלילה ימינה">▶</button><input type="range" min="0" max="1000" value="0" aria-label="גלילה בטבלה"><button type="button" data-hs="l" aria-label="גלילה שמאלה">◀</button>`;
+    document.body.appendChild(b);
+    b.addEventListener('click', e => { const x = e.target.closest('[data-hs]'); if(!x || !HS.el) return; HS.el.scrollBy({left:(x.dataset.hs === 'l' ? -1 : 1) * HS.el.clientWidth * .7, behavior:'smooth'}); });
+    b.querySelector('input').addEventListener('input', e => { const el = HS.el; if(!el) return; const max = el.scrollWidth - el.clientWidth, rtl = getComputedStyle(el).direction === 'rtl'; el.scrollLeft = (rtl ? -1 : 1) * (Number(e.target.value) / 1000) * max; });
+  }
+  return b;
+}
+function hsUpdate(){
+  HS.raf = 0;
+  let best = null, bv = 0;
+  $$('.scroll-x').forEach(el => { if(!el.offsetParent || el.scrollWidth <= el.clientWidth + 8) return; const r = el.getBoundingClientRect(), v = Math.max(0, Math.min(r.bottom, innerHeight) - Math.max(r.top, 0)); if(v > bv){ bv = v; best = el; } });
+  const b = hsBar(); HS.el = bv > 140 ? best : null; b.hidden = !HS.el;
+  if(!HS.el) return;
+  const el = HS.el, max = el.scrollWidth - el.clientWidth, r = el.getBoundingClientRect();
+  b.querySelector('input').value = String(Math.round(Math.abs(el.scrollLeft) / Math.max(1, max) * 1000));
+  b.querySelector('input').style.direction = getComputedStyle(el).direction === 'rtl' ? 'rtl' : 'ltr';
+  b.style.left = Math.max(8, r.left + 12) + 'px'; b.style.width = Math.max(220, Math.min(r.width - 24, 640)) + 'px';
+}
+const hsSoon = () => { if(!HS.raf) HS.raf = requestAnimationFrame(hsUpdate); };
+addEventListener('scroll', hsSoon, {passive:true, capture:true}); addEventListener('resize', hsSoon);
+new MutationObserver(hsSoon).observe(document.documentElement, {childList:true, subtree:true});
+document.addEventListener('pointerdown', e => {
+  if(e.pointerType !== 'mouse' || e.button) return;
+  const el = e.target.closest && e.target.closest('.scroll-x'); if(!el || el.scrollWidth <= el.clientWidth + 8) return;
+  if(e.target.closest('button, a, input, select, textarea, [draggable="true"], [contenteditable], .tt-song, label')) return;
+  const x0 = e.clientX, s0 = el.scrollLeft; let moved = false;
+  const mv = ev => { const dx = ev.clientX - x0; if(!moved && Math.abs(dx) < 5) return; moved = true; el.classList.add('hs-drag'); el.scrollLeft = s0 - dx; };
+  const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); el.classList.remove('hs-drag'); if(moved){ const kill = ev => { ev.stopPropagation(); ev.preventDefault(); }; addEventListener('click', kill, {capture:true, once:true}); setTimeout(() => removeEventListener('click', kill, true), 50); } };
+  addEventListener('pointermove', mv); addEventListener('pointerup', up);
+});
+
 const minName = pc => ['Cm','C#m','Dm','Ebm','Em','Fm','F#m','Gm','G#m','Am','Bbm','Bm'][pc];
 function pnGridData(){ const it = LIB.items.find(i => i.kind === 'pgrid'); return it ? it.data.cells || {} : {}; }
 function pgOld(gid, k, text){
@@ -11406,7 +11749,7 @@ function pnGridSave(){
 
 /* ================== שירים לפסנתר ================== */
 const SUF_QUAL = {'':'maj', m:'min', min:'min', dim:'dim', '°':'dim', aug:'aug', '+':'aug', sus2:'sus2', sus4:'sus4', sus:'sus4', '7':'7', maj7:'maj7', M7:'maj7', 'Δ7':'maj7', m7:'m7', min7:'m7', m7b5:'m7b5', 'ø':'m7b5', dim7:'dim7', '°7':'dim7', '6':'6', m6:'m6', add9:'add9', '9':'9', maj9:'maj9', m9:'m9'};
-const pSongs = () => LIB.items.filter(i => i.kind === 'psong');
+const pSongs = () => LIB.items.filter(i => i.kind === 'psong' && !i.data.hidden);
 function pianoVoicingFor(name){
   const p = parseChord(name); if(!p) return null;
   const root = NOTE_IDX[p.root], qid = SUF_QUAL[p.suf] || (chordQuality(p.suf) === 'm' ? 'min' : chordQuality(p.suf) === 'dim' ? 'dim' : 'maj');
