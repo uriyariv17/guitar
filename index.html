@@ -550,6 +550,56 @@ body.synk #v-youth .sk-who h2{ font-size:clamp(1.7rem, 4vw, 2.4rem); line-height
 @keyframes skRing{ from{ stroke-dashoffset:214; } }
 @keyframes skPulse{ 0%{ box-shadow:0 0 0 0 rgba(232,85,154,.6); } 100%{ box-shadow:0 0 0 18px rgba(232,85,154,0); } }
 @media (prefers-reduced-motion: reduce){ body.synk *, .sk-pass, .sk-pass *{ animation:none !important; transition:none !important; } body.synk .sk-wave polyline{ stroke-dashoffset:0; } }
+/* טבלת תחושות */
+.th-modes{ display:flex; flex-wrap:wrap; gap:6px; align-items:stretch; }
+.th-modes .opt-l{ align-self:center; margin-inline-end:4px; }
+.th-mb{ appearance:none; display:grid; gap:1px; padding:6px 12px; border-radius:12px; border:1px solid var(--line); background:var(--surface); color:var(--ink); cursor:pointer; text-align:center; font:inherit; min-width:82px; }
+.th-mb b{ font-size:.95rem; } .th-mb small{ color:var(--ink-2); font-size:.74rem; white-space:nowrap; }
+.th-mb:hover{ border-color:var(--blue); }
+.th-mb[aria-pressed="true"]{ background:var(--blue); border-color:var(--blue); color:#fff; } .th-mb[aria-pressed="true"] small{ color:rgba(255,255,255,.85); }
+.th-mi{ display:grid; gap:6px; padding:12px 14px; border-radius:14px; border:1px solid color-mix(in srgb, var(--blue) 30%, var(--line)); background:color-mix(in srgb, var(--blue) 5%, var(--surface)); }
+.th-mi p{ margin:0; }
+.th-mi-t{ font-size:1.15rem; }
+.th-mi-note{ padding:6px 10px; border-radius:8px; background:var(--surface-2); }
+.th-mi-edit{ gap:10px; }
+.fl-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:12px; }
+.fl-card{ --fc:#7c3aed; display:grid; gap:10px; align-content:start; padding:12px; border-radius:14px; border:1px solid color-mix(in srgb, var(--fc) 35%, var(--line)); background:linear-gradient(180deg, color-mix(in srgb, var(--fc) 12%, var(--surface)), var(--surface) 70%); transition:opacity .2s, box-shadow .2s, transform .15s; }
+.fl-card.over{ box-shadow:0 0 0 3px color-mix(in srgb, var(--fc) 55%, transparent); transform:translateY(-2px); }
+.fl-card.hit{ box-shadow:0 0 0 2px var(--fc); }
+.fl-card.dim{ opacity:.45; }
+.fl-h{ display:flex; align-items:center; gap:8px; }
+.fl-emo{ font-size:1.6rem; line-height:1; }
+.fl-t{ flex:1; min-width:0; display:grid; appearance:none; border:0; background:none; padding:2px 4px; margin:-2px -4px; text-align:start; cursor:pointer; border-radius:8px; color:inherit; font:inherit; }
+.fl-t:hover{ background:color-mix(in srgb, var(--fc) 12%, transparent); }
+.fl-addd{ opacity:0; } .fl-t:hover .fl-addd{ opacity:.8; }
+.fl-src{ display:grid; gap:8px; padding:12px; border:1px dashed var(--line); border-radius:14px; background:var(--surface-2); }
+.fl-srcl{ display:flex; flex-wrap:wrap; gap:5px; max-height:260px; overflow:auto; padding:2px; }
+.fl-sc{ appearance:none; display:inline-flex; align-items:center; gap:4px; padding:4px 10px; border-radius:999px; border:1px solid var(--line); background:var(--surface); color:var(--ink); font:700 .88rem 'Assistant',Arial,sans-serif; cursor:grab; }
+.fl-sc small{ opacity:.55; font-weight:600; font-size:.72rem; }
+.fl-sc i{ width:7px; height:7px; border-radius:50%; display:inline-block; }
+.fl-sc.has{ border-style:dashed; }
+.fl-sc.on{ border-color:var(--blue); box-shadow:0 0 0 2px color-mix(in srgb, var(--blue) 30%, transparent); }
+.fl-pickbar{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding:8px; border-radius:10px; background:var(--surface); border:1px solid var(--line); }
+.fl-pk{ --fc:#7c3aed; appearance:none; border:1px solid color-mix(in srgb, var(--fc) 45%, var(--line)); background:color-mix(in srgb, var(--fc) 10%, var(--surface)); color:var(--ink); border-radius:999px; padding:4px 10px; font:700 .85rem 'Assistant',Arial,sans-serif; cursor:pointer; }
+.fl-pk.on{ background:var(--fc); color:#fff; }
+.fl-t b{ font-size:1.05rem; color:color-mix(in srgb, var(--fc) 70%, var(--ink)); }
+.fl-t small{ color:var(--ink-2); font-size:.8rem; }
+.fl-ib{ appearance:none; border:1px solid var(--line); background:var(--surface); border-radius:8px; width:30px; height:30px; cursor:pointer; color:var(--ink); }
+.fl-ib:hover{ border-color:var(--fc); }
+.fl-chips{ display:flex; flex-wrap:wrap; gap:5px; min-height:34px; }
+.fl-chip{ display:inline-flex; align-items:center; border-radius:999px; background:color-mix(in srgb, var(--fc) 16%, var(--surface)); border:1px solid color-mix(in srgb, var(--fc) 40%, transparent); cursor:grab; }
+.fl-chip button{ appearance:none; border:0; background:none; cursor:pointer; color:var(--ink); font:700 .9rem 'Assistant',Arial,sans-serif; padding:4px 4px 4px 10px; }
+.fl-chip button.x{ padding:4px 8px 4px 2px; color:var(--ink-2); font-size:.72rem; }
+.fl-chip button.x:hover{ color:var(--red); }
+.fl-chip.hit{ background:var(--fc); } .fl-chip.hit button{ color:#fff; }
+.fl-chip.dragging{ opacity:.35; }
+.fl-empty{ font-size:.82rem; direction:rtl; }
+.fl-add{ font-size:.9rem; }
+.fl-add.bad{ border-color:var(--red); }
+.fl-edit{ display:grid; gap:8px; }
+.fl-colors{ display:flex; flex-wrap:wrap; gap:5px; }
+.fl-col{ width:22px; height:22px; border-radius:50%; border:2px solid transparent; cursor:pointer; }
+.fl-col.on{ border-color:var(--ink); box-shadow:0 0 0 2px var(--surface) inset; }
 .pt-panel{ grid-column:1 / -1; margin-top:4px; padding:10px 12px; border:1px solid color-mix(in srgb, #7c3aed 30%, var(--line)); border-radius:12px; background:color-mix(in srgb, #7c3aed 5%, var(--surface)); display:grid; gap:8px; }
 .pt-h{ display:flex; flex-wrap:wrap; gap:4px 10px; align-items:baseline; }
 .pt-h .muted{ font-size:.8rem; }
@@ -2085,9 +2135,12 @@ body.prog-sel-on .sheet .ch[data-c]{ cursor:crosshair; outline:1px dashed #8b5cf
           <div class="opt"><span class="opt-l">סולם</span><div class="seg" id="th-key" style="direction:ltr"></div></div>
           <div class="opt"><span class="opt-l">סוג</span><div class="seg" id="th-mode"></div></div>
         </div>
+        <div class="th-modes" id="th-modes"></div>
+        <div id="th-modeinfo"></div>
         <div class="key-chords" id="th-chords"></div>
       </div>
       <div class="panel stack" id="th-progs"></div>
+      <div class="panel stack" id="th-feel"></div>
       <div class="panel stack" id="th-degs"></div>
       <div class="info-grid">
         <div class="panel">
@@ -3475,8 +3528,71 @@ const MODE = {
   minor: {iv:[0,2,3,5,7,8,10], q:['m','dim','','m','m','',''], rn:['i','ii°','III','iv','v','VI','VII'],
     progs:[{name:'אפי', d:[0,5,2,6]}, {name:'מינור בסיסי', d:[0,3,4,0]}, {name:'רוק מינורי', d:[0,6,5,6]}, {name:'בלדה', d:[0,5,3,4]}]}
 };
-function useFlats(){ return TH.mode === 'major' ? [5,10,3,8,1].includes(TH.root) : [2,7,0,5,10,3].includes(TH.root); }
+/* ===== מודוסים: כל אחד מתחיל מדרגה אחרת של סולם מז׳ור "מקורי" ===== */
+const MODES = [
+  {id:'ionian', he:'יוני', deg:1, off:0, mood:'המז׳ור הרגיל: בהיר ויציב'},
+  {id:'dorian', he:'דורי', deg:2, off:2, mood:'מינור עם 6 גדולה: מינורי אבל מואר, פאנקי'},
+  {id:'phrygian', he:'פריגי', deg:3, off:4, mood:'מינור עם 2 קטנה: ספרדי, אפל'},
+  {id:'lydian', he:'לידי', deg:4, off:5, mood:'מז׳ור עם 4 מוגבהת (#4): מרחף, חלומי'},
+  {id:'mixolydian', he:'מיקסולידי', deg:5, off:7, mood:'מז׳ור עם 7 קטנה (b7): בלוזי, רוקי'},
+  {id:'aeolian', he:'אאולי', deg:6, off:9, mood:'המינור הטבעי: עצוב, שקט'},
+  {id:'locrian', he:'לוקרי', deg:7, off:11, mood:'2 קטנה ו־5 מוקטנת: לא יציב, מתוח'},
+];
+const MAJ_IV = [0,2,4,5,7,9,11], FLAT_MAJ = [5,10,3,8,1];
+const modeOf = id => MODES.find(m => m.id === id);
+const modeIv = m => MAJ_IV.map((_, i) => (MAJ_IV[(i + m.deg - 1) % 7] - m.off + 12) % 12);
+const modeFlat = (m, root) => FLAT_MAJ.includes((root - m.off + 12) % 12);
+/* ההגדרות שלי לכל מודוס: שם, ביחס לאיזה סולם להסביר (מז׳ור או מינור טבעי), והערה */
+function modeSet(){
+  let d = null;
+  if(T.data){ const it = libOf('prog').find(i => i.data.sys === 'modes'); if(it) d = it.data; }
+  else { try{ d = JSON.parse(localStorage.getItem('pritah.modes') || 'null'); }catch(e){} }
+  return d && d.m ? d : {sys:'modes', m:{}};
+}
+function modeSave(d){ d.sys = 'modes'; if(T.data) saveSysQuiet(JSON.parse(JSON.stringify(d))); else { try{ localStorage.setItem('pritah.modes', JSON.stringify(d)); }catch(e){} } renderTheory(); }
+const SEMI_TXT = ['', 'חצי טון', 'טון', 'טון וחצי', 'שני טונים', 'שני טונים וחצי', 'שלושה טונים', 'שלושה טונים וחצי', 'ארבעה טונים', 'ארבעה טונים וחצי', 'חמישה טונים', 'חמישה טונים וחצי'];
+function modeRel(m, root){
+  const cfg = modeSet().m[m.id] || {}, names = modeFlat(m, root) ? NOTES_FLAT : NOTES, maj = (root - m.off + 12) % 12;
+  if(cfg.ref === 'minor'){ const mn = (maj + 9) % 12; return {cfg, ref:'minor', deg:((m.deg - 6 + 7) % 7) + 1, parent:names[mn] + ' מינור', parentShort:names[mn] + 'm', dist:(root - mn + 12) % 12, names}; }
+  return {cfg, ref:'major', deg:m.deg, parent:names[maj] + ' מז׳ור', parentShort:names[maj], dist:m.off, names};
+}
+function modesHTML(){
+  return MODES.map(m => { const r = modeRel(m, TH.root), nm = r.cfg.name || m.he; return `<button type="button" class="th-mb" data-mode="${m.id}" aria-pressed="${TH.modal === m.id}"><b>${esc(nm)}</b><small>דרגה ${r.deg} של <bdi dir="ltr">${esc(r.parentShort)}</bdi></small></button>`; }).join('');
+}
+function modeInfoHTML(){
+  const m = modeOf(TH.modal); if(!m) return '';
+  const r = modeRel(m, TH.root), nm = r.cfg.name || m.he, root = r.names[TH.root];
+  const notes = modeIv(m).map(iv => r.names[(TH.root + iv) % 12]);
+  const d = r.dist, dist = d === 0 ? `${root} הוא בדיוק הטוניקה שלו` : `${root} נמצא ${SEMI_TXT[d]} מעל ${r.parent.split(' ')[0]}${d > 6 ? ` (כלומר ${SEMI_TXT[12 - d]} מתחתיו)` : ''}`;
+  if(TH.modeEdit) return `<div class="th-mi th-mi-edit">
+    <b>עריכת ההסבר של המודוס ${esc(m.he)}</b>
+    <label class="field">שם להצגה<input id="me-name" maxlength="30" value="${esc(r.cfg.name || '')}" placeholder="${esc(m.he)}"></label>
+    <div class="opt"><span class="opt-l">להסביר ביחס ל</span><div class="seg" id="me-ref"><button type="button" data-v="major" aria-pressed="${r.ref === 'major'}">סולם המז׳ור (ברירת מחדל)</button><button type="button" data-v="minor" aria-pressed="${r.ref === 'minor'}">המינור הטבעי</button></div></div>
+    <label class="field">ההסבר שלי <small>(לא חובה. אפשר לכתוב {שורש} ו{מקור} והם יתחלפו לפי הסולם)</small><textarea id="me-note" rows="2" maxlength="300" placeholder="למשל: הצליל שנותן את הצבע הוא ה־6 הגדולה">${esc(r.cfg.note || '')}</textarea></label>
+    <div class="row" style="gap:6px"><button type="button" class="btn small primary" data-me="save">שמירה</button><button type="button" class="btn small ghost" data-me="cancel">ביטול</button><button type="button" class="btn small ghost" data-me="reset" style="margin-inline-start:auto">חזרה להגדרה הרגילה</button></div>
+  </div>`;
+  const note = String(r.cfg.note || '').replace(/\{שורש\}/g, root).replace(/\{מקור\}/g, r.parent);
+  return `<div class="th-mi">
+    <div class="spread"><b class="th-mi-t"><bdi dir="ltr">${esc(root)}</bdi> ${esc(nm)}</b><button type="button" class="btn small ghost" data-me="edit" title="לשנות את ההגדרה וההסבר של המודוס">✏️ עריכה</button></div>
+    <p>מתחיל מ<b>הדרגה ה־${r.deg}</b> של <b><bdi>${esc(r.parent)}</bdi></b>, ויש בו <b>אותם צלילים בדיוק</b> כמו ב־${esc(r.parent)}. ${esc(dist)}.</p>
+    <p class="muted">${esc(m.mood)}</p>
+    ${note ? `<p class="th-mi-note">📝 ${esc(note)}</p>` : ''}
+    <div class="chips" dir="ltr">${notes.map((n, i) => `<span class="chip ${i === 0 ? 'ok' : ''}">${esc(n)}</span>`).join('')}</div>
+  </div>`;
+}
+function useFlats(){ if(TH.modal){ const m = modeOf(TH.modal); if(m) return modeFlat(m, TH.root); } return TH.mode === 'major' ? [5,10,3,8,1].includes(TH.root) : [2,7,0,5,10,3].includes(TH.root); }
 function diatonic(){
+  const mm = TH.modal && modeOf(TH.modal);
+  if(mm){
+    const iv = modeIv(mm), names = useFlats() ? NOTES_FLAT : NOTES, RN = ['I','II','III','IV','V','VI','VII'];
+    return iv.map((x, i) => {
+      const th = (iv[(i + 2) % 7] - x + 12) % 12, fi = (iv[(i + 4) % 7] - x + 12) % 12;
+      const q = th === 4 && fi === 7 ? '' : th === 3 && fi === 7 ? 'm' : th === 3 && fi === 6 ? 'dim' : 'aug';
+      const acc = x - MAJ_IV[i], pc = (TH.root + x) % 12;
+      const rn = (acc < 0 ? 'b' : acc > 0 ? '#' : '') + (q === 'm' || q === 'dim' ? RN[i].toLowerCase() : RN[i]) + (q === 'dim' ? '°' : q === 'aug' ? '+' : '');
+      return {pc, q, name:names[pc] + q, rn};
+    });
+  }
   const M = MODE[TH.mode], names = useFlats() ? NOTES_FLAT : NOTES;
   return M.iv.map((iv, i) => { const pc = (TH.root + iv) % 12; return {pc, q: M.q[i], name: names[pc] + M.q[i], rn: M.rn[i]}; });
 }
@@ -4858,14 +4974,144 @@ document.addEventListener('input', e => { if(e.target.closest('#th-progs')) onPr
 function renderTheory(){
   const names = TH.mode === 'major' ? NOTES : NOTES;
   $('#th-key').innerHTML = [...Array(12).keys()].map(p => {
-    const flat = TH.mode === 'major' ? [5,10,3,8,1].includes(p) : [2,7,0,5,10,3].includes(p);
-    return `<button data-v="${p}" aria-pressed="${p === TH.root}">${(flat ? NOTES_FLAT : names)[p]}${TH.mode === 'minor' ? 'm' : ''}</button>`;
+    const mm = TH.modal && modeOf(TH.modal);
+    const flat = mm ? modeFlat(mm, p) : TH.mode === 'major' ? [5,10,3,8,1].includes(p) : [2,7,0,5,10,3].includes(p);
+    return `<button data-v="${p}" aria-pressed="${p === TH.root}">${(flat ? NOTES_FLAT : names)[p]}${!mm && TH.mode === 'minor' ? 'm' : ''}</button>`;
   }).join('');
-  $$('#th-mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === TH.mode));
+  $$('#th-mode button').forEach(b => b.setAttribute('aria-pressed', !TH.modal && b.dataset.v === TH.mode));
+  $('#th-modes').innerHTML = `<span class="opt-l">מודוסים</span>${modesHTML()}`;
+  $('#th-modeinfo').innerHTML = modeInfoHTML();
   const chords = diatonic();
   $('#th-chords').innerHTML = chords.map((c, i) => `<button class="kc" data-i="${i}" aria-label="אקורד ${esc(c.name)}"><small>${c.rn}</small><b>${esc(c.name)}</b></button>`).join('');
-  renderProgLib(); renderDegLib();
+  renderProgLib(); renderDegLib(); FEEL.cache = null; renderFeel();
 }
+
+/* ===== 🎨 טבלת תחושות: סיווג אקורדים לפי התחושה שלהם ===== */
+const FEEL_COLORS = ['#f59e0b','#3b82f6','#a855f7','#ec4899','#64748b','#ef4444','#7c3aed','#0ea5e9','#10b981','#f97316','#84cc16','#06b6d4'];
+const FEEL_SEED = [
+  ['☀️','שמח ובהיר','אור, פתיחות, חיוך',['C','C6','Cadd9','G','D']],
+  ['🌧️','עצוב','כבד, שקט, פנימי',['Cm','Am','Em','Cm7']],
+  ['💭','חלומי','מרחף, רך, קולנועי',['Cmaj7','Cmaj9','Cadd9','Fmaj7']],
+  ['❤️','רומנטי','חם, עוטף, אינטימי',['Cmaj7','Am7','C6','Dm9']],
+  ['🌙','מלנכולי','געגוע, מתוק־מר',['Cm7','Am9','Cm6','Fm']],
+  ['⚡','מתח','רוצה להיפתר, דוחף קדימה',['G7','Bdim','C7b9','E7']],
+  ['🔮','מסתורי','מוזר, לא צפוי, אפלולי',['Caug','Cmmaj7','Bm7b5','Ebdim7']],
+  ['🎷','בלוזי וג׳אזי','מלוכלך, עשיר, שובב',['C7','C9','C13','C7#9']],
+  ['🌫️','פתוח ומרחף','בלי מז׳ור או מינור, תלוי באוויר',['Csus2','Csus4','C5','Dsus4']],
+];
+const FEEL = {q:'', drag:null, edit:null};
+function feelData(){
+  let d = null;
+  if(T.data){ const it = libOf('prog').find(i => i.data.sys === 'feel'); if(it) d = it.data; }
+  else { try{ d = JSON.parse(localStorage.getItem('pritah.feel') || 'null'); }catch(e){} }
+  if(!d || !Array.isArray(d.feelings)) d = {sys:'feel', feelings:FEEL_SEED.map(([emoji, name, desc, chords], i) => ({id:'f' + i, emoji, name, desc, color:FEEL_COLORS[i % FEEL_COLORS.length], chords:chords.filter(c => parseChord(c)).map(name => ({name}))}))};
+  return d;
+}
+function feelSave(d){
+  d.sys = 'feel';
+  if(T.data) saveSysQuiet(JSON.parse(JSON.stringify(d)));
+  else { try{ localStorage.setItem('pritah.feel', JSON.stringify(d)); }catch(e){} }
+  FEEL.cache = d; renderFeel();
+}
+function renderFeel(){
+  const box = $('#th-feel'); if(!box) return;
+  const d = FEEL.cache || feelData(); FEEL.cache = d;
+  const q = FEEL.q.trim().toLowerCase();
+  const hit = c => q && c.name.toLowerCase() === q;
+  const nHits = q ? d.feelings.filter(f => f.chords.some(hit)).length : 0;
+  box.innerHTML = `<div class="spread"><h3>🎨 טבלת תחושות</h3><div class="row" style="gap:6px"><button class="btn small ${FEEL.src ? 'primary' : ''}" data-fl="src">🎵 אקורדים מהשירים שלי</button><button class="btn small" data-fl="new">+ תחושה חדשה</button></div></div>
+    ${FEEL.src ? feelSrcHTML(d) : ''}
+    <p class="muted" style="margin:0">לכל תחושה, האקורדים שיוצרים אותה. לחיצה על אקורד משמיעה אותו, ▶ משמיע את כל האקורדים של התחושה. גוררים אקורד כדי להעביר אותו לתחושה אחרת, או עם Ctrl כדי להעתיק. אותו אקורד יכול להופיע בכמה תחושות.${T.data ? '' : ' <b>נשמר במכשיר הזה</b> (כמורה מחובר זה נשמר בשרת).'}</p>
+    <div class="row"><input class="fl-q" type="search" dir="ltr" placeholder="איזו תחושה יש לאקורד? למשל Cmaj7" value="${esc(FEEL.q)}" style="max-width:300px" aria-label="חיפוש אקורד בטבלה">${q ? `<span class="muted">${nHits ? `נמצא ב־${nHits} תחושות` : 'עוד לא סווג. אפשר להוסיף אותו לתחושה'}</span>` : ''}</div>
+    <div class="fl-grid">${d.feelings.map(f => `<section class="fl-card ${q && f.chords.some(hit) ? 'hit' : ''} ${q && !f.chords.some(hit) ? 'dim' : ''}" data-fid="${esc(f.id)}" style="--fc:${esc(f.color || '#7c3aed')}">
+      ${FEEL.edit === f.id ? `<div class="fl-edit"><div class="row" style="gap:6px"><input class="fl-e-emoji" value="${esc(f.emoji || '')}" maxlength="4" style="width:56px;text-align:center" aria-label="אימוג׳י"><input class="fl-e-name" value="${esc(f.name)}" maxlength="30" style="flex:1" aria-label="שם התחושה"></div>
+        <input class="fl-e-desc" value="${esc(f.desc || '')}" maxlength="80" placeholder="תיאור קצר (לא חובה)" aria-label="תיאור">
+        <div class="fl-colors">${FEEL_COLORS.map(c => `<button type="button" class="fl-col ${c === f.color ? 'on' : ''}" data-fl="color" data-c="${c}" style="background:${c}" aria-label="צבע"></button>`).join('')}</div>
+        <div class="row" style="gap:6px"><button class="btn small primary" data-fl="save">שמירה</button><button class="btn small ghost" data-fl="cancel">ביטול</button><button class="btn small ghost danger" data-fl="del" style="margin-inline-start:auto">מחיקת התחושה</button></div></div>`
+      : `<div class="fl-h"><span class="fl-emo">${esc(f.emoji || '🎵')}</span><button type="button" class="fl-t" data-fl="edit" title="לחיצה לעריכת התחושה"><b>${esc(f.name)}</b>${f.desc ? `<small>${esc(f.desc)}</small>` : '<small class="fl-addd">+ תיאור</small>'}</button>
+        <button type="button" class="fl-ib" data-fl="play" title="להשמיע את כל האקורדים" aria-label="השמעה">▶</button><button type="button" class="fl-ib" data-fl="edit" title="עריכת השם, האימוג׳י, התיאור והצבע" aria-label="עריכה">✏️</button></div>`}
+      <div class="fl-chips" dir="ltr">${f.chords.map((c, i) => `<span class="fl-chip ${hit(c) ? 'hit' : ''}" draggable="true" data-ci="${i}"><button type="button" data-fl="hear" title="השמעה">${esc(c.name)}</button><button type="button" class="x" data-fl="rm" aria-label="הסרת ${esc(c.name)}">✕</button></span>`).join('') || '<span class="muted fl-empty">גררו לכאן אקורד או הוסיפו למטה</span>'}</div>
+      <input class="fl-add" dir="ltr" maxlength="14" placeholder="+ אקורד (Enter)" aria-label="הוספת אקורד ל${esc(f.name)}">
+    </section>`).join('')}</div>`;
+}
+/* שאיבת אקורדים מכל השירים באפליקציה (השירים שלי, פסנתר, VELVET, סינקופה) */
+function feelAllSongs(){
+  const out = [];
+  if(T.data){ libOf('song').forEach(i => out.push({src:'השירים שלי', name:i.data.name, sheet:i.data.sheet})); pSongs().forEach(i => out.push({src:'פסנתר', name:i.data.name, sheet:i.data.sheet})); }
+  if(B.member) (B.items || []).filter(i => i.kind === 'bsong').forEach(i => out.push({src:'VELVET', name:i.data.name, sheet:i.data.sheet}));
+  if(Y.me) (Y.items || []).filter(i => i.kind === 'song').forEach(i => out.push({src:'סינקופה', name:i.data.name, sheet:i.data.sheet}));
+  return out.filter(x => String(x.sheet || '').trim());
+}
+function feelSrcHTML(d){
+  const songs = feelAllSongs(), map = new Map();
+  songs.forEach(sg => new Set(sheetChordNames(sg.sheet)).forEach(n => { if(!parseChord(n)) return; const e = map.get(n) || {n, songs:[]}; e.songs.push(sg.src + ': ' + sg.name); map.set(n, e); }));
+  const inF = n => d.feelings.filter(f => f.chords.some(c => c.name === n));
+  const fq = String(FEEL.sq || '').trim().toLowerCase();
+  let list = [...map.values()].sort((a, b) => b.songs.length - a.songs.length || a.n.localeCompare(b.n));
+  if(FEEL.onlyNew) list = list.filter(e => !inF(e.n).length);
+  if(fq) list = list.filter(e => (e.n + ' ' + e.songs.join(' ')).toLowerCase().includes(fq));
+  const pick = FEEL.pick && map.get(FEEL.pick);
+  const srcs = [...new Set(songs.map(x => x.src))];
+  return `<div class="fl-src">
+    <div class="row" style="gap:8px"><b>🎵 ${map.size} אקורדים שונים ב־${songs.length} שירים</b><span class="muted">(${srcs.join(', ') || 'אין שירים זמינים: צריך להיות מחובר כמורה, ל־VELVET או לסינקופה'})</span></div>
+    <div class="row" style="gap:8px"><input type="search" class="fl-sq" dir="auto" placeholder="חיפוש אקורד או שיר" value="${esc(FEEL.sq || '')}" style="max-width:220px" aria-label="חיפוש אקורד או שיר"><label class="chk"><input type="checkbox" data-fl="onlynew" ${FEEL.onlyNew ? 'checked' : ''}> רק כאלה שעוד לא סיווגתי</label></div>
+    <p class="hint" style="margin:0">לוחצים על אקורד כדי לבחור לאיזו תחושה להכניס אותו, או גוררים אותו ישר לכרטיס של התחושה.</p>
+    ${pick ? `<div class="fl-pickbar"><span>להכניס את <b dir="ltr">${esc(pick.n)}</b> ל:</span>${d.feelings.map(f => { const has = f.chords.some(c => c.name === pick.n); return `<button type="button" class="fl-pk ${has ? 'on' : ''}" data-fl="put" data-fid="${esc(f.id)}" style="--fc:${esc(f.color)}">${esc(f.emoji || '')} ${esc(f.name)}${has ? ' ✓' : ''}</button>`; }).join('')}<button type="button" class="lnk" data-fl="unpick">סגירה</button></div>` : ''}
+    <div class="fl-srcl" dir="ltr">${list.slice(0, 300).map(e => { const fs = inF(e.n); return `<button type="button" class="fl-sc ${fs.length ? 'has' : ''} ${FEEL.pick === e.n ? 'on' : ''}" draggable="true" data-fl="pick" data-n="${esc(e.n)}" title="${esc(e.songs.slice(0, 12).join('\n'))}${e.songs.length > 12 ? '\n…' : ''}${fs.length ? '\n\nבתחושות: ' + esc(fs.map(f => f.name).join(', ')) : ''}">${esc(e.n)}<small>×${e.songs.length}</small>${fs.map(f => `<i style="background:${esc(f.color)}"></i>`).join('')}</button>`; }).join('') || '<span class="muted" dir="rtl">אין אקורדים שמתאימים</span>'}</div>
+  </div>`;
+}
+function feelFind(el){ const card = el.closest('[data-fid]'), d = FEEL.cache || feelData(); return {d, card, f:card ? d.feelings.find(x => x.id === card.dataset.fid) : null}; }
+(function(){
+  const box = () => $('#th-feel');
+  document.addEventListener('click', e => {
+    const b = e.target.closest('#th-feel [data-fl]'); if(!b) return;
+    const {d, f, card} = feelFind(b), a = b.dataset.fl;
+    if(a === 'new'){ const id = 'f' + Date.now().toString(36); d.feelings.push({id, emoji:'🎵', name:'תחושה חדשה', desc:'', color:FEEL_COLORS[d.feelings.length % FEEL_COLORS.length], chords:[]}); FEEL.edit = id; renderFeel(); const i = $(`#th-feel [data-fid="${id}"] .fl-e-name`); if(i){ i.scrollIntoView({block:'center', behavior:'smooth'}); i.select(); } return feelSave(d); }
+    if(a === 'src'){ FEEL.src = !FEEL.src; return renderFeel(); }
+    if(a === 'pick'){ FEEL.pick = FEEL.pick === b.dataset.n ? null : b.dataset.n; if(FEEL.pick) playChordName(FEEL.pick); return renderFeel(); }
+    if(a === 'unpick'){ FEEL.pick = null; return renderFeel(); }
+    if(a === 'put'){ const t = d.feelings.find(x => x.id === b.dataset.fid), n = FEEL.pick; if(!t || !n) return; const i = t.chords.findIndex(c => c.name === n); if(i >= 0) t.chords.splice(i, 1); else t.chords.push({name:n}); return feelSave(d); }
+    if(!f) return;
+    if(a === 'hear'){ const c = f.chords[+b.closest('.fl-chip').dataset.ci]; if(c) playChordName(c.name); return; }
+    if(a === 'play'){ f.chords.forEach((c, i) => setTimeout(() => playChordName(c.name), i * 1100)); return; }
+    if(a === 'rm'){ f.chords.splice(+b.closest('.fl-chip').dataset.ci, 1); return feelSave(d); }
+    if(a === 'edit'){ FEEL.edit = f.id; FEEL.col = f.color; renderFeel(); return; }
+    if(a === 'cancel'){ FEEL.edit = null; renderFeel(); return; }
+    if(a === 'color'){ FEEL.col = b.dataset.c; card.querySelectorAll('.fl-col').forEach(x => x.classList.toggle('on', x === b)); card.style.setProperty('--fc', b.dataset.c); return; }
+    if(a === 'save'){ f.emoji = card.querySelector('.fl-e-emoji').value.trim() || '🎵'; f.name = card.querySelector('.fl-e-name').value.trim() || f.name; f.desc = card.querySelector('.fl-e-desc').value.trim(); if(FEEL.col) f.color = FEEL.col; FEEL.edit = null; FEEL.col = null; return feelSave(d); }
+    if(a === 'del'){ if(!confirm(`למחוק את התחושה "${f.name}" עם ${f.chords.length} האקורדים שבה?`)) return; d.feelings = d.feelings.filter(x => x !== f); FEEL.edit = null; return feelSave(d); }
+  });
+  document.addEventListener('keydown', e => {
+    if(!e.target.matches) return;
+    if(e.target.matches('#th-feel .fl-add') && e.key === 'Enter'){
+      e.preventDefault(); const {d, f} = feelFind(e.target), v = e.target.value.trim().replace(/^./, x => x.toUpperCase());
+      if(!f || !v) return; if(!parseChord(v)){ e.target.classList.add('bad'); toast('לא מזהה את האקורד "' + v + '"'); return; }
+      if(f.chords.some(c => c.name === v)){ toast(v + ' כבר נמצא ב"' + f.name + '"'); return; }
+      f.chords.push({name:v}); playChordName(v); feelSave(d);
+      requestAnimationFrame(() => { const i = $(`#th-feel [data-fid="${f.id}"] .fl-add`); if(i) i.focus(); });
+    }
+    if(e.target.matches('#th-feel .fl-edit input') && e.key === 'Enter'){ e.preventDefault(); const s0 = e.target.closest('.fl-card').querySelector('[data-fl="save"]'); if(s0) s0.click(); }
+  });
+  document.addEventListener('change', e => { if(e.target.matches && e.target.matches('#th-feel [data-fl="onlynew"]')){ FEEL.onlyNew = e.target.checked; renderFeel(); } });
+  document.addEventListener('input', e => {
+    if(e.target.matches && e.target.matches('#th-feel .fl-sq')){ FEEL.sq = e.target.value; const pos = e.target.selectionStart; renderFeel(); const i = $('#th-feel .fl-sq'); i.focus(); i.setSelectionRange(pos, pos); return; }
+    if(e.target.matches && e.target.matches('#th-feel .fl-q')){ FEEL.q = e.target.value; const pos = e.target.selectionStart; renderFeel(); const i = $('#th-feel .fl-q'); i.focus(); i.setSelectionRange(pos, pos); }
+    if(e.target.matches && e.target.matches('#th-feel .fl-add')) e.target.classList.remove('bad');
+  });
+  document.addEventListener('dragstart', e => { const sc = e.target.closest && e.target.closest('#th-feel .fl-sc'); if(sc){ FEEL.drag = {ext:sc.dataset.n}; e.dataTransfer.effectAllowed = 'copy'; try{ e.dataTransfer.setData('text/plain', sc.dataset.n); }catch(err){} return; } const ch = e.target.closest && e.target.closest('#th-feel .fl-chip'); if(!ch) return; const {f} = feelFind(ch); FEEL.drag = {fid:f.id, ci:+ch.dataset.ci}; e.dataTransfer.effectAllowed = 'copyMove'; try{ e.dataTransfer.setData('text/plain', f.chords[+ch.dataset.ci].name); }catch(err){} ch.classList.add('dragging'); });
+  document.addEventListener('dragend', () => { $$('#th-feel .dragging, #th-feel .over').forEach(x => x.classList.remove('dragging', 'over')); });
+  document.addEventListener('dragover', e => { const card = e.target.closest && e.target.closest('#th-feel .fl-card'); if(!card || !FEEL.drag) return; e.preventDefault(); e.dataTransfer.dropEffect = e.ctrlKey || e.altKey ? 'copy' : 'move'; $$('#th-feel .over').forEach(x => x !== card && x.classList.remove('over')); card.classList.add('over'); });
+  document.addEventListener('drop', e => {
+    const card = e.target.closest && e.target.closest('#th-feel .fl-card'); if(!card || !FEEL.drag) return; e.preventDefault();
+    if(FEEL.drag.ext){ const d0 = FEEL.cache || feelData(), to0 = d0.feelings.find(x => x.id === card.dataset.fid), n0 = FEEL.drag.ext; FEEL.drag = null; if(to0 && !to0.chords.some(x => x.name === n0)){ to0.chords.push({name:n0}); feelSave(d0); toast(`${n0} → ${to0.emoji || ''} ${to0.name}`); } return; }
+    const d = FEEL.cache || feelData(), from = d.feelings.find(x => x.id === FEEL.drag.fid), to = d.feelings.find(x => x.id === card.dataset.fid), c = from && from.chords[FEEL.drag.ci]; FEEL.drag = null;
+    if(!c || !to || from === to) return renderFeel();
+    if(!to.chords.some(x => x.name === c.name)) to.chords.push({name:c.name});
+    if(!(e.ctrlKey || e.altKey)) from.chords.splice(from.chords.indexOf(c), 1);
+    feelSave(d); toast(`${c.name} → ${to.emoji || ''} ${to.name}`);
+  });
+})();
+
 let progTimers = [];
 function playProg(k){
   progTimers.forEach(clearTimeout); progTimers = [];
@@ -7569,7 +7815,8 @@ function renderSetlist(){
   let h = `<div class="spread" style="margin-bottom:12px"><div><h2>הסטליסט</h2><p class="muted">${songs.length} שירים${total ? `, בערך ${fmtDur(total)} דקות` : ''}</p></div><button class="btn small" data-act="booklet">חוברת תפקידים (PDF)</button>
     ${pool.length ? `<select id="sl-add" style="max-width:260px" aria-label="הוספת שיר לסטליסט"><option value="">הוספת שיר לסטליסט…</option>${pool.map(s => `<option value="${esc(s.id)}">${esc(s.data.name)}</option>`).join('')}</select>` : ''}</div>`;
   h += ptSummaryHTML('b');
-  h += songs.length ? `<ol class="setlist">${songs.map((s, i) => {
+  if(songs.length > 3) h += `<div class="row ss-row" style="margin-bottom:10px">${ssBox('sl', 'חיפוש שיר בסטליסט')}<span class="muted ss-count" data-ss="sl"></span></div>`;
+  h += songs.length ? `<ol class="setlist" data-ss-scope="sl" data-ss-items=".setlist > li">${songs.map((s, i) => {
     const n = visibleNotes(s.id).length, k = bandKey(s, Number(s.data.shift) || 0);
     return `<li data-id="${esc(s.id)}" class="${ptSongDone('b', s.id) ? 'pt-green' : ''}">
       <span class="sl-num">${i + 1}</span>
@@ -9537,7 +9784,8 @@ function yRehView(){
     ${d.agenda ? `<div class="sub-panel" style="margin-top:14px"><h3>מה עושים בחזרה</h3><p style="white-space:pre-line">${linkifyAnswer(d.agenda)}</p></div>` : ''}
     <div class="sub-panel" style="margin-top:14px">
       <div class="spread"><h3>סדר השירים</h3><span class="muted">${songs.length ? `עברנו על ${songs.filter(s => done[s.id]).length} מתוך ${songs.length}` : ''}</span></div>
-      ${songs.length ? `<ol class="setlist">${songs.map((s, i) => `<li><span class="sl-num">${i + 1}</span><button class="sl-name" data-act="open-song" data-id="${esc(s.id)}"><b>${esc(s.data.name)}</b></button><span></span>
+      ${songs.length > 3 ? `<div class="row ss-row" style="margin:6px 0 8px">${ssBox('yrs', 'חיפוש שיר בחזרה')}<span class="muted ss-count" data-ss="yrs"></span></div>` : ''}
+      ${songs.length ? `<ol class="setlist" data-ss-scope="yrs" data-ss-items=".setlist > li">${songs.map((s, i) => `<li><span class="sl-num">${i + 1}</span><button class="sl-name" data-act="open-song" data-id="${esc(s.id)}"><b>${esc(s.data.name)}</b></button><span></span>
         <span class="sl-acts">${yStaff() ? `<label class="row" style="gap:6px;font-weight:600"><input type="checkbox" data-act="song-done" data-id="${esc(s.id)}" ${done[s.id] ? 'checked' : ''}> עברנו</label>` : (done[s.id] ? '<span class="chip ok">עברנו</span>' : '')}</span></li>`).join('')}</ol>` : '<p class="muted">לא נבחרו שירים לחזרה.</p>'}
     </div>
     <div class="sub-panel" style="margin-top:14px">
@@ -13342,13 +13590,15 @@ function renderProblems(){
   const songs = [...bySong.keys()].sort((a, b) => { const ia = order.indexOf(a), ib = order.indexOf(b); return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib) || String(bGet(a).data.name).localeCompare(String(bGet(b).data.name)); });
   $('#vb-main').innerHTML = `<div class="spread"><h2>⚠️ קטעים בעייתיים</h2><label class="chk"><input type="checkbox" id="pb-all" ${showAll ? 'checked' : ''}> להציג גם קטעים שנפתרו</label></div>
     <p class="muted" style="margin:4px 0 14px">מסמנים קטע בעייתי בתוך שיר: לוחצים על מילה (או מסמנים כמה) ובוחרים "⚠️ בעייתי". כאן רואים את כולם במקום אחד, לפי סדר הסטליסט.</p>
+    ${songs.length > 2 ? `<div class="row ss-row" style="margin-bottom:10px">${ssBox('pb', 'חיפוש שיר')}<span class="muted ss-count" data-ss="pb"></span></div>` : ''}
+    <div data-ss-scope="pb" data-ss-items=".pb-song">
     ${songs.length ? songs.map(id => { const s = bGet(id), ns = bySong.get(id).sort((a, b) => (a.data.line - b.data.line) || ((a.data.pos || 0) - (b.data.pos || 0))); return `<section class="pb-song"><div class="spread"><h3>${esc(s.data.name)} <small class="muted">${ns.filter(n => !n.data.resolved).length} פתוחים</small></h3><button class="btn small ghost" data-pb="song" data-sid="${esc(id)}">לשיר</button></div>
       ${ns.map(n => { const d = n.data, sec = probSection(s.data.sheet, d.line), mine = n.authorId === B.member.id; return `<div class="pb-item${d.resolved ? ' done' : ''}" data-nid="${esc(n.id)}">
         <div class="pb-q" dir="auto">${sec ? `<span class="chip">${esc(sec)}</span> ` : ''}${probQuote(n)}</div>
         ${d.text ? `<div class="pb-t">${esc(d.text)}</div>` : ''}
         <div class="pb-m"><span class="muted">${esc(memberName(n.authorId))} · ${fmtDate(d.createdAt)}${d.resolved ? ` · נפתר${d.resolvedBy ? ' על ידי ' + esc(memberName(d.resolvedBy)) : ''}` : ''}</span>
           <span class="row" style="gap:6px"><button class="btn small" data-pb="open">פתיחה במקום</button>${d.resolved ? '<button class="btn small ghost" data-pb="reopen">↩ עדיין בעייתי</button>' : '<button class="btn small primary" data-pb="done">✓ נפתר</button>'}${mine ? '<button class="btn small ghost danger" data-pb="del" title="מחיקה">🗑</button>' : ''}</span></div>
-      </div>`; }).join('')}</section>`; }).join('') : `<p class="empty">${showAll ? 'אין קטעים בעייתיים.' : 'אין קטעים בעייתיים פתוחים. 🎉'}</p>`}`;
+      </div>`; }).join('')}</section>`; }).join('') : `<p class="empty">${showAll ? 'אין קטעים בעייתיים.' : 'אין קטעים בעייתיים פתוחים. 🎉'}</p>`}</div>`;
 }
 function probResolve(n, on){
   bSave([{id:n.id, kind:'note', data:Object.assign({}, n.data, on ? {resolved:true, resolvedBy:B.member.id, resolvedAt:new Date().toISOString()} : {resolved:false, resolvedBy:'', resolvedAt:''})}]);
@@ -14474,7 +14724,17 @@ function init(){
 
   // תיאוריה
   $('#th-mode').innerHTML = `<button data-v="major">מז׳ור</button><button data-v="minor">מינור</button>`;
-  $('#th-mode').addEventListener('click', e => { const b = e.target.closest('button'); if(b){ TH.mode = b.dataset.v; renderTheory(); } });
+  $('#th-mode').addEventListener('click', e => { const b = e.target.closest('button'); if(b){ TH.mode = b.dataset.v; TH.modal = null; TH.modeEdit = false; renderTheory(); } });
+  $('#th-modes').addEventListener('click', e => { const b = e.target.closest('[data-mode]'); if(!b) return; const m = modeOf(b.dataset.mode); TH.modal = TH.modal === m.id ? null : m.id; TH.modeEdit = false; TH.mode = ['ionian', 'lydian', 'mixolydian'].includes(m.id) ? 'major' : 'minor'; renderTheory(); });
+  $('#th-modeinfo').addEventListener('click', e => {
+    const b = e.target.closest('[data-me], #me-ref button'); if(!b) return;
+    if(b.closest('#me-ref')){ $$('#me-ref button').forEach(x => x.setAttribute('aria-pressed', x === b)); return; }
+    const a = b.dataset.me, d = modeSet();
+    if(a === 'edit'){ TH.modeEdit = true; return renderTheory(); }
+    if(a === 'cancel'){ TH.modeEdit = false; return renderTheory(); }
+    if(a === 'reset'){ delete d.m[TH.modal]; TH.modeEdit = false; return modeSave(d); }
+    if(a === 'save'){ const ref = ($('#me-ref [aria-pressed="true"]') || {}).dataset || {}; d.m[TH.modal] = {name:$('#me-name').value.trim(), ref:ref.v === 'minor' ? 'minor' : 'major', note:$('#me-note').value.trim()}; TH.modeEdit = false; toast('ההגדרה של המודוס נשמרה'); return modeSave(d); }
+  });
   $('#th-key').addEventListener('click', e => { const b = e.target.closest('button'); if(b){ TH.root = Number(b.dataset.v); renderTheory(); } });
   $('#th-chords').addEventListener('click', e => { const b = e.target.closest('.kc'); if(!b) return; playChord(diatonic()[Number(b.dataset.i)]); flash(b); });
   renderTheory();
