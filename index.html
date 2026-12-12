@@ -554,8 +554,15 @@ body.synk #v-youth .sk-who h2{ font-size:clamp(1.7rem, 4vw, 2.4rem); line-height
 .ms-table td.ms-cell{ vertical-align:top; height:44px; }
 .ms-warn{ padding:10px 14px; border-radius:12px; background:#fff7ed; border:1px solid #fdba74; color:#7c2d12; margin-bottom:10px; }
 .ms-cell.over{ background:color-mix(in srgb, var(--blue) 12%, var(--surface)); }
-.ms-song{ appearance:none; display:flex; flex-direction:column; align-items:center; gap:2px; width:100%; border:1px solid transparent; background:none; color:var(--blue); font:700 .9rem 'Assistant',Arial,sans-serif; padding:4px 3px; border-radius:8px; cursor:pointer; line-height:1.25; }
+.ms-song{ display:flex; flex-direction:column; align-items:center; gap:2px; width:100%; border:1px solid transparent; padding:3px 2px; border-radius:8px; line-height:1.25; cursor:grab; }
 .ms-song:hover{ background:var(--surface-2); border-color:var(--line); }
+.ms-go{ appearance:none; border:0; background:none; color:var(--blue); font:700 .9rem 'Assistant',Arial,sans-serif; cursor:pointer; padding:1px 2px; border-radius:6px; text-align:center; }
+.ms-go:hover{ text-decoration:underline; }
+.ms-icons button.ms-ic{ appearance:none; border:0; background:none; cursor:pointer; padding:0; }
+.ms-icons button.ms-ic.v{ background:#7b1e3c; padding:0 3px; }
+.ms-icons button.ms-ic:hover{ transform:scale(1.25); }
+.ms-tagb{ appearance:none; border:0; background:none; cursor:pointer; font-size:.7rem; opacity:.35; padding:0 2px; }
+.ms-song:hover .ms-tagb{ opacity:1; }
 .ms-icons{ display:flex; gap:2px; flex-wrap:wrap; justify-content:center; }
 .ms-ic{ font-style:normal; font-size:.72rem; line-height:1; display:inline-grid; place-items:center; min-width:16px; height:16px; border-radius:4px; }
 .ms-ic.v{ background:#7b1e3c; color:#fff; font:800 .62rem 'Assistant',Arial,sans-serif; padding:0 3px; }
@@ -636,6 +643,27 @@ body.synk #v-youth .sk-who h2{ font-size:clamp(1.7rem, 4vw, 2.4rem); line-height
 .fl-colors{ display:flex; flex-wrap:wrap; gap:5px; }
 .fl-col{ width:22px; height:22px; border-radius:50%; border:2px solid transparent; cursor:pointer; }
 .fl-col.on{ border-color:var(--ink); box-shadow:0 0 0 2px var(--surface) inset; }
+.toast-undo{ appearance:none; border:0; margin-inline-start:10px; background:#fff; color:#111; border-radius:999px; padding:3px 12px; font:800 .88rem 'Assistant',Arial,sans-serif; cursor:pointer; }
+.vsel-del{ color:var(--red); }
+/* החזרה הבאה בסטליסט */
+.sl-nextbar{ display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center; padding:10px 14px; margin-bottom:12px; border-radius:14px; border:1px dashed var(--line); }
+.sl-nextbar.on{ border:2px solid #f59e0b; background:linear-gradient(90deg, #fff7e0, var(--surface)); }
+.sl-nextnames{ display:flex; flex-wrap:wrap; gap:5px; margin-top:6px; }
+.sl-nn{ appearance:none; border:0; border-radius:999px; padding:3px 11px; background:#fbbf24; color:#422006; font:700 .86rem 'Assistant',Arial,sans-serif; cursor:pointer; }
+.sl-nn.new{ background:#8b5cf6; color:#fff; }
+.sl-newtag{ display:inline-block; padding:1px 9px; border-radius:999px; background:#8b5cf6; color:#fff; font-weight:700; font-size:.82rem; }
+.setlist li.sl-next{ background:#fff4d1; border:2px solid #f59e0b; box-shadow:0 4px 14px -6px rgba(245,158,11,.55); }
+.setlist li.sl-next .sl-num{ background:#f59e0b; color:#fff; }
+.setlist li.sl-new{ background:#f1eaff; border:2px solid #8b5cf6; box-shadow:0 4px 14px -6px rgba(139,92,246,.55); }
+.setlist li.sl-new .sl-num{ background:#8b5cf6; color:#fff; }
+.setlist li.sl-rest{ opacity:.5; filter:saturate(.4); margin-inline-start:18px; border-style:dashed; transform:scale(.985); transition:opacity .15s; }
+.setlist li.sl-rest:hover{ opacity:.9; filter:none; }
+.setlist li.sl-next + li.sl-rest, .setlist li.sl-new + li.sl-rest{ margin-top:14px; }
+.setlist li.sl-rest + li.sl-next, .setlist li.sl-rest + li.sl-new{ margin-top:14px; }
+.sl-tg{ appearance:none; border:1px solid var(--line); background:var(--surface); color:var(--ink-2); border-radius:999px; padding:4px 10px; font:700 .8rem 'Assistant',Arial,sans-serif; cursor:pointer; white-space:nowrap; }
+.sl-tg.nx.on{ background:#f59e0b; border-color:#f59e0b; color:#fff; }
+.sl-tg.nw.on{ background:#8b5cf6; border-color:#8b5cf6; color:#fff; }
+.sl-pt{ flex-wrap:wrap; gap:4px; }
 .pt-panel{ grid-column:1 / -1; margin-top:4px; padding:10px 12px; border:1px solid color-mix(in srgb, #7c3aed 30%, var(--line)); border-radius:12px; background:color-mix(in srgb, #7c3aed 5%, var(--surface)); display:grid; gap:8px; }
 .pt-h{ display:flex; flex-wrap:wrap; gap:4px 10px; align-items:baseline; }
 .pt-h .muted{ font-size:.8rem; }
@@ -795,7 +823,7 @@ details.ans dd{ margin:0; white-space:pre-line; overflow-wrap:anywhere; }
 .as-bar .as-main:hover{ background:var(--amber); filter:brightness(1.06); }
 #as-speed{ font-weight:700; font-size:.9rem; min-width:72px; text-align:center; white-space:nowrap; }
 body.as-on .toast{ bottom:calc(76px + env(safe-area-inset-bottom, 0px)); }
-.toast{ position:fixed; bottom:calc(20px + env(safe-area-inset-bottom, 0px)); left:50%; transform:translateX(-50%); background:var(--ink); color:var(--bg); padding:12px 20px; border-radius:999px; font-weight:700; z-index:50; box-shadow:0 6px 20px rgba(0,0,0,.2); transition:opacity .3s; max-width:calc(100vw - 32px); text-align:center; }
+.toast{ position:fixed; bottom:calc(20px + env(safe-area-inset-bottom, 0px)); left:50%; transform:translateX(-50%); background:var(--ink); color:var(--bg); padding:12px 20px; border-radius:999px; font-weight:700; z-index:50; box-shadow:0 6px 20px rgba(0,0,0,.2); transition:opacity .3s; max-width:calc(100vw - 32px); text-align:center; z-index:80; }
 .toast.out{ opacity:0; }
 .feed-wrap{ border:1px solid var(--line); border-radius:14px; padding:12px 14px; margin-bottom:14px; }
 .feed{ list-style:none; margin:8px 0 0; padding:0; display:grid; gap:2px; max-height:260px; overflow:auto; }
@@ -7989,16 +8017,24 @@ function renderSetlist(){
   const pool = bSongs().filter(s => !order.includes(s.id));
   let h = `<div class="spread" style="margin-bottom:12px"><div><h2>הסטליסט</h2><p class="muted">${songs.length} שירים${total ? `, בערך ${fmtDur(total)} דקות` : ''}</p></div><button class="btn small" data-act="booklet">חוברת תפקידים (PDF)</button>
     ${pool.length ? `<select id="sl-add" style="max-width:260px" aria-label="הוספת שיר לסטליסט"><option value="">הוספת שיר לסטליסט…</option>${pool.map(s => `<option value="${esc(s.id)}">${esc(s.data.name)}</option>`).join('')}</select>` : ''}</div>`;
+  /* 🎯 החזרה הבאה: שירים מסומנים בולטים, חדשים בצבע אחר, והשאר מעומעמים */
+  const nxt = songs.filter(s => s.data.next), fresh = nxt.filter(s => s.data.fresh), anyNext = nxt.length > 0;
+  h += `<div class="sl-nextbar ${anyNext ? 'on' : ''}">${anyNext
+    ? `<div><b>🎯 בחזרה הבאה: ${nxt.length} שירים</b>${fresh.length ? ` <span class="sl-newtag">🆕 ${fresh.length} חדשים</span>` : ''}<div class="sl-nextnames">${nxt.map(s => `<button type="button" class="sl-nn ${s.data.fresh ? 'new' : ''}" data-act="open-id" data-sid="${esc(s.id)}">${esc(s.data.name)}</button>`).join('')}</div></div>
+       <div class="row" style="gap:6px"><div class="seg"><button type="button" data-act="nx-view" data-v="" aria-pressed="${!B.nxOnly}">כל הסטליסט</button><button type="button" data-act="nx-view" data-v="1" aria-pressed="${!!B.nxOnly}">רק החזרה הבאה</button></div><button type="button" class="btn small ghost" data-act="nx-clear" title="אחרי החזרה: להוריד את כל הסימונים">ניקוי הסימון</button></div>`
+    : `<span class="muted">🎯 סמנו ליד כל שיר <b>"לחזרה"</b> כדי שיבלוט, ו<b>"חדש"</b> לשירים חדשים. השאר יעומעמו.</span>`}</div>`;
   h += ptSummaryHTML('b');
   if(songs.length > 3) h += `<div class="row ss-row" style="margin-bottom:10px">${ssBox('sl', 'חיפוש שיר בסטליסט')}<span class="muted ss-count" data-ss="sl"></span></div>`;
   h += songs.length ? `<ol class="setlist" data-ss-scope="sl" data-ss-items=".setlist > li">${songs.map((s, i) => {
     const n = visibleNotes(s.id).length, k = bandKey(s, Number(s.data.shift) || 0);
-    return `<li data-id="${esc(s.id)}" class="${ptSongDone('b', s.id) ? 'pt-green' : ''}">
+    const cls = [ptSongDone('b', s.id) ? 'pt-green' : '', s.data.next ? (s.data.fresh ? 'sl-new' : 'sl-next') : anyNext ? 'sl-rest' : ''].join(' ');
+    if(B.nxOnly && anyNext && !s.data.next) return '';
+    return `<li data-id="${esc(s.id)}" class="${cls}">
       <span class="sl-num">${i + 1}</span>
       <button class="sl-name" data-act="open"><b>${esc(s.data.name)}</b>${s.data.artist ? `<small>${esc(s.data.artist)}</small>` : ''}</button>
       <span class="chips">${k ? `<span class="chip" dir="ltr">${esc(k)}</span>` : ''}${s.data.bpm ? `<span class="chip">${s.data.bpm} BPM</span>` : ''}${s.data.duration ? `<span class="chip">${fmtDur(s.data.duration)}</span>` : ''}${n ? `<span class="chip warn">${n} הערות</span>` : ''}</span>
       <span class="sl-acts"><button class="btn ghost small" data-act="up" ${i === 0 ? 'disabled' : ''} aria-label="הזזה למעלה">▲</button><button class="btn ghost small" data-act="down" ${i === songs.length - 1 ? 'disabled' : ''} aria-label="הזזה למטה">▼</button><button class="btn ghost small danger" data-act="out" aria-label="הוצאה מהסטליסט">✕</button></span>
-      <span class="sl-pt">${ptDoneHTML('b', s)}${ptBtnHTML('b', s)}</span>${ptPanelHTML('b', s)}
+      <span class="sl-pt"><button type="button" class="sl-tg nx ${s.data.next ? 'on' : ''}" data-act="nx" aria-pressed="${!!s.data.next}" title="לחזרה הבאה">🎯 לחזרה</button>${s.data.next ? `<button type="button" class="sl-tg nw ${s.data.fresh ? 'on' : ''}" data-act="nw" aria-pressed="${!!s.data.fresh}" title="שיר חדש בחזרה">🆕 חדש</button>` : ''}${ptDoneHTML('b', s)}${ptBtnHTML('b', s)}</span>${ptPanelHTML('b', s)}
     </li>`; }).join('')}</ol>`
     : `<p class="empty">הסטליסט ריק. בחרו שיר מהרשימה למעלה, או הוסיפו שירים בלשונית "כל השירים".</p>`;
   $('#vb-main').innerHTML = h;
@@ -8969,6 +9005,10 @@ async function onBandMain(e){
   if(act === 'open') return openBandSong(id);
   if(act === 'back'){ if(INL.live){ bcSaveNow(); INL.live = false; bcHooks(false); } else if(INL.ctx === 'band' && INL.dirty && !confirm('לצאת בלי לשמור את השינויים?')) return; INL.ctx = ''; B.arr = null; B.songId = null; B.newSong = false; return renderBand(); }
   if(act === 'edit-sheet' || act === 'edit-song') return startBandEdit(false);
+  if(act === 'nx' || act === 'nw'){ const s = bGet(id); if(!s) return; const k = act === 'nx' ? 'next' : 'fresh', d = Object.assign({}, s.data, {[k]:!s.data[k]}); if(k === 'next' && !d.next) d.fresh = false; return bSave([{id, kind:'bsong', data:d}]); }
+  if(act === 'nx-view'){ B.nxOnly = !!btn.dataset.v; return renderBand(); }
+  if(act === 'nx-clear'){ const l = bOf('bsong').filter(s => s.data.next || s.data.fresh); if(!l.length || !confirm(`להוריד את סימון החזרה מ־${l.length} שירים?`)) return; B.nxOnly = false; return bSave(l.map(s => ({id:s.id, kind:'bsong', data:Object.assign({}, s.data, {next:false, fresh:false})}))); }
+  if(act === 'open-id') return openBandSong(btn.dataset.sid);
   if(act === 'up' || act === 'down'){
     const i = order.indexOf(id), j = act === 'up' ? i - 1 : i + 1; if(j < 0 || j >= order.length) return;
     [order[i], order[j]] = [order[j], order[i]];
@@ -11549,7 +11589,8 @@ function msTonic(d){
 function msStudents(id){ return ((T.data && T.data.students) || []).filter(st => (st.songs || []).includes(id)); }
 function msIcons(it){
   const t = songTags(it.data), n = msStudents(it.id).length;
-  return SONG_CATS.filter(c => t[c.k]).map(c => `<i class="ms-ic ${c.cls || ''}" title="${c.l}">${c.ic}</i>`).join('') + (n ? `<i class="ms-ic st" title="${n} תלמידים">👤${n > 1 ? n : ''}</i>` : '');
+  const op = {guitar:'guitar', piano:'piano', velvet:'velvet', synk:'synk'};
+  return SONG_CATS.filter(c => t[c.k]).map(c => op[c.k] ? `<button type="button" class="ms-ic ${c.cls || ''}" data-ms="openk" data-k="${c.k}" title="פתיחה ב${c.l}">${c.ic}</button>` : `<i class="ms-ic ${c.cls || ''}" title="${c.l}">${c.ic}</i>`).join('') + (n ? `<i class="ms-ic st" title="${n} תלמידים">👤${n > 1 ? n : ''}</i>` : '');
 }
 function msMatch(it){
   const q = MS.q.trim().toLowerCase(), t = songTags(it.data);
@@ -11564,7 +11605,7 @@ function renderTeacherAll(){
   if(!gs.length || all.some(i => !gids.includes(i.data.genreId || ''))) gs.push({id:'', name:gs.length ? 'ללא ז׳אנר' : 'כללי'});
   const vis = all.filter(msMatch), noKey = [];
   const cell = {}; vis.forEach(it => { const t = msTonic(it.data); if(!t){ noKey.push(it); return; } const k = (it.data.genreId && gids.includes(it.data.genreId) ? it.data.genreId : '') + '|' + t.mode + t.pc; (cell[k] = cell[k] || []).push(it); });
-  const chip = it => `<button type="button" class="ms-song" data-ms="tags" data-id="${esc(it.id)}" draggable="true">${esc(it.data.name || 'ללא שם')}<span class="ms-icons">${msIcons(it)}</span></button>`;
+  const chip = it => `<div class="ms-song" data-id="${esc(it.id)}" draggable="true"><button type="button" class="ms-go" data-ms="go" title="פתיחת השיר">${esc(it.data.name || 'ללא שם')}</button><span class="ms-icons">${msIcons(it)}<button type="button" class="ms-tagb" data-ms="tags" title="תגיות: לאן השיר שייך ומי רואה אותו">🏷️</button></span></div>`;
   const td = (gid, mode, pc) => `<td class="ms-cell" data-cell="${esc(gid)}|${mode}${pc}">${(cell[gid + '|' + mode + pc] || []).sort((a, b) => String(a.data.name).localeCompare(String(b.data.name), 'he')).map(chip).join('')}<button type="button" class="tt-add" data-ms="add" title="שיר חדש בתא הזה">+</button></td>`;
   const ALL = [0,1,2,3,4,5,6,7,8,9,10,11];
   const block = g => `<tbody>
@@ -11649,7 +11690,14 @@ async function msUnify(){
 document.addEventListener('click', async e => {
   const b = e.target.closest('#t-all [data-ms]'); if(!b) return;
   const a = b.dataset.ms;
-  if(a === 'tags'){ const it = libOf('song').find(i => i.id === b.dataset.id); if(it) msDialog(it); return; }
+  const sid = (b.closest('[data-id]') || b).dataset.id, it0 = sid && libOf('song').find(i => i.id === sid);
+  if(a === 'tags'){ if(it0) msDialog(it0); return; }
+  if(a === 'go'){ if(it0) msOpen(it0, 'guitar'); return; }
+  if(a === 'openk'){ if(!it0) return; const k = b.dataset.k, d = it0.data;
+    if(k === 'velvet' && !B.member){ toast('כדי לפתוח ב־VELVET צריך להיכנס קודם לאזור של VELVET'); return; }
+    if(k === 'synk' && !Y.me){ toast('כדי לפתוח בסינקופה צריך להיכנס קודם לאזור של סינקופה'); return; }
+    if(k === 'piano' && !d.pianoId){ toast('השיר עוד לא מחובר לפסנתר'); return; }
+    return msOpen(it0, k); }
   if(a === 'f'){ MS.f = b.dataset.v; return renderTeacherAll(); }
   if(a === 'unify') return msUnify();
   if(a === 'new' || a === 'add'){
@@ -14042,7 +14090,7 @@ function bcBubble(show){
   const live = bcLive();
   const own = live ? ((VE.bcNotes && VE.bcNotes.get(info.li)) || []).filter(n => n.authorId === B.member.id && n.data.len > 0 && !n.data.problem && n.data.pos < info.wb && n.data.pos + n.data.len > info.wa) : [];
   const m = VE.model[info.li], at = info.collapsed ? info.a : info.wa, hasCh = m && m.t === 'lyric' && m.chords.some(c => c.pos === at);
-  el.innerHTML = `<button type="button" class="vsel-b vsel-ch" data-bc="chord">🎸 ${hasCh ? 'שינוי אקורד' : 'אקורד כאן'}</button>${live ? `<span class="vsel-sep"></span>${Object.keys(BC_HL).filter(c => c !== 'red').map(c => `<button type="button" class="vsel-c" data-bc="col" data-v="${c}" style="background:${BC_HL[c]}" title="צביעה"></button>`).join('')}${own.length ? '<button type="button" class="vsel-b" data-bc="uncol" title="הסרת הצבע">⌫</button>' : ''}<button type="button" class="vsel-b" data-bc="note">💬 הערה</button><button type="button" class="vsel-b vsel-pb" data-bc="prob">⚠️ בעייתי</button><button type="button" class="vsel-b vsel-pt" data-bc="ptask" title="משימה אישית שלי על המקום הזה">🎯 משימה</button>` : ''}<span class="vsel-sep"></span><button type="button" class="vsel-b" data-bc="secmenu" title="קטע חדש מעל השורה">📑 קטע</button>${info.collapsed ? '' : '<button type="button" class="vsel-b" data-bc="cpc" title="העתקת האקורדים שבקטע שסימנתם">📋 אקורדים</button><button type="button" class="vsel-b" data-bc="cpb" title="העתקת המילים עם האקורדים מעליהן">📋 מילים+אקורדים</button>'}`;
+  el.innerHTML = `<button type="button" class="vsel-b vsel-ch" data-bc="chord">🎸 ${hasCh ? 'שינוי אקורד' : 'אקורד כאן'}</button>${live ? `<span class="vsel-sep"></span>${Object.keys(BC_HL).filter(c => c !== 'red').map(c => `<button type="button" class="vsel-c" data-bc="col" data-v="${c}" style="background:${BC_HL[c]}" title="צביעה"></button>`).join('')}${own.length ? '<button type="button" class="vsel-b" data-bc="uncol" title="הסרת הצבע">⌫</button>' : ''}<button type="button" class="vsel-b" data-bc="note">💬 הערה</button><button type="button" class="vsel-b vsel-pb" data-bc="prob">⚠️ בעייתי</button><button type="button" class="vsel-b vsel-pt" data-bc="ptask" title="משימה אישית שלי על המקום הזה">🎯 משימה</button>` : ''}<span class="vsel-sep"></span><button type="button" class="vsel-b" data-bc="secmenu" title="קטע חדש מעל השורה">📑 קטע</button><button type="button" class="vsel-b vsel-del" data-bc="delmenu" title="מחיקת השורה">🗑 שורה</button>${info.collapsed ? '' : '<button type="button" class="vsel-b" data-bc="cpc" title="העתקת האקורדים שבקטע שסימנתם">📋 אקורדים</button><button type="button" class="vsel-b" data-bc="cpb" title="העתקת המילים עם האקורדים מעליהן">📋 מילים+אקורדים</button>'}`;
   el.hidden = false; VE.bub = info;
   const rg = document.createRange(), node = veTxNode(info.tx);
   if(node){ rg.setStart(node, Math.min(info.wa, node.length)); rg.setEnd(node, Math.min(Math.max(info.wb, info.wa), node.length)); }
@@ -14061,6 +14109,8 @@ function bcBubbleClick(e){
     return ptQuick('b', B.songId, part, r.left + r.width / 2, r.bottom);
   }
   if(b.dataset.bc === 'cpc' || b.dataset.bc === 'cpb'){ bcBubble(false); return veClip(veCopyText(info.li, info.li, b.dataset.bc === 'cpc' ? 'chords' : 'both', info.wa, info.wb), b.dataset.bc === 'cpc' ? 'האקורדים' : 'המילים והאקורדים'); }
+  if(b.dataset.bc === 'delmenu'){ const el = $('#vsel'); el.innerHTML = veDelMenu('bc') + '<button type="button" class="vsel-b" data-bc="secback">✕</button>'; return; }
+  if(b.dataset.bc === 'dall' || b.dataset.bc === 'dwords' || b.dataset.bc === 'dchords'){ bcBubble(false); return veDelLines(info.li, info.li, b.dataset.bc.slice(1)); }
   if(b.dataset.bc === 'secmenu'){ const el = $('#vsel'); el.innerHTML = veSecChips('bc') + '<button type="button" class="vsel-b" data-bc="secback">✕</button>'; return; }
   if(b.dataset.bc === 'secback'){ return bcBubble(true); }
   if(b.dataset.bc === 'qsec'){ bcBubble(false); VE.curLi = info.li; return veQuickSec(b.dataset.v); }
@@ -14140,6 +14190,36 @@ function veMselPaint(){
   $$('#ied-ve > *').forEach(x => { const li = veLineOf(x); if(li != null && li >= r[0] && li <= r[1]) x.classList.add('ve-msel'); });
 }
 function veMselClear(){ if(VE.msel){ VE.msel = null; veMselPaint(); } }
+/* ===== מחיקת שורה אחת או כמה שורות: הכול, רק המילים (האקורדים נשארים), או רק האקורדים ===== */
+function veDelMenu(p){
+  const k = p === 'ms' ? 'data-ms' : 'data-bc';
+  return `<span class="vsel-t">למחוק:</span><button type="button" class="vsel-b vsel-del" ${k}="dall">🗑 את השורה כולה</button><button type="button" class="vsel-b" ${k}="dwords">רק את המילים</button><button type="button" class="vsel-b" ${k}="dchords">רק את האקורדים</button>`;
+}
+function veDelLines(a, z, mode){
+  const M = VE.model; if(!M) return;
+  const snap = JSON.parse(JSON.stringify(M)), n = z - a + 1, out = [];
+  M.forEach((m, li) => {
+    if(li < a || li > z){ out.push(m); return; }
+    if(mode === 'all') return;
+    if(mode === 'words'){
+      if(m.t === 'lyric' && m.chords.length) out.push({t:'chords', toks:m.chords.slice().sort((x, y) => x.pos - y.pos).map(c => ({name:c.name, chord:true})), dirty:true});
+      else if(m.t === 'chords' || m.t === 'sec' || m.t === 'tab') out.push(m);
+      return;
+    }
+    if(m.t === 'lyric'){ if(m.chords.length){ m.chords = []; m.dirty = true; } out.push(m); return; }
+    if(m.t === 'chords') return;
+    out.push(m);
+  });
+  for(let i = out.length - 1; i > 0; i--) if(out[i].t === 'empty' && out[i - 1].t === 'empty') out.splice(i, 1);
+  VE.model.length = 0; out.forEach(m => VE.model.push(m));
+  veClose(); veCommit();
+  toastUndo(mode === 'all' ? (n > 1 ? `נמחקו ${n} שורות` : 'השורה נמחקה') : mode === 'words' ? 'נמחקו המילים, האקורדים נשארו' : 'נמחקו האקורדים', () => { VE.model.length = 0; snap.forEach(m => VE.model.push(m)); veCommit(); toast('בוטל'); });
+}
+function toastUndo(msg, fn){
+  const t = $('#toast'); t.innerHTML = `${esc(msg)} <button type="button" class="toast-undo">↩ ביטול</button>`; t.hidden = false; t.classList.remove('out');
+  t.querySelector('.toast-undo').onclick = () => { clearTimeout(toast.t); t.hidden = true; fn(); };
+  clearTimeout(toast.t); toast.t = setTimeout(() => { t.classList.add('out'); setTimeout(() => { t.hidden = true; }, 300); }, 7000);
+}
 function veMselBubble(x, y){
   let el = $('#vmsel');
   if(!el){
@@ -14151,12 +14231,14 @@ function veMselBubble(x, y){
       if(k === 'x') return veMselClear();
       if(k === 'sec'){ el.innerHTML = (VE.dir === 'rtl' ? VE_QSEC_HE : VE_QSEC_EN).map(n => `<button type="button" class="vsel-b" data-ms="qs" data-v="${esc(n)}">${esc(n)}</button>`).join('') + '<button type="button" class="vsel-b" data-ms="x">✕</button>'; return; }
       if(k === 'qs') return veQuickSec(b.dataset.v, a);
+      if(k === 'del'){ el.innerHTML = veDelMenu('ms'); return; }
+      if(k === 'dall' || k === 'dwords' || k === 'dchords'){ veMselClear(); return veDelLines(a, z, k.slice(1)); }
       veMselClear();
       veClip(veCopyText(a, z, k === 'c' ? 'chords' : 'both'), k === 'c' ? 'האקורדים' : 'המילים והאקורדים');
     });
   }
   const n = VE.msel[1] - VE.msel[0] + 1;
-  el.innerHTML = `<span class="vsel-t">${n} שורות</span><button type="button" class="vsel-b" data-ms="c">📋 רק אקורדים</button><button type="button" class="vsel-b" data-ms="b">📋 מילים + אקורדים</button><span class="vsel-sep"></span><button type="button" class="vsel-b" data-ms="sec" title="קטע חדש מעל השורות שסימנתם">📑 קטע</button><button type="button" class="vsel-b" data-ms="x" aria-label="ביטול הסימון">✕</button>`;
+  el.innerHTML = `<span class="vsel-t">${n} שורות</span><button type="button" class="vsel-b vsel-del" data-ms="del" title="מחיקה (Delete)">🗑 מחיקה</button><button type="button" class="vsel-b" data-ms="c">📋 רק אקורדים</button><button type="button" class="vsel-b" data-ms="b">📋 מילים + אקורדים</button><span class="vsel-sep"></span><button type="button" class="vsel-b" data-ms="sec" title="קטע חדש מעל השורות שסימנתם">📑 קטע</button><button type="button" class="vsel-b" data-ms="x" aria-label="ביטול הסימון">✕</button>`;
   el.hidden = false;
   const w = el.offsetWidth, h = el.offsetHeight;
   el.style.left = (Math.max(8, Math.min(innerWidth - w - 8, x - w / 2)) + scrollX) + 'px';
@@ -14187,6 +14269,7 @@ document.addEventListener('pointerup', e => {
 document.addEventListener('keydown', e => {
   if(!VE.msel || !veActive()) return;
   if(e.key === 'Escape') return veMselClear();
+  if(e.key === 'Delete' || e.key === 'Backspace'){ e.preventDefault(); const [a, z] = VE.msel; veMselClear(); return veDelLines(a, z, 'all'); }
   if((e.ctrlKey || e.metaKey) && (e.key === 'c' || e.key === 'C' || e.code === 'KeyC')){ e.preventDefault(); const [a, z] = VE.msel; veClip(veCopyText(a, z, 'both'), 'המילים והאקורדים'); }
 }, true);
 let bcSelT = null;
@@ -14228,34 +14311,52 @@ function veSetCaret(tx, off){
 }
 /* מיקום של אות: הקצה שבו היא מתחילה (ימין בעברית), והחלק העליון שלה */
 /* ===== גרירת אקורדים ===== */
-function veDragTarget(x, y){
-  const ve = $('#ied-ve'); if(!ve) return null;
-  const vr = ve.getBoundingClientRect(); if(x < vr.left - 160 || x > vr.right + 160) return null;
-  let best = null, bd = Infinity;
-  $$('#ied-ve .ve-line, #ied-ve .ve-cline').forEach(el => { const r = el.getBoundingClientRect(); const d = y < r.top ? r.top - y : y > r.bottom ? y - r.bottom : 0; if(d < bd){ bd = d; best = el; } });
-  if(!best || bd > 90) return null;
-  const li = +best.dataset.li;
-  if(best.classList.contains('ve-cline')){
-    const chips = [...best.querySelectorAll('.ve-chip[data-ti]:not(.add)')], rtl = getComputedStyle(best).direction === 'rtl';
-    let at = VE.model[li].toks.length, ax = null;
-    for(const c of chips){ const r = c.getBoundingClientRect(), mid = (r.left + r.right) / 2; if(rtl ? x > mid : x < mid){ at = +c.dataset.ti; ax = rtl ? r.right + 3 : r.left - 3; break; } }
-    if(ax == null){ const last = chips[chips.length - 1] || best.querySelector('.ve-chip.add'); const r = last ? last.getBoundingClientRect() : best.getBoundingClientRect(); ax = last && chips.length ? (rtl ? r.left - 3 : r.right + 3) : (rtl ? r.right : r.left); }
-    const r = best.getBoundingClientRect();
-    return {kind:'chords', li, at, x:ax, top:r.top, bottom:r.bottom};
-  }
-  const tx = best.querySelector('.ve-txt'); if(!tx) return null;
-  const t = tx.textContent, rtl = VE.dir === 'rtl';
-  if(!t.length){ const b = veCharBox(tx, 0); return {kind:'lyric', li, pos:0, x:b.x, top:b.top, bottom:b.bottom, rtl}; }
-  const n = veTxNode(tx), rg = document.createRange(); let bi = 0, bsc = Infinity, box = null;
+/* מטמון מיקומים לגרירה (בקואורדינטות של הדף, כך שגלילה לא מחייבת לחשב מחדש) */
+function veDragCache(){
+  if(VE.dc) return VE.dc;
+  const lines = $$('#ied-ve .ve-line, #ied-ve .ve-cline').map(el => { const r = el.getBoundingClientRect(); return {el, li:+el.dataset.li, chords:el.classList.contains('ve-cline'), top:r.top + scrollY, bottom:r.bottom + scrollY}; });
+  return (VE.dc = {lines});
+}
+function veLineChars(L){
+  if(L.cs) return L.cs;
+  const tx = L.el.querySelector('.ve-txt'); if(!tx) return (L.cs = []);
+  const t = tx.textContent, rtl = VE.dir === 'rtl', out = [];
+  if(!t.length){ const b = veCharBox(tx, 0); return (L.cs = [{i:0, x:b.x + scrollX, top:b.top + scrollY, bottom:b.bottom + scrollY, word:true}]); }
+  const n = veTxNode(tx), rg = document.createRange();
   for(let i = 0; i <= t.length; i++){
     const end = i === t.length, k = end ? i - 1 : i; rg.setStart(n, k); rg.setEnd(n, k + 1);
     const rr = rg.getClientRects(), rc = rr[rr.length - 1] || rg.getBoundingClientRect(); if(!rc || (!rc.width && !rc.height)) continue;
     const ex = end ? (rtl ? rc.left : rc.right) : (rtl ? rc.right : rc.left);
-    const dy = y < rc.top - 30 ? rc.top - 30 - y : y > rc.bottom ? y - rc.bottom : 0;
-    const sc = dy * 6 + Math.abs(x - ex) + (!end && t[i] === ' ' ? 4 : 0);
-    if(sc < bsc){ bsc = sc; bi = i; box = {x:ex, top:rc.top, bottom:rc.bottom}; }
+    out.push({i, x:ex + scrollX, top:rc.top + scrollY, bottom:rc.bottom + scrollY, word:!end && t[i] !== ' ' && (i === 0 || t[i - 1] === ' '), sp:!end && t[i] === ' '});
   }
-  return box ? Object.assign({kind:'lyric', li, pos:bi, rtl}, box) : null;
+  return (L.cs = out);
+}
+function veDragTarget(x, y, free){
+  const ve = $('#ied-ve'); if(!ve) return null;
+  const vr = ve.getBoundingClientRect(); if(x < vr.left - 160 || x > vr.right + 160) return null;
+  const px = x + scrollX, py = y + scrollY, C = veDragCache();
+  let best = null, bd = Infinity;
+  C.lines.forEach(L => { const d = py < L.top ? L.top - py : py > L.bottom ? py - L.bottom : 0; if(d < bd){ bd = d; best = L; } });
+  if(!best || bd > 90) return null;
+  const li = best.li;
+  if(best.chords){
+    const el = best.el, chips = [...el.querySelectorAll('.ve-chip[data-ti]:not(.add)')], rtl = getComputedStyle(el).direction === 'rtl';
+    let at = VE.model[li].toks.length, ax = null;
+    for(const c of chips){ const r = c.getBoundingClientRect(), mid = (r.left + r.right) / 2; if(rtl ? x > mid : x < mid){ at = +c.dataset.ti; ax = rtl ? r.right + 3 : r.left - 3; break; } }
+    if(ax == null){ const last = chips[chips.length - 1] || el.querySelector('.ve-chip.add'); const r = last ? last.getBoundingClientRect() : el.getBoundingClientRect(); ax = last && chips.length ? (rtl ? r.left - 3 : r.right + 3) : (rtl ? r.right : r.left); }
+    const r = el.getBoundingClientRect();
+    return {kind:'chords', li, at, x:ax, top:r.top, bottom:r.bottom};
+  }
+  const cs = veLineChars(best); if(!cs.length) return null;
+  /* קודם השורה הוויזואלית הקרובה (שורה ארוכה יכולה להישבר לכמה שורות), אחר כך האות הקרובה. "מגנט" לתחילת מילה, אלא אם מחזיקים Alt */
+  let rowTop = null, rd = Infinity;
+  cs.forEach(c => { const d = py < c.top - 30 ? c.top - 30 - py : py > c.bottom ? py - c.bottom : 0; if(d < rd - 0.5){ rd = d; rowTop = c.top; } });
+  const row = cs.filter(c => Math.abs(c.top - rowTop) < 4);
+  let pick = null, pd = Infinity;
+  row.forEach(c => { const d = Math.abs(px - c.x) + (c.sp ? 6 : 0); if(d < pd){ pd = d; pick = c; } });
+  if(!free){ let w = null, wd = Infinity; row.forEach(c => { if(!c.word) return; const d = Math.abs(px - c.x); if(d < wd){ wd = d; w = c; } }); if(w && wd < 22) pick = w; }
+  if(!pick) return null;
+  return {kind:'lyric', li, pos:pick.i, rtl:VE.dir === 'rtl', x:pick.x - scrollX, top:pick.top - scrollY, bottom:pick.bottom - scrollY};
 }
 function veDragShow(d, x, y){
   const g = d.ghost, t = d.target, bar = d.bar;
@@ -14719,11 +14820,11 @@ function wireVE(root){
     const isChip = ch.classList.contains('ve-chip');
     const src = isChip ? {kind:'chords', li:+ch.dataset.li, ti:+ch.dataset.ti} : {kind:'lyric', li:+ch.dataset.li, ci:+ch.dataset.ci};
     if(!isChip) e.preventDefault();
-    VE.drag = {src, x:e.clientX, y:e.clientY, el:ch, moved:false, ghost:null, bar:null, target:null};
+    VE.dc = null; VE.drag = {src, x:e.clientX, y:e.clientY, el:ch, moved:false, ghost:null, bar:null, target:null};
     try{ ch.setPointerCapture(e.pointerId); }catch(err){}
     const move = ev => {
       const d = VE.drag; if(!d) return;
-      if(!d.moved && Math.hypot(ev.clientX - d.x, ev.clientY - d.y) < 6) return;
+      if(!d.moved && Math.hypot(ev.clientX - d.x, ev.clientY - d.y) < 4) return;
       if(!d.moved){
         d.moved = true; ch.classList.add('dragging'); veClose(); bcBubble(false); veHoverOff();
         document.body.classList.add('ve-dragging');
@@ -14732,13 +14833,14 @@ function wireVE(root){
       }
       ev.preventDefault();
       if(ev.clientY < 70) scrollBy(0, -14); else if(ev.clientY > innerHeight - 60) scrollBy(0, 14);
-      d.target = veDragTarget(ev.clientX, ev.clientY);
-      veDragShow(d, ev.clientX, ev.clientY);
+      d.ex = ev.clientX; d.ey = ev.clientY; d.alt = ev.altKey;
+      if(!d.raf) d.raf = requestAnimationFrame(() => { d.raf = 0; if(VE.drag !== d) return; d.target = veDragTarget(d.ex, d.ey, d.alt); veDragShow(d, d.ex, d.ey); });
     };
     const key = ev => { if(ev.key === 'Escape' && VE.drag){ VE.drag.target = null; VE.drag.cancel = true; up(); } };
     const up = () => {
       window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); window.removeEventListener('keydown', key, true);
-      const d = VE.drag; VE.drag = null; ch.classList.remove('dragging'); document.body.classList.remove('ve-dragging');
+      const d = VE.drag; VE.drag = null; VE.dc = null; ch.classList.remove('dragging'); document.body.classList.remove('ve-dragging');
+      if(d && d.raf){ cancelAnimationFrame(d.raf); if(d.moved && !d.cancel) d.target = veDragTarget(d.ex, d.ey, d.alt); }
       if(d && d.ghost) d.ghost.remove(); if(d && d.bar) d.bar.remove();
       if(!d || !d.moved) return;
       VE.suppressClick = true; setTimeout(() => { VE.suppressClick = false; }, 80);
