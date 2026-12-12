@@ -643,6 +643,11 @@ body.synk #v-youth .sk-who h2{ font-size:clamp(1.7rem, 4vw, 2.4rem); line-height
 .fl-colors{ display:flex; flex-wrap:wrap; gap:5px; }
 .fl-col{ width:22px; height:22px; border-radius:50%; border:2px solid transparent; cursor:pointer; }
 .fl-col.on{ border-color:var(--ink); box-shadow:0 0 0 2px var(--surface) inset; }
+.ve-cline[data-rawli], .ve-sec[data-rawli]{ cursor:text; }
+.ve-cline{ min-height:34px; }
+.ve-rawrow{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:4px 0; }
+.ve-rawin{ flex:1 1 280px; min-width:0; font:600 1rem 'Assistant',Arial,sans-serif; padding:6px 10px; border:2px solid var(--chord, var(--blue)); border-radius:9px; background:var(--surface); color:var(--ink); }
+.ve-rawrow small{ font-size:.75rem; }
 .ve-tok{ position:relative; display:inline-flex; align-items:center; color:var(--ink-2); padding:2px 4px; border-radius:6px; }
 .ve-tok:hover{ background:var(--surface-2); }
 .ve-tokx{ appearance:none; border:0; background:var(--red); color:#fff; border-radius:50%; width:16px; height:16px; font-size:.6rem; line-height:16px; padding:0; margin-inline-start:3px; cursor:pointer; opacity:0; transition:opacity .12s; }
@@ -13612,6 +13617,15 @@ function veMeasurePair(chordLine, lyricLine, width, dir, size){
 }
 /* שורה בלי מילים שיש בה אקורדים היא שורת אקורדים (צ'יפים + "+"), לא שורת מילים ריקה */
 function veNormLine(m){
+  /* שורה שיש בה רק אקורדים וסימני קצב (/ | % x4) היא שורת אקורדים */
+  if(m && m.t === 'lyric' && m.chords && m.chords.length && String(m.text || '').trim() && /^[\s\/|%.\-:]*((x|X|×)\s?\d+)?[\s\/|%.\-:]*$/.test(m.text)){
+    const items = []; m.chords.forEach(c => items.push({p:c.pos, o:0, t:{name:c.name, chord:true}}));
+    String(m.text).replace(/\S+/g, (w, at) => { items.push({p:at, o:1, t:{name:w, chord:false}}); return w; });
+    items.sort((a, b) => a.p - b.p || a.o - b.o);
+    const toks = items.map(x => x.t);
+    Object.keys(m).forEach(k => delete m[k]); Object.assign(m, {t:'chords', toks, dirty:true});
+    return m;
+  }
   if(m && m.t === 'lyric' && !String(m.text || '').trim() && m.chords && m.chords.length){
     const toks = m.chords.slice().sort((a, b) => a.pos - b.pos).map(c => ({name:c.name, chord:true}));
     Object.keys(m).forEach(k => delete m[k]); Object.assign(m, {t:'chords', toks, dirty:true});
@@ -13650,7 +13664,7 @@ function veSerialize(model){
     if(m.t === 'chords'){
       /* שורת אקורדים שמעל שורת מילים: שומרים בכתיב [Am] כדי שלא "תידבק" למילים שמתחת בפתיחה הבאה */
       const nx = model[i + 1];
-      if(nx && nx.t === 'lyric' && String(nx.text || '').trim() && m.toks.length && m.toks.every(x => x.chord)) return m.toks.map(x => `[${x.name}]`).join('   ');
+      if(nx && nx.t === 'lyric' && String(nx.text || '').trim() && m.toks.some(x => x.chord)) return m.toks.map(x => x.chord ? `[${x.name}]` : x.name).join(' ');
       return m.toks.map(x => x.name).join('   ');
     }
     const cs = m.chords.map((c, k) => Object.assign({k}, c)).sort((a, b) => a.pos - b.pos || a.k - b.k);
@@ -13666,12 +13680,13 @@ function veRender(){
   const slot = at => VE.place ? `<button type="button" class="ve-slot" data-at="${at}">+ כאן</button>` : '';
   el.classList.toggle('placing', !!VE.place);
   el.innerHTML = VE.model.map((m, li) => slot(li) + (() => {
+    if(VE.rawLine === li) return `<div class="ve-edrow ve-rawrow" data-li="${li}"><input class="ve-rawin" dir="${m.t === 'sec' ? VE.dir : 'ltr'}" value="${esc(veRawText(m))}" placeholder="${m.t === 'sec' ? 'שם הקטע' : 'אקורדים וסימנים, למשל: C / Am / F G x2'}" aria-label="עריכת השורה כטקסט" spellcheck="false"><small class="muted">Enter: שורה חדשה מתחת · Esc: ביטול · ריק = מחיקת השורה</small></div>`;
     if(VE.edLine === li) return `<div class="ve-edrow" data-li="${li}"><input class="ve-edin" dir="${VE.dir}" value="${esc(VE.edVal != null ? VE.edVal : (m.text || ''))}" placeholder="כתבו את השורה…" aria-label="מילים של השורה"><button type="button" class="btn small primary" data-le="ok" title="אישור (Enter)">✓</button><button type="button" class="btn small" data-le="add" title="שורה חדשה מתחת">+ שורה</button><button type="button" class="btn small ghost danger" data-le="del" title="מחיקת השורה">🗑</button><button type="button" class="btn small ghost" data-le="esc" title="ביטול (Esc)">✕</button></div>`;
     if(m.t === 'empty' || m.t === 'lyric') return `<div class="ve-line${(m.text || '') ? '' : ' ve-blank'}" data-li="${li}"><div class="ve-ovl" data-li="${li}"></div><div class="ve-txt" contenteditable="${VE.ce}" spellcheck="false" data-li="${li}" dir="${VE.dir}">${esc(m.text || '')}</div></div>`;
     if(m.t === 'tab') return `<figure class="ve-tab" data-li="${li}"><figcaption><input class="ve-tabt" data-tabt="${li}" value="${esc(m.title || '')}" placeholder="שם, למשל: סולו" aria-label="שם הטאב"><button type="button" class="btn small ghost" data-tabmv="-1" aria-label="למעלה">▲</button><button type="button" class="btn small ghost" data-tabmv="1" aria-label="למטה">▼</button><button type="button" class="btn small ghost danger" data-tabdel="${li}" title="מחיקת הטאב">🗑</button></figcaption><img src="${esc(m.url)}" alt="" data-tabview="1"></figure>`;
     if(m.t === 'raw') return m.note ? `<div class="ve-raw ve-note"><button type="button" class="ve-nb" data-raw="${li}" title="לחיצה לשינוי או מחיקה">${esc(m.text.trim().slice(1, -1))}</button></div>` : `<div class="ve-raw"><button type="button" class="ve-nb link" data-raw="${li}" title="לחיצה למחיקה">${esc(m.text)}</button></div>`;
-    if(m.t === 'sec') return `<div class="ve-sec"><button type="button" class="ve-sb" data-sec="${li}" title="לחיצה לשינוי השם או מחיקה">${esc(veSecName(m.text))}</button></div>`;
-    if(m.t === 'chords') return `<div class="ve-cline" data-li="${li}">${m.toks.map((x, ti) => x.chord ? `<button type="button" class="ve-chip" data-li="${li}" data-ti="${ti}" data-tk="${ti}" dir="ltr">${esc(VE.chipLabel ? VE.chipLabel(x.name) : x.name)}</button>` : `<span class="ve-tok" data-tk="${ti}" data-li="${li}">${esc(x.name)}<button type="button" class="ve-tokx" data-tokdel="${ti}" data-li="${li}" title="מחיקת ${esc(x.name)}" aria-label="מחיקת ${esc(x.name)}">✕</button></span>`).join('')}<button type="button" class="ve-chip add" data-li="${li}" data-ti="new" aria-label="הוספת אקורד לשורה">+</button>${m.toks.some(x => x.chord) ? `<button type="button" class="ve-ldel" data-ldel="${li}" title="מחיקת כל השורה">🗑</button>` : `<button type="button" class="ve-chip ve-cdel" data-cdel="${li}" title="מחיקת השורה">🗑 מחיקת השורה</button>`}</div>`;
+    if(m.t === 'sec') return `<div class="ve-sec" data-rawli="${li}" title="לחיצה ליד השם: עריכה כטקסט, Enter לשורה חדשה"><button type="button" class="ve-sb" data-sec="${li}" title="לחיצה לשינוי השם או מחיקה">${esc(veSecName(m.text))}</button></div>`;
+    if(m.t === 'chords') return `<div class="ve-cline" data-li="${li}" data-rawli="${li}" title="לחיצה על מקום ריק בשורה: כתיבה חופשית, Enter לשורה חדשה">${m.toks.map((x, ti) => x.chord ? `<button type="button" class="ve-chip" data-li="${li}" data-ti="${ti}" data-tk="${ti}" dir="ltr">${esc(VE.chipLabel ? VE.chipLabel(x.name) : x.name)}</button>` : `<span class="ve-tok" data-tk="${ti}" data-li="${li}">${esc(x.name)}<button type="button" class="ve-tokx" data-tokdel="${ti}" data-li="${li}" title="מחיקת ${esc(x.name)}" aria-label="מחיקת ${esc(x.name)}">✕</button></span>`).join('')}<button type="button" class="ve-chip add" data-li="${li}" data-ti="new" aria-label="הוספת אקורד לשורה">+</button>${m.toks.some(x => x.chord) ? `<button type="button" class="ve-ldel" data-ldel="${li}" title="מחיקת כל השורה">🗑</button>` : `<button type="button" class="ve-chip ve-cdel" data-cdel="${li}" title="מחיקת השורה">🗑 מחיקת השורה</button>`}</div>`;
     return '';
   })()).join('') + slot(VE.model.length) + (VE.model.length ? `<button type="button" class="ve-addend" data-ed="new">+ שורה חדשה בסוף</button>` : '') || `<div class="ve-start"><p><b>השיר עוד ריק.</b> כותבים או מדביקים כאן את המילים (אפשר עם אקורדים מעל השורות), או משתמשים ב"הדבקה מאתר" / "ייבוא מ־PDF" למעלה.</p><textarea id="ve-start-ta" rows="8" dir="${VE.dir}" placeholder="שורה ראשונה של השיר…"></textarea><button type="button" class="btn primary small" data-le="start">המשך</button></div>`;
   veLayoutAll();
@@ -14661,6 +14676,27 @@ function veRemap(oldT, newT, pos){
   const oc = oldT.length - q - p, nc = newT.length - q - p;
   return Math.min(newT.length, p + Math.round((pos - p) * (nc / (oc || 1))));
 }
+/* ===== עריכת שורת אקורדים או שם קטע כטקסט רגיל: לוחצים על מקום ריק בשורה וכותבים ===== */
+function veRawText(m){ return m.t === 'chords' ? m.toks.map(x => x.name).join(' ') : m.t === 'sec' ? m.text : (m.text || ''); }
+function veRawOpen(li, caretStart){
+  const m = VE.model[li]; if(!m) return;
+  veClose(); bcBubble(false); VE.rawLine = li; veRender();
+  requestAnimationFrame(() => { const i = $('#ied-ve .ve-rawin'); if(i){ i.focus({preventScroll:true}); const p = caretStart ? 0 : i.value.length; i.setSelectionRange(p, p); } });
+}
+function veRawCommit(opts){
+  const li = VE.rawLine; if(li == null) return; VE.rawLine = null;
+  const i = $('#ied-ve .ve-rawin'), m = VE.model[li], v = i ? i.value : veRawText(m);
+  if(v.trim() === veRawText(m).trim() && !opts){ veRender(); return; }
+  const rep0 = v.trim() ? veParse(v, ($('#ied-ve') || {}).clientWidth || 600, VE.dir, 18) : [];
+  rep0.forEach(x => { x.dirty = true; delete x.orig; });
+  VE.model.splice(li, 1, ...rep0);
+  let focus = null;
+  if(opts && opts.newBelow){ const at = li + rep0.length; VE.model.splice(at, 0, {t:'empty'}); focus = at; }
+  if(opts && opts.newAbove){ VE.model.splice(li, 0, {t:'empty'}); focus = li; }
+  veCommit();
+  if(focus != null) veFocusLine(focus, 0);
+  else if(opts && opts.next != null){ const t = Math.max(0, Math.min(VE.model.length - 1, li + (opts.next > 0 ? rep0.length : -1))); if(veEditable(t)) veFocusLine(t); else if(VE.model[t] && (VE.model[t].t === 'chords' || VE.model[t].t === 'sec')) veRawOpen(t); }
+}
 function veEdOpen(li){
   if(VE.edLine != null && VE.edLine !== li){ const r = veEdApply(true); if(r >= 0 && r < li) li--; }
   veClose(); VE.edLine = li; VE.edVal = null; veRender();
@@ -14804,6 +14840,7 @@ function transposeText(text, n){
 function veEnter(){
   const ta = $('#ied-ta'), wrap = $('#ied-ve'); if(!ta || !wrap) return;
   VE.dir = INL.dir || (hasHebrew(ta.value) || !ta.value ? 'rtl' : 'ltr');
+  VE.rawLine = null;
   VE.model = ta.value.trim() ? veParse(ta.value, wrap.clientWidth || 600, VE.dir, 18) : [];
   const ser = veSerialize(VE.model);
   if(ser !== ta.value.replace(/\s+$/, '')){ ta.value = ser; inlinePreview(); }
@@ -14903,6 +14940,15 @@ function wireVE(root){
     if(e.target.closest('[data-rx]')) return veRallToggle(false);
   });
   root.addEventListener('click', e => { const q = e.target.closest('[data-qsec]'); if(q) return veQuickSec(q.dataset.qsec); const t = e.target.closest('[data-vt]'); if(t) vePlace(t.dataset.vt); });
+  wrap.addEventListener('keydown', e => {
+    if(!e.target.classList.contains('ve-rawin')) return;
+    const i = e.target;
+    if(e.key === 'Enter'){ e.preventDefault(); return veRawCommit(i.selectionStart === 0 && i.value.trim() ? {newAbove:true} : {newBelow:true}); }
+    if(e.key === 'Escape'){ e.preventDefault(); VE.rawLine = null; return veRender(); }
+    if(e.key === 'ArrowDown'){ e.preventDefault(); return veRawCommit({next:1}); }
+    if(e.key === 'ArrowUp'){ e.preventDefault(); return veRawCommit({next:-1}); }
+  });
+  wrap.addEventListener('focusout', e => { if(e.target.classList && e.target.classList.contains('ve-rawin')) setTimeout(() => { if(VE.rawLine != null && document.activeElement !== e.target) veRawCommit(); }, 0); });
   wrap.addEventListener('input', e => { if(e.target.classList.contains('ve-edin')) VE.edVal = e.target.value; });
   wrap.addEventListener('paste', e => { if(e.target.classList.contains('ve-edin')) veEdPaste(e); });
   wrap.addEventListener('keydown', e => {
@@ -14932,6 +14978,8 @@ function wireVE(root){
       if(ed.dataset.ed === 'new'){ VE.model.push({t:'empty'}); veCommit(); return veFocusLine(VE.model.length - 1, 0); }
       return veEdOpen(+ed.dataset.ed);
     }
+    const rl = e.target.closest('[data-rawli]');
+    if(rl && !e.target.closest('button, input') && !getSelection().toString()){ const tk = e.target.closest('.ve-tok'); return veRawOpen(+rl.dataset.rawli, false); }
     const cd = e.target.closest('[data-cdel]'); if(cd){ const i = +cd.dataset.cdel; return veDelLines(i, i, 'all'); }
     const ld = e.target.closest('[data-ldel]'); if(ld){ const i = +ld.dataset.ldel; return veDelLines(i, i, 'all'); }
     const tkd = e.target.closest('[data-tokdel]'); if(tkd){ return veDelToks(+tkd.dataset.li, [+tkd.dataset.tokdel]); }
