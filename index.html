@@ -605,6 +605,57 @@ body.synk #v-youth .sk-who h2{ font-size:clamp(1.7rem, 4vw, 2.4rem); line-height
 .th-mi-t{ font-size:1.15rem; }
 .th-mi-note{ padding:6px 10px; border-radius:8px; background:var(--surface-2); }
 .th-mi-edit{ gap:10px; }
+/* 🌊 מפת מעברים */
+.fw-opts-bar{ font-size:.92rem; }
+.fw-opts-bar select{ padding:2px 6px; width:auto; min-width:0; display:inline-block; margin:0 4px; }
+.fw-opts-bar label.chk{ white-space:nowrap; }
+.fw-wrap{ display:grid; grid-template-columns:minmax(0,1.25fr) minmax(270px,1fr); gap:14px; align-items:start; }
+@media (max-width:820px){ .fw-wrap{ grid-template-columns:minmax(0,1fr); } }
+.fw-chart{ display:grid; gap:4px; }
+.fw-svg{ width:100%; height:auto; max-height:78vh; display:block; }
+.fw-e{ cursor:pointer; }
+.fw-e .fw-hit{ fill:none; stroke:transparent; stroke-width:14; }
+.fw-e .fw-ln{ fill:none; stroke-linecap:round; stroke:var(--ink-2); transition:opacity .15s; }
+.fw-e.fw-out .fw-ln{ stroke:#7c3aed; } .fw-e.fw-in .fw-ln{ stroke:var(--green); } .fw-e.fw-edge .fw-ln{ stroke:var(--orange); }
+.fw-e:hover .fw-ln{ opacity:1 !important; }
+.fw-tag text{ font:600 12px 'Assistant',Arial,sans-serif; fill:var(--ink); paint-order:stroke; stroke:var(--surface); stroke-width:4px; cursor:pointer; }
+.fw-n{ cursor:pointer; outline:none; }
+.fw-n circle{ fill:var(--surface); stroke:#7c3aed; stroke-width:2; transition:opacity .15s; }
+.fw-n text{ font:700 17px 'Assistant',Arial,sans-serif; fill:var(--ink); pointer-events:none; }
+@media (max-width:600px){ .fw-n text{ font-size:22px; } .fw-tag text{ font-size:16px; } }
+.fw-n:hover circle,.fw-n:focus-visible circle{ stroke-width:3.5; }
+.fw-n.on circle{ fill:#7c3aed; } .fw-n.on text{ fill:#fff; }
+.fw-n.nb circle{ fill:color-mix(in srgb, #7c3aed 14%, var(--surface)); }
+.fw-n.dim{ opacity:.35; }
+.fw-side{ display:grid; gap:10px; }
+.fw-card{ border:1px solid var(--line); border-radius:12px; padding:10px 12px; display:grid; gap:8px; background:var(--surface); }
+.fw-card h4 small{ font-family:'Assistant',Arial,sans-serif; font-size:.85rem; }
+.fw-ib{ border:0; background:none; cursor:pointer; color:var(--ink-2); font-size:1rem; padding:4px 6px; border-radius:6px; }
+.fw-ib:hover{ background:var(--surface-2); color:var(--ink); }
+.fw-sec{ display:grid; gap:4px; }
+.fw-s-out > b{ color:#7c3aed; } .fw-s-in > b{ color:var(--green); }
+.fw-row{ display:grid; grid-template-columns:minmax(0,1fr) auto minmax(90px,.9fr); gap:4px; align-items:center; border-radius:8px; }
+.fw-row.on{ background:color-mix(in srgb, var(--orange) 14%, transparent); }
+.fw-rb{ display:grid; grid-template-columns:auto minmax(30px,1fr) auto; gap:8px; align-items:center; border:0; background:none; cursor:pointer; padding:5px 6px; border-radius:8px; color:var(--ink); font:inherit; text-align:start; }
+.fw-rb:hover{ background:var(--surface-2); }
+.fw-rb small{ color:var(--ink-2); min-width:2.6em; text-align:end; }
+.fw-bar{ height:7px; background:var(--surface-2); border-radius:4px; overflow:hidden; }
+.fw-bar i{ display:block; height:100%; background:var(--ink-2); border-radius:4px; }
+.fw-r-out .fw-bar i{ background:#7c3aed; } .fw-r-in .fw-bar i{ background:var(--green); } .fw-r-top .fw-bar i{ background:var(--orange); }
+.fw-feel{ font-size:.88rem; padding:4px 8px; min-width:0; }
+.fw-fchips{ display:flex; flex-wrap:wrap; gap:5px; }
+.fw-fc{ border:1px solid color-mix(in srgb, var(--fc) 55%, transparent); background:color-mix(in srgb, var(--fc) 10%, var(--surface)); color:var(--ink); border-radius:999px; padding:2px 10px; font:inherit; font-size:.85rem; cursor:pointer; }
+.fw-fc.on{ background:var(--fc); color:#fff; }
+.fw-songs{ display:flex; flex-wrap:wrap; gap:5px; margin-top:4px; max-height:220px; overflow:auto; }
+.fw-song{ display:inline-flex; gap:6px; align-items:center; border:1px solid var(--line); background:var(--surface-2); border-radius:8px; padding:3px 9px; cursor:pointer; font:inherit; font-size:.9rem; color:var(--ink); }
+.fw-song:hover{ border-color:#7c3aed; }
+.fw-song small{ color:var(--ink-2); }
+.fw-drill{ border-color:#7c3aed; }
+.fw-opts{ display:flex; flex-wrap:wrap; gap:6px; }
+.fw-opts .btn{ min-width:52px; font-weight:700; }
+.fw-opts .btn.ok{ background:var(--green); color:#fff; border-color:var(--green); }
+.fw-opts .btn.no{ background:var(--red); color:#fff; border-color:var(--red); opacity:.75; }
+.fw-good{ color:var(--green); } .fw-bad{ color:var(--red); }
 .fl-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:12px; }
 .fl-card{ --fc:#7c3aed; display:grid; gap:10px; align-content:start; padding:12px; border-radius:14px; border:1px solid color-mix(in srgb, var(--fc) 35%, var(--line)); background:linear-gradient(180deg, color-mix(in srgb, var(--fc) 12%, var(--surface)), var(--surface) 70%); transition:opacity .2s, box-shadow .2s, transform .15s; }
 .fl-card.over{ box-shadow:0 0 0 3px color-mix(in srgb, var(--fc) 55%, transparent); transform:translateY(-2px); }
@@ -2216,6 +2267,7 @@ body.prog-sel-on .sheet .ch[data-c]{ cursor:crosshair; outline:1px dashed #8b5cf
         <div class="key-chords" id="th-chords"></div>
       </div>
       <div class="panel stack" id="th-progs"></div>
+      <div class="panel stack" id="th-flow"></div>
       <div class="panel stack" id="th-feel"></div>
       <div class="panel stack" id="th-degs"></div>
       <div class="info-grid">
@@ -4347,12 +4399,13 @@ function degBackShow(){
   if(!el){
     el = document.createElement('button'); el.type = 'button'; el.id = 'dg-back'; el.className = 'dg-back'; document.body.appendChild(el);
     el.addEventListener('click', () => {
-      el.hidden = true; DGL.open = DGR.key; showView('theory'); renderDegLib();
-      const go = () => { scrollTo(0, DGR.y); const r = DGR.key && document.querySelector(`#th-degs [data-dk="${CSS.escape(DGR.key)}"]`); if(r){ r.classList.add('ve-flash'); } };
+      el.hidden = true; const fl = DGR.flow; DGR.flow = false;
+      if(fl){ showView('theory'); renderFlow(); } else { DGL.open = DGR.key; showView('theory'); renderDegLib(); }
+      const go = () => { scrollTo(0, DGR.y); const r = fl ? $('#th-flow .fw-card') : DGR.key && document.querySelector(`#th-degs [data-dk="${CSS.escape(DGR.key)}"]`); if(r){ r.classList.add('ve-flash'); } };
       requestAnimationFrame(go); setTimeout(go, 150);
     });
   }
-  el.textContent = '↩ חזרה לרשימת הדרגות'; el.hidden = false;
+  el.textContent = DGR.flow ? '↩ חזרה למפת המעברים' : '↩ חזרה לרשימת הדרגות'; el.hidden = false;
 }
 function degFindSet(key, sid){
   DGF.names = null; if(!key) return;
@@ -4385,7 +4438,7 @@ function degFindMark(){
   setTimeout(() => document.addEventListener('pointerdown', function off(){ document.body.classList.remove('dgf-on'); $$('.dg-find').forEach(x => x.classList.remove('dg-find')); document.removeEventListener('pointerdown', off, true); }, true), 600);
   view.dataset.dgfDone = DGF.t;
   first.scrollIntoView({block:'center', behavior:'smooth'});
-  toast(`מסומנים בסגול ${n} מקומות של הדרגה ${DGF.label}. לחיצה בכל מקום מחזירה את התצוגה הרגילה`);
+  toast(DGF.label.includes('→') ? `מסומנים בסגול האקורדים של המעבר ${DGF.label} (${n} מקומות). לחיצה בכל מקום מחזירה את התצוגה הרגילה` : `מסומנים בסגול ${n} מקומות של הדרגה ${DGF.label}. לחיצה בכל מקום מחזירה את התצוגה הרגילה`);
 }
 function progOpenSong(sg){
   if(!sg || !sg.id) return;
@@ -5033,7 +5086,7 @@ async function onDegLib(e){
   if(a === 'full'){ DGL.full = b.dataset.v === '1'; DGL.open = null; return renderDegLib(); }
   if(a === 'rel'){ DEG.rel = !DEG.rel; try{ localStorage.setItem('pritah.degrel', DEG.rel ? '1' : '0'); }catch(err){} DGL.open = null; return renderDegLib(); }
   if(a === 'songs'){ DGL.open = DGL.open === key ? null : key; return renderDegLib(); }
-  if(a === 'open'){ DGR.y = scrollY; DGR.key = key; degFindSet(key, b.dataset.sid); progOpenSong({view:b.dataset.sv, id:b.dataset.sid}); return degBackShow(); }
+  if(a === 'open'){ DGR.y = scrollY; DGR.key = key; DGR.flow = false; degFindSet(key, b.dataset.sid); progOpenSong({view:b.dataset.sv, id:b.dataset.sid}); return degBackShow(); }
   const e0 = degScan().find(x => x.key === key);
   if(a === 'play' && e0){ const tonic = progTonicFor({minor:e0.minor}); progPlay(progChordsIn({toks:[{iv:e0.iv, s:e0.s, b:e0.b}]}, tonic, e0.minor)); }
   if(a === 'hide' || a === 'unhide'){
@@ -5060,8 +5113,260 @@ function renderTheory(){
   $('#th-modeinfo').innerHTML = modeInfoHTML();
   const chords = diatonic();
   $('#th-chords').innerHTML = chords.map((c, i) => `<button class="kc" data-i="${i}" aria-label="אקורד ${esc(c.name)}"><small>${c.rn}</small><b>${esc(c.name)}</b></button>`).join('');
-  renderProgLib(); renderDegLib(); FEEL.cache = null; renderFeel();
+  renderProgLib(); renderFlow(); renderDegLib(); FEEL.cache = null; renderFeel();
 }
+
+/* ===== 🌊 מפת מעברים בין דרגות: ניתוח כל השירים, מעגל עם קשתות לפי שכיחות, תחושה לכל מעבר, תרגול ===== */
+const FLOW = Object.assign({src:{t:true, p:true, v:true, y:true}, full:false, min:2}, (() => { try{ return JSON.parse(localStorage.getItem('pritah.flow') || '{}'); }catch(e){ return {}; } })(), {sel:null, edge:null, drill:null, dlock:false, cache:null, score:{ok:0, n:0}, timers:[]});
+const FLOW_SRC = {t:'🎸 גיטרה', p:'🎹 פסנתר', v:'🍷 VELVET', y:'🎤 סינקופה'};
+const FLOW_Q = {'':'', m:'m', dim:'dim', aug:'aug', sus:'sus4'};
+function flowPrefs(){ try{ localStorage.setItem('pritah.flow', JSON.stringify({src:FLOW.src, full:FLOW.full, min:FLOW.min})); }catch(e){} }
+/* כל השירים מכל האזורים, כל שיר פעם אחת (לפי שם), עם כל המקורות שלו */
+function flowSongs(){
+  const map = new Map();
+  const add = (src, view, id, d) => {
+    if(!d || !String(d.sheet || '').trim()) return;
+    const k = String(d.name || '').trim().toLowerCase().replace(/\s+/g, ' ') || view + ':' + id, e = map.get(k);
+    if(e){ e.srcs.add(src); return; }
+    map.set(k, {name:d.name || '', view, id, sheet:d.sheet, key:d.key, srcs:new Set([src])});
+  };
+  const canon = T.data ? libOf('song') : [];
+  canon.forEach(i => { if(songTags(i.data).guitar !== false) add('t', 'songs', i.id, i.data); });
+  if(T.data) pSongs().forEach(i => add('p', 'piano', i.id, i.data));
+  if(typeof B !== 'undefined' && B.member) (B.items || []).filter(i => i.kind === 'bsong').forEach(i => add('v', 'velvet', i.id, i.data));
+  if(typeof Y !== 'undefined' && Y.me) (Y.items || []).filter(i => i.kind === 'song').forEach(i => add('y', 'youth', i.id, i.data));
+  canon.forEach(i => { const tg = songTags(i.data); ['piano:p', 'velvet:v', 'synk:y'].forEach(x => { const [t, s] = x.split(':'); if(tg[t]) add(s, 'songs', i.id, i.data); }); });
+  return [...map.values()];
+}
+function flowData(){
+  const songs = flowSongs().filter(s => [...s.srcs].some(x => FLOW.src[x]));
+  const sig = (FLOW.full ? 'f' : 'b') + '|' + songs.map(s => s.id + ':' + String(s.sheet).length + ':' + (s.key || '')).join(',');
+  if(FLOW.cache && FLOW.cache.sig === sig) return FLOW.cache;
+  const nodes = new Map(), edges = new Map(); let used = 0;
+  songs.forEach(sg => {
+    const k0 = detectKey(sg.sheet, sg.key); if(!k0) return;
+    const ctx = earCtxOf(k0), seq = sheetChordSeq(sg.sheet), keep = DEG.ctx; let prev = null, any = false;
+    try{
+      DEG.ctx = ctx;
+      seq.forEach(c => {
+        const p = parseChord(c.name), r = p && NOTE_IDX[p.root] != null && degOf(p.root); if(!r){ prev = null; return; }
+        const q = progQ(p.suf), iv = (NOTE_IDX[p.root] - ctx.pc + 12) % 12, base = degTxt(r) + q;
+        const label = FLOW.full ? degLabel(c.name).t : base, id = FLOW.full ? label : iv + ':' + q;
+        let n = nodes.get(id); if(!n){ n = {id, iv, q, labels:{}, sufs:{}, n:0, songs:new Set()}; nodes.set(id, n); }
+        n.labels[label] = (n.labels[label] || 0) + 1; n.sufs[p.suf] = (n.sufs[p.suf] || 0) + 1; n.n++; n.songs.add(sg); any = true;
+        if(prev && prev.id !== id){
+          const ek = prev.id + '>' + id; let e = edges.get(ek);
+          if(!e){ e = {k:ek, f:prev.id, t:id, n:0, songs:new Map()}; edges.set(ek, e); }
+          e.n++; const se = e.songs.get(sg) || {n:0, names:new Set()}; se.n++; se.names.add(prev.name); se.names.add(c.name); e.songs.set(sg, se);
+        }
+        if(!prev || prev.id !== id) prev = {id, name:c.name}; else prev.name = c.name;
+      });
+    } finally { DEG.ctx = keep; }
+    if(any) used++;
+  });
+  const top = o => Object.entries(o).sort((a, b) => b[1] - a[1])[0][0];
+  nodes.forEach(n => { n.label = top(n.labels); n.suf = top(n.sufs); n.out = 0; n.in = 0; });
+  edges.forEach(e => { nodes.get(e.f).out += e.n; nodes.get(e.t).in += e.n; });
+  FLOW.cache = {sig, nodes, edges, songs:songs.length, used};
+  return FLOW.cache;
+}
+/* התחושה של כל מעבר: נשמרת לפי תוויות הדרגות (1>4), אצל המורה בשרת, אחרת במכשיר */
+function flowFeelData(){
+  let d = null;
+  if(T.data){ const it = libOf('prog').find(i => i.data.sys === 'flow'); if(it) d = it.data; }
+  else { try{ d = JSON.parse(localStorage.getItem('pritah.flowFeel') || 'null'); }catch(e){} }
+  if(!d || typeof d.feel !== 'object' || !d.feel) d = {sys:'flow', name:'תחושות של מעברים', feel:{}};
+  return d;
+}
+const flowFeelKey = e => { const N = FLOW.cache.nodes; return N.get(e.f).label + '>' + N.get(e.t).label; };
+const flowFeelOf = e => flowFeelData().feel[flowFeelKey(e)] || '';
+function flowFeelSet(e, txt){
+  const d = JSON.parse(JSON.stringify(flowFeelData())), k = flowFeelKey(e); txt = String(txt || '').trim().slice(0, 60);
+  if(txt) d.feel[k] = txt; else delete d.feel[k];
+  if(T.data) saveSysQuiet(d); else { try{ localStorage.setItem('pritah.flowFeel', JSON.stringify(d)); }catch(err){} }
+}
+/* מה שמוצג: הדרגות הנפוצות ביותר, והמעברים שעוברים את סף המופעים */
+function flowView(){
+  const D = flowData(), all = [...D.nodes.values()].sort((a, b) => b.n - a.n), nodes = all.slice(0, 16), ids = new Set(nodes.map(n => n.id));
+  const edges = [...D.edges.values()].filter(e => e.n >= FLOW.min && ids.has(e.f) && ids.has(e.t)).sort((a, b) => b.n - a.n);
+  const fifth = n => (n.iv * 7) % 12, qo = ['', 'm', 'sus', 'dim', 'aug'];
+  nodes.sort((a, b) => fifth(a) - fifth(b) || qo.indexOf(a.q) - qo.indexOf(b.q) || a.label.localeCompare(b.label));
+  return {D, nodes, edges, hidden:all.length - nodes.length};
+}
+/* אקורד בסולם שנבחר למעלה (מינור: לפי המז׳ור היחסי) */
+function flowTonic(){ return TH.mode === 'minor' && !TH.modal ? (TH.root + 3) % 12 : TH.root; }
+function flowChord(id){
+  const n = FLOW.cache && FLOW.cache.nodes.get(id); if(!n) return null;
+  const t = flowTonic(), pc = (t + n.iv) % 12, sp = spellForKey({pc:t, minor:false}, 0), suf = FLOW.full ? n.suf : FLOW_Q[n.q];
+  return {pc, q:chordQuality(suf), name:sp[pc] + suf};
+}
+function flowStop(){ FLOW.timers.forEach(clearTimeout); FLOW.timers = []; }
+function flowPlay(ids, gap){
+  flowStop(); gap = gap || 1.1;
+  const t0 = ac().currentTime + 0.05;
+  ids.forEach((id, i) => { const c = flowChord(id); if(c) playChord(c, t0 + i * gap); });
+}
+const flowNameOf = id => { const c = flowChord(id); return c ? c.name : ''; };
+function flowEdgeLabel(e){ const N = FLOW.cache.nodes; return `<b dir="ltr">${esc(N.get(e.f).label)} → ${esc(N.get(e.t).label)}</b>`; }
+/* ---- הציור: מעגל דרגות לפי מעגל הקווינטות, קשת לכל מעבר, עובי לפי שכיחות ---- */
+function flowSVG(V){
+  const W = 620, H = 600, cx = W / 2, cy = H / 2, R = 238, P = {};
+  const maxN = Math.max(1, ...V.nodes.map(n => n.n)), maxE = Math.max(1, ...V.edges.map(e => e.n));
+  V.nodes.forEach((n, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / V.nodes.length; P[n.id] = {x:cx + R * Math.cos(a), y:cy + R * Math.sin(a), r:20 + 14 * Math.sqrt(n.n / maxN)}; });
+  const sel = FLOW.sel, ek = FLOW.edge, feel = flowFeelData().feel;
+  const role = e => e.k === ek ? 'edge' : !sel ? 'all' : e.f === sel ? 'out' : e.t === sel ? 'in' : 'off';
+  const order = {off:0, all:1, in:2, out:2, edge:3};
+  const es = V.edges.slice().sort((a, b) => order[role(a)] - order[role(b)] || a.n - b.n);
+  let paths = '', tags = '';
+  es.forEach(e => {
+    const a = P[e.f], b = P[e.t], mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1;
+    const qx = mx + (cx - mx) * .42 + (-dy / L) * 22, qy = my + (cy - my) * .42 + (dx / L) * 22;
+    const u = (p, r) => { const vx = qx - p.x, vy = qy - p.y, l = Math.hypot(vx, vy) || 1; return [p.x + vx / l * r, p.y + vy / l * r]; };
+    const [x1, y1] = u(a, a.r + 2), [x2, y2] = u(b, b.r + 7), rl = role(e), w = (1.2 + 8 * e.n / maxE).toFixed(1);
+    const op = rl === 'edge' ? 1 : rl === 'out' || rl === 'in' ? .78 : rl === 'all' ? (.18 + .55 * e.n / maxE).toFixed(2) : .05;
+    const t = `${FLOW.cache.nodes.get(e.f).label} → ${FLOW.cache.nodes.get(e.t).label}: ${e.n} פעמים, ב־${e.songs.size} שירים`;
+    paths += `<g class="fw-e fw-${rl}" data-fw="edge" data-k="${esc(e.k)}"><path class="fw-hit" d="M${x1.toFixed(1)} ${y1.toFixed(1)} Q${qx.toFixed(1)} ${qy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}"/><path class="fw-ln" d="M${x1.toFixed(1)} ${y1.toFixed(1)} Q${qx.toFixed(1)} ${qy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}" stroke-width="${w}" opacity="${op}" marker-end="url(#fw-a-${rl})"/><title>${esc(t)}</title></g>`;
+    const f = feel[flowFeelKey(e)];
+    if(f && (rl === 'edge' || rl === 'out' || rl === 'in')){ const tx = .25 * x1 + .5 * qx + .25 * x2, ty = .25 * y1 + .5 * qy + .25 * y2; tags += `<g class="fw-tag fw-${rl}" data-fw="edge" data-k="${esc(e.k)}"><text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" dominant-baseline="central">${esc(f.length > 16 ? f.slice(0, 15) + '…' : f)}</text></g>`; }
+  });
+  const mk = (id, c) => `<marker id="fw-a-${id}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`;
+  const nodes = V.nodes.map(n => {
+    const p = P[n.id], cls = n.id === sel ? 'on' : sel && V.edges.some(e => (e.f === sel && e.t === n.id) || (e.t === sel && e.f === n.id)) ? 'nb' : sel ? 'dim' : '';
+    return `<g class="fw-n ${cls}" data-fw="node" data-id="${esc(n.id)}" tabindex="0" role="button" aria-label="דרגה ${esc(n.label)}"><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${p.r.toFixed(1)}"/><text x="${p.x.toFixed(1)}" y="${p.y.toFixed(1)}" text-anchor="middle" dominant-baseline="central">${esc(n.label)}</text><title>${esc(`${n.label} (${flowNameOf(n.id)}): ${n.n} פעמים ב־${n.songs.size} שירים`)}</title></g>`;
+  }).join('');
+  return `<svg class="fw-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="מפת מעברים בין דרגות" style="direction:ltr"><defs>${mk('all', 'var(--ink-2)')}${mk('off', 'var(--ink-2)')}${mk('out', '#7c3aed')}${mk('in', 'var(--green)')}${mk('edge', 'var(--orange)')}</defs>${paths}${tags}${nodes}</svg>`;
+}
+/* שורה ברשימת מעברים: לחיצה בוחרת את המעבר, ושדה תחושה ממש ליד */
+function flowRowHTML(e, base, kind){
+  const N = FLOW.cache.nodes, pct = base ? Math.round(e.n / base * 100) : 0, other = kind === 'in' ? N.get(e.f).label : N.get(e.t).label;
+  return `<div class="fw-row ${e.k === FLOW.edge ? 'on' : ''} fw-r-${kind}">
+    <button type="button" class="fw-rb" data-fw="pick" data-k="${esc(e.k)}" title="פרטים, שירים והשמעה">${kind === 'top' ? flowEdgeLabel(e) : `<b dir="ltr">${kind === 'in' ? esc(other) + ' →' : '→ ' + esc(other)}</b>`}<span class="fw-bar"><i style="width:${Math.max(4, pct)}%"></i></span><small>${kind === 'top' ? e.n : pct + '%'}</small></button>
+    <button type="button" class="fw-ib" data-fw="play" data-k="${esc(e.k)}" aria-label="השמעה">▶</button>
+    <input class="fw-feel" data-k="${esc(e.k)}" value="${esc(flowFeelOf(e))}" maxlength="60" placeholder="איזו תחושה?" aria-label="התחושה של המעבר">
+  </div>`;
+}
+function flowEdgeCardHTML(e, V){
+  const N = FLOW.cache.nodes, a = N.get(e.f), b = N.get(e.t), rev = FLOW.cache.edges.get(e.t + '>' + e.f);
+  const pOut = a.out ? Math.round(e.n / a.out * 100) : 0, pIn = b.in ? Math.round(e.n / b.in * 100) : 0;
+  const fd = FEEL.cache || feelData(), cur = flowFeelOf(e);
+  const songs = [...e.songs.entries()].sort((x, y) => y[1].n - x[1].n);
+  return `<div class="fw-card">
+    <div class="spread"><h4 dir="ltr">${esc(a.label)} → ${esc(b.label)} <small class="muted">${esc(flowNameOf(e.f))} → ${esc(flowNameOf(e.t))}</small></h4><button type="button" class="fw-ib" data-fw="close" aria-label="סגירה">✕</button></div>
+    <p class="muted" style="margin:0">${e.n} פעמים ב־${e.songs.size} שירים. ${pOut}% מהפעמים ש־<bdi dir="ltr">${esc(a.label)}</bdi> ממשיכה למקום אחר, היא הולכת ל־<bdi dir="ltr">${esc(b.label)}</bdi>. ${pIn}% מהכניסות ל־<bdi dir="ltr">${esc(b.label)}</bdi> מגיעות מ־<bdi dir="ltr">${esc(a.label)}</bdi>.</p>
+    <div class="row" style="gap:6px"><button type="button" class="btn small primary" data-fw="play" data-k="${esc(e.k)}">▶ השמעה</button>${rev ? `<button type="button" class="btn small ghost" data-fw="pick" data-k="${esc(rev.k)}">⇄ הכיוון ההפוך (${rev.n})</button>` : ''}<button type="button" class="btn small" data-fw="drill" data-from="${esc(e.f)}">🎧 לתרגל מ־<bdi dir="ltr">${esc(a.label)}</bdi></button></div>
+    <label class="stack" style="gap:4px"><b>איזו תחושה המעבר הזה יוצר?</b><input class="fw-feel" data-k="${esc(e.k)}" value="${esc(cur)}" maxlength="60" placeholder="למשל: חזרה הביתה, מתח שמשתחרר"></label>
+    <div class="fw-fchips">${fd.feelings.map(f => `<button type="button" class="fw-fc ${cur === (f.emoji + ' ' + f.name).trim() ? 'on' : ''}" data-fw="feel" data-k="${esc(e.k)}" data-v="${esc((f.emoji + ' ' + f.name).trim())}" style="--fc:${esc(f.color || '#7c3aed')}">${esc(f.emoji || '')} ${esc(f.name)}</button>`).join('')}</div>
+    <div><b>השירים שבהם זה קורה</b><div class="fw-songs">${songs.slice(0, 40).map(([sg, x]) => `<button type="button" class="fw-song" data-fw="open" data-k="${esc(e.k)}" data-sv="${esc(sg.view)}" data-sid="${esc(sg.id)}"><span dir="auto">${esc(sg.name || 'בלי שם')}</span><small>${[...sg.srcs].map(s => FLOW_SRC[s].split(' ')[0]).join('')} · ${x.n}×</small></button>`).join('')}${songs.length > 40 ? `<span class="muted">ועוד ${songs.length - 40}</span>` : ''}</div></div>
+  </div>`;
+}
+function flowDrillHTML(V){
+  const R = FLOW.drill, N = FLOW.cache.nodes, s = FLOW.score;
+  if(!R) return '';
+  const a = N.get(R.from);
+  return `<div class="fw-card fw-drill">
+    <div class="spread"><h4>🎧 תרגול מעברים</h4><span class="muted">${s.ok} מתוך ${s.n}</span><button type="button" class="fw-ib" data-fw="drillx" aria-label="סיום התרגול">✕</button></div>
+    <p style="margin:0">מתחילים ב־<b dir="ltr">${esc(a.label)}</b> <small class="muted" dir="ltr">(${esc(flowNameOf(R.from))})</small>. לאן זה הולך?</p>
+    <div class="fw-opts" dir="ltr">${R.opts.map(id => { const n = N.get(id), st = R.tried.includes(id) ? (id === R.to ? 'ok' : 'no') : R.done && id === R.to ? 'ok' : ''; return `<button type="button" class="btn ${st}" data-fw="guess" data-id="${esc(id)}" ${R.done ? 'disabled' : ''}>${esc(n.label)}</button>`; }).join('')}</div>
+    <div class="row" style="gap:6px"><button type="button" class="btn small" data-fw="dplay">🔁 שוב</button>${R.done ? `<button type="button" class="btn small primary" data-fw="drill" data-from="">⏭ הבא</button>` : ''}<label class="chk"><input type="checkbox" data-fw="dlock" ${FLOW.dlock ? 'checked' : ''}> רק מ־<bdi dir="ltr">${esc(a.label)}</bdi></label></div>
+    ${R.msg ? `<p class="${R.done ? 'fw-good' : 'fw-bad'}" style="margin:0">${R.msg}</p>` : ''}
+  </div>`;
+}
+/* סבב תרגול: בוחרים מעבר לפי השכיחות שלו, מנגנים, ומנחשים לאן הוא הולך מבין ההמשכים של אותה דרגה */
+function flowDrillNew(from){
+  const V = flowView(), outs = id => V.edges.filter(e => e.f === id);
+  let cand = from && outs(from).length ? [from] : V.nodes.filter(n => outs(n.id).length).map(n => n.id);
+  if(!cand.length){ toast('אין מספיק מעברים כדי לתרגל. נסו להוריד את סף המופעים.'); return; }
+  const wpick = (arr, w) => { const tot = arr.reduce((s, x) => s + w(x), 0); let r = Math.random() * tot; for(const x of arr){ r -= w(x); if(r <= 0) return x; } return arr[arr.length - 1]; };
+  const f = cand.length === 1 ? cand[0] : wpick(cand, id => outs(id).reduce((s, e) => s + e.n, 0));
+  const e = wpick(outs(f), x => x.n), opts = outs(f).slice(0, 6).map(x => x.t);
+  if(!opts.includes(e.t)) opts[opts.length - 1] = e.t;
+  [...V.nodes].sort((a, b) => b.n - a.n).forEach(n => { if(opts.length < 4 && n.id !== f && !opts.includes(n.id)) opts.push(n.id); });
+  const N = FLOW.cache.nodes; opts.sort((a, b) => (N.get(a).iv * 7) % 12 - (N.get(b).iv * 7) % 12);
+  FLOW.drill = {from:f, to:e.t, k:e.k, opts, tried:[], done:false, msg:''};
+  FLOW.edge = null; FLOW.sel = f;
+  renderFlow(); flowPlay([f, e.t]);
+}
+function flowGuess(id){
+  const R = FLOW.drill; if(!R || R.done || R.tried.includes(id)) return;
+  const N = FLOW.cache.nodes, first = !R.tried.length; R.tried.push(id);
+  if(id === R.to){
+    R.done = true; if(first){ FLOW.score.n++; FLOW.score.ok++; }
+    const e = FLOW.cache.edges.get(R.k), f = e && flowFeelOf(e);
+    R.msg = `${first ? '🎉 נכון!' : 'נכון.'} <bdi dir="ltr">${esc(N.get(R.from).label)} → ${esc(N.get(R.to).label)}</bdi> מופיע ${e ? e.n : ''} פעמים בשירים${f ? ` · התחושה שרשמת: ${esc(f)}` : ''}`;
+    FLOW.edge = R.k; renderFlow(); flowPlay([R.from, R.to]);
+  } else {
+    if(first) FLOW.score.n++;
+    R.msg = `לא <bdi dir="ltr">${esc(N.get(id).label)}</bdi>. ככה נשמע <bdi dir="ltr">${esc(N.get(R.from).label)} → ${esc(N.get(id).label)}</bdi>. נסו שוב.`;
+    renderFlow(); flowPlay([R.from, id]);
+  }
+}
+function renderFlow(){
+  const box = $('#th-flow'); if(!box) return;
+  const V = flowView(), D = V.D, N = D.nodes;
+  if(FLOW.sel && !N.has(FLOW.sel)) FLOW.sel = null;
+  if(FLOW.edge && !V.edges.some(e => e.k === FLOW.edge)) FLOW.edge = null;
+  const avail = new Set(); flowSongs().forEach(s => s.srcs.forEach(x => avail.add(x)));
+  const head = `<div class="spread"><h3>🌊 מפת מעברים בין דרגות</h3><div class="row" style="gap:6px"><button type="button" class="btn small ${FLOW.drill ? 'primary' : ''}" data-fw="drill" data-from="${esc(FLOW.drill ? '' : FLOW.sel || '')}">🎧 תרגול מעברים</button></div></div>
+    <p class="muted" style="margin:0">כל המעברים בין דרגות מכל השירים, מתעדכן לבד כשנוסף שיר. לוחצים על דרגה או על קשת.</p><details class="muted"><summary>איך לקרוא את המפה</summary>כל עיגול הוא דרגה (גדול יותר = נפוץ יותר), כל קשת היא מעבר, והקשת עבה יותר כשהמעבר נפוץ יותר. לוחצים על דרגה כדי לראות לאן היא ממשיכה (סגול) ומאיפה מגיעים אליה (ירוק). לוחצים על קשת כדי לשמוע אותה, לראות באילו שירים היא מופיעה ולרשום איזו תחושה היא יוצרת. הדרגות ביחס למז׳ור (בשיר במינור, 6m הוא הטוניקה), וההשמעה בסולם שבחרת למעלה.</details>
+    <div class="row fw-opts-bar" style="gap:10px">${Object.keys(FLOW_SRC).map(s => `<label class="chk ${avail.has(s) ? '' : 'muted'}"><input type="checkbox" data-fw="src" data-v="${s}" ${FLOW.src[s] ? 'checked' : ''} ${avail.has(s) ? '' : 'disabled'}> ${FLOW_SRC[s]}</label>`).join('')}
+      <label class="chk"><input type="checkbox" data-fw="full" ${FLOW.full ? 'checked' : ''}> פירוט סוג האקורד (5 ו־57 בנפרד)</label>
+      <label class="chk">להציג מעברים שמופיעים לפחות <select data-fw="min">${[1, 2, 3, 5, 10].map(v => `<option value="${v}" ${FLOW.min === v ? 'selected' : ''}>${v}</option>`).join('')}</select> פעמים</label></div>`;
+  if(!V.edges.length){ box.innerHTML = head + `<p class="muted">${D.songs ? `נותחו ${D.used} שירים, אבל אין מספיק מעברים${FLOW.min > 1 ? '. נסו להוריד את הסף' : ''}.` : 'אין שירים זמינים לניתוח. צריך להיות מחובר כמורה, ל־VELVET או לסינקופה.'}</p>`; return; }
+  let side = flowDrillHTML(V);
+  const e = FLOW.edge && D.edges.get(FLOW.edge);
+  if(e) side += flowEdgeCardHTML(e, V);
+  else if(FLOW.sel){
+    const n = N.get(FLOW.sel), outs = V.edges.filter(x => x.f === n.id), ins = V.edges.filter(x => x.t === n.id);
+    side += `<div class="fw-card"><div class="spread"><h4><bdi dir="ltr">${esc(n.label)}</bdi> <small class="muted" dir="ltr">${esc(flowNameOf(n.id))}</small></h4><button type="button" class="fw-ib" data-fw="close" aria-label="סגירה">✕</button></div>
+      <p class="muted" style="margin:0">${n.n} פעמים ב־${n.songs.size} שירים.</p>
+      <div class="fw-sec fw-s-out"><b>ממשיכה ל…</b>${outs.map(x => flowRowHTML(x, n.out, 'out')).join('') || '<p class="muted">אין מעברים מעל הסף.</p>'}</div>
+      <div class="fw-sec fw-s-in"><b>מגיעים אליה מ…</b>${ins.map(x => flowRowHTML(x, n.in, 'in')).join('') || '<p class="muted">אין מעברים מעל הסף.</p>'}</div></div>`;
+  } else side += `<div class="fw-card"><b>המעברים הנפוצים ביותר</b>${V.edges.slice(0, 12).map(x => flowRowHTML(x, 0, 'top')).join('')}</div>`;
+  box.innerHTML = head + `<div class="fw-wrap"><div class="fw-chart">${flowSVG(V)}<p class="hint" style="margin:0">נותחו ${D.used} שירים · ${V.nodes.length} דרגות · ${V.edges.length} מעברים${V.hidden ? ` · ${V.hidden} דרגות נדירות לא מוצגות` : ''}</p></div><div class="fw-side">${side}</div></div>`;
+}
+/* פתיחת שיר מהמפה: מסמנים בסגול את האקורדים של המעבר, וכפתור חזרה מחזיר למפה */
+function flowOpenSong(k, view, id){
+  const e = FLOW.cache && FLOW.cache.edges.get(k); if(!e) return;
+  const hit = [...e.songs.entries()].find(([sg]) => sg.view === view && String(sg.id) === String(id)); if(!hit) return;
+  const N = FLOW.cache.nodes, lab = N.get(e.f).label + ' → ' + N.get(e.t).label;
+  DGR.y = scrollY; DGR.key = null; DGR.flow = true;
+  DGF.names = new Set(hit[1].names); DGF.label = lab; DGF.t = Date.now();
+  if(!DEG.on){ DEG.on = true; try{ localStorage.setItem('pritah.deg', '1'); }catch(err){} }
+  progOpenSong({view, id});
+  [200, 700, 1500].forEach(ms => setTimeout(degFindMark, ms));
+  degBackShow();
+}
+(function wireFlow(){
+  const on = (t, f) => document.addEventListener(t, ev => { if(ev.target.closest && ev.target.closest('#th-flow')) f(ev); });
+  on('click', ev => {
+    const b = ev.target.closest('[data-fw]'); if(!b) return;
+    const a = b.dataset.fw, k = b.dataset.k, E = FLOW.cache && FLOW.cache.edges;
+    if(a === 'node'){ const id = b.dataset.id; FLOW.sel = FLOW.sel === id ? null : id; FLOW.edge = null; renderFlow(); if(FLOW.sel) flowPlay([id]); return; }
+    if(a === 'edge' || a === 'pick'){ const e = E.get(k); if(!e) return; FLOW.edge = FLOW.edge === k && a === 'edge' ? null : k; renderFlow(); if(FLOW.edge) flowPlay([e.f, e.t]); return; }
+    if(a === 'play'){ const e = E.get(k); if(e) flowPlay([e.f, e.t, e.f, e.t]); return; }
+    if(a === 'close'){ if(FLOW.edge) FLOW.edge = null; else FLOW.sel = null; return renderFlow(); }
+    if(a === 'feel'){ const e = E.get(k); if(!e) return; flowFeelSet(e, flowFeelOf(e) === b.dataset.v ? '' : b.dataset.v); return renderFlow(); }
+    if(a === 'open') return flowOpenSong(k, b.dataset.sv, b.dataset.sid);
+    if(a === 'drill') return flowDrillNew(FLOW.dlock && FLOW.drill ? FLOW.drill.from : b.dataset.from || null);
+    if(a === 'drillx'){ FLOW.drill = null; flowStop(); return renderFlow(); }
+    if(a === 'dplay'){ const R = FLOW.drill; if(R) flowPlay([R.from, R.to]); return; }
+    if(a === 'guess') return flowGuess(b.dataset.id);
+  });
+  on('change', ev => {
+    const t = ev.target, a = t.dataset && t.dataset.fw;
+    if(t.classList.contains('fw-feel')){ const e = FLOW.cache.edges.get(t.dataset.k); if(e){ flowFeelSet(e, t.value); renderFlow(); } return; }
+    if(a === 'src'){ FLOW.src[t.dataset.v] = t.checked; FLOW.cache = null; }
+    else if(a === 'full'){ FLOW.full = t.checked; FLOW.cache = null; FLOW.sel = null; FLOW.edge = null; FLOW.drill = null; }
+    else if(a === 'min'){ FLOW.min = +t.value || 1; }
+    else if(a === 'dlock'){ FLOW.dlock = t.checked; return; }
+    else return;
+    flowPrefs(); renderFlow();
+  });
+  on('keydown', ev => {
+    if(ev.target.classList && ev.target.classList.contains('fw-feel') && ev.key === 'Enter'){ ev.preventDefault(); ev.target.blur(); return; }
+    if((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches && ev.target.matches('.fw-n')){ ev.preventDefault(); ev.target.dispatchEvent(new MouseEvent('click', {bubbles:true})); }
+  });
+})();
 
 /* ===== 🎨 טבלת תחושות: סיווג אקורדים לפי התחושה שלהם ===== */
 const FEEL_COLORS = ['#f59e0b','#3b82f6','#a855f7','#ec4899','#64748b','#ef4444','#7c3aed','#0ea5e9','#10b981','#f97316','#84cc16','#06b6d4'];
@@ -15197,7 +15502,7 @@ let currentView = 'home';
 function showView(v){
   if(!VIEWS.includes(v)) v = 'home';
   document.body.classList.toggle('synk', v === 'youth');
-  if(v === 'theory'){ const db = $('#dg-back'); if(db) db.hidden = true; }
+  if(v === 'theory'){ const db = $('#dg-back'); if(db) db.hidden = true; try{ renderFlow(); }catch(e){} }
   if(v === 'home') renderHomeState();
   if(v === 'fretboard') fbTab(FBT.tab);
   if(v === 'piano'){ if(T.data && typeof loadPianoSamples === 'function') loadPianoSamples(); renderPiano(); }
