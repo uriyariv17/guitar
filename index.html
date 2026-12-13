@@ -1888,6 +1888,9 @@ body.dgf-on .sheet .ch.deg.out:not(.dg-find){ background:none; color:inherit; } 
   .bk .pg{ break-before:page; }
   .bk-cover{ text-align:center; padding-top:20mm; }
   .bk-cover .bk-brand{ font-family:'Secular One',Arial,sans-serif; letter-spacing:.4em; font-size:calc(30pt * var(--z, 1)); color:#7a1f3d; }
+  .ybk .bk-cover .ybk-brand{ color:#0F766E; letter-spacing:.15em; }
+  .ybk-logo{ width:42mm; height:auto; display:block; margin:0 auto 6mm; }
+  .ybk .bk-in{ font-weight:600; }
   .bk-cover .bk-ic{ display:inline-grid; place-items:center; width:90px; height:90px; border-radius:22px; background:var(--c); color:#fff; margin:12mm 0 4mm; }
   .bk-cover h1{ font-size:calc(28pt * var(--z, 1)) !important; }
   .bk-cover h2{ font-size:calc(18pt * var(--z, 1)); margin:calc(4pt * var(--z, 1)) 0; color:var(--c); }
@@ -9124,6 +9127,99 @@ function bkPrint(o){
   setTimeout(() => window.print(), 80);
 }
 
+/* ===== חוברת שירים לסינקופה (הדפסה / שמירה כ־PDF): אותן אפשרויות כמו ב־VELVET ===== */
+const YBK_SRC = [['reh', 'שירי החזרה'], ['ready', 'מוכנים להופעה'], ['learning', 'בלמידה'], ['all', 'כל השירים']];
+function yBkSongs(src, rehId){
+  const all = yOf('song').slice().sort((a, b) => String(a.data.name).localeCompare(String(b.data.name), 'he'));
+  if(src === 'reh'){ const r = rehId && yGet(rehId); return r ? (r.data.songIds || []).map(yGet).filter(Boolean) : []; }
+  if(src === 'ready' || src === 'learning') return all.filter(s => (s.data.status || 'learning') === src);
+  return all;
+}
+const yBkWho = v => v.indexOf('m:') === 0 ? {m:v.slice(2)} : {g:true};
+const yBkWhoLabel = who => who.g ? 'כללית' : (Y.people.find(p => p.id === who.m) || {}).name || '';
+function yBkDefReh(){ const up = upcomingRehs().filter(r => (r.data.songIds || []).length); return (Y.rehId && yGet(Y.rehId) ? Y.rehId : (up[0] || yRehs().filter(r => (r.data.songIds || []).length).slice(-1)[0] || {}).id) || ''; }
+function openYBooklet(pre){
+  pre = pre || {};
+  let dl = $('#dlg-ybook');
+  if(!dl){ dl = document.createElement('dialog'); dl.id = 'dlg-ybook'; document.body.appendChild(dl);
+    dl.addEventListener('click', e => { if(e.target === dl) dl.close(); const b = e.target.closest('[data-ybk]'); if(!b) return;
+      if(b.dataset.ybk === 'src'){ dl._src = b.dataset.v; $$('#dlg-ybook [data-ybk=src]').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#ybk-rehw').hidden = dl._src !== 'reh'; yBkPickRender(); yBkSum(); }
+      if(b.dataset.ybk === 'all' || b.dataset.ybk === 'none'){ $$('#ybk-pick input').forEach(x => { x.checked = b.dataset.ybk === 'all'; }); yBkSum(); }
+      if(b.dataset.ybk === 'close') dl.close();
+      if(b.dataset.ybk === 'go'){
+        const o = {who:yBkWho($('#ybk-who').value), src:dl._src, reh:$('#ybk-reh').value, lyr:$('#ybk-lyr').checked, roles:$('#ybk-roles').checked, notes:$('#ybk-notes').checked, tasks:!!($('#ybk-tasks') && $('#ybk-tasks').checked), cover:$('#ybk-cover').checked, page:$('#ybk-page').checked || $('#ybk-fit').checked, fit:$('#ybk-fit').checked};
+        o.ids = $$('#ybk-pick input:checked').map(x => x.value); if(!o.ids.length){ $('#ybk-sum').textContent = 'לא נבחרו שירים.'; return; }
+        dl.close(); yBkPrint(o);
+      } });
+    dl.addEventListener('change', e => { if(e.target.id === 'ybk-reh'){ yBkPickRender(); } if(e.target.id === 'ybk-who'){ yBkTasksVis(); } yBkSum(); }); }
+  const rehs = yRehs().filter(r => (r.data.songIds || []).length), defReh = pre.reh || yBkDefReh();
+  dl._src = pre.src || (defReh ? 'reh' : 'all');
+  const people = yStaff() ? yMembers() : [Y.me];
+  dl.innerHTML = `<div class="ar-dlg"><h3>חוברת שירים</h3>
+    <p class="muted" style="margin:0">כל שיר עם המילים והאקורדים בסולם של ההרכב, הקישור לשיר המקורי, ההערות להרכב והתפקידים. בסוף נפתח חלון הדפסה, ושם בוחרים "שמירה כ־PDF".</p>
+    <label class="field">למי החוברת?<select id="ybk-who"><option value="g:">חוברת כללית לכל ההרכב</option>${people.length ? `<optgroup label="חוברת אישית: עם התפקיד שלו/ה בכל שיר">${people.map(p => `<option value="m:${esc(p.id)}" ${!yStaff() && p.id === Y.me.id ? 'selected' : ''}>${esc(p.id === Y.me.id ? p.name + ' (אני)' : p.name)}</option>`).join('')}</optgroup>` : ''}</select></label>
+    <div class="ar-fieldset"><span class="opt-l">אילו שירים?</span><div class="seg">${YBK_SRC.map(([v, l]) => `<button type="button" data-ybk="src" data-v="${v}" aria-pressed="${dl._src === v}" ${v === 'reh' && !rehs.length ? 'disabled' : ''}>${l}</button>`).join('')}</div>
+      <label class="field" id="ybk-rehw" ${dl._src === 'reh' ? '' : 'hidden'}>איזו חזרה?<select id="ybk-reh">${rehs.slice().reverse().map(r => `<option value="${esc(r.id)}" ${r.id === defReh ? 'selected' : ''}>${esc(fmtRehDate(r))} · ${(r.data.songIds || []).length} שירים</option>`).join('')}</select></label>
+      <div class="bk-pick-h"><span class="muted">סמנו את השירים שייכנסו:</span><button type="button" class="btn ghost small" data-ybk="all">סימון של כולם</button><button type="button" class="btn ghost small" data-ybk="none">ניקוי</button></div>
+      <div class="bk-pick" id="ybk-pick"></div></div>
+    <div class="ar-fieldset"><label class="check"><input type="checkbox" id="ybk-lyr" checked> מילים ואקורדים</label><label class="check"><input type="checkbox" id="ybk-roles" checked> תפקידים <small class="muted">(בחוברת כללית: של כולם, בחוברת אישית: רק שלו/ה)</small></label><label class="check"><input type="checkbox" id="ybk-notes" checked> הערות להרכב</label><label class="check" id="ybk-tasksw"><input type="checkbox" id="ybk-tasks" checked> המשימות שלי בכל שיר</label><label class="check"><input type="checkbox" id="ybk-cover" checked> עמוד שער עם תוכן העניינים</label><label class="check"><input type="checkbox" id="ybk-page" checked> כל שיר מתחיל בעמוד חדש</label><label class="check"><input type="checkbox" id="ybk-fit"> כל שיר נכנס בדף אחד <small class="muted">(שיר ארוך יתחלק לשני טורים, ואם צריך גם יוקטן)</small></label></div>
+    <p class="muted" id="ybk-sum" style="margin:0"></p>
+    <div class="row"><button type="button" class="btn primary" data-ybk="go">יצירת החוברת</button><button type="button" class="btn ghost" data-ybk="close">ביטול</button></div></div>`;
+  yBkPickRender(); yBkTasksVis(); yBkSum(); dl.showModal();
+}
+function yBkTasksVis(){ const w = $('#ybk-tasksw'), who = yBkWho($('#ybk-who').value); if(w) w.hidden = !(who.m && who.m === Y.me.id); }
+function yBkList(){ const dl = $('#dlg-ybook'); return yBkSongs(dl._src, $('#ybk-reh') && $('#ybk-reh').value); }
+function yBkPickRender(){
+  const st = id => (SONG_STATUS.find(x => x.id === (id || 'learning')) || {}).label || '';
+  $('#ybk-pick').innerHTML = yBkList().map((s, i) => `<label class="check"><input type="checkbox" value="${esc(s.id)}" checked> <span class="muted">${i + 1}.</span> ${esc(s.data.name)} <small class="muted">(${st(s.data.status)}${String(s.data.sheet || '').trim() ? '' : ', בלי אקורדים'})</small></label>`).join('') || '<p class="muted">אין שירים כאן.</p>';
+}
+function yBkSum(){
+  const sel = $('#ybk-who'); if(!sel) return;
+  const pick = $$('#ybk-pick input:checked').map(x => x.value), who = yBkWho(sel.value), list = yBkList().filter(s => pick.includes(s.id));
+  if(!list.length){ $('#ybk-sum').textContent = 'לא נבחרו שירים.'; return; }
+  const n = list.length === 1 ? 'שיר אחד' : list.length + ' שירים';
+  if(who.g){ $('#ybk-sum').textContent = `${n} בחוברת.`; return; }
+  const withRole = list.filter(s => (s.data.roles || {})[who.m]).length;
+  $('#ybk-sum').textContent = `${n} בחוברת. ל־${withRole} מהם כתוב תפקיד ל${yBkWhoLabel(who)}.`;
+}
+function yBkSongHTML(s, n, who, o){
+  const d = s.data, key = bandKey(s, Number(d.shift) || 0), st = SONG_STATUS.find(x => x.id === (d.status || 'learning'));
+  const chips = [key ? `סולם ${key}` : '', st ? st.label : ''].filter(Boolean), roles = d.roles || {};
+  let h = `<section class="bk-song${o.page ? ' pg' : ''}" data-sid="${esc(s.id)}"><header class="bk-sh"><span class="bk-n">${n}</span><div><h1>${esc(d.name)}</h1>${d.artist ? `<div class="bk-art">${esc(d.artist)}</div>` : ''}</div><div class="bk-chips">${chips.map(c => `<span dir="auto">${esc(c)}</span>`).join('')}</div></header>`;
+  if(d.url) h += `<div class="bk-links"><a href="${esc(safeUrl(d.url))}" target="_blank" rel="noopener" class="bk-link l-yt"><b>▶ השיר המקורי</b><span dir="ltr">${esc(String(d.url).replace(/^https?:\/\/(www\.)?/, '').slice(0, 42))}</span></a></div>`;
+  h += `<div class="bk-body" dir="${sheetDirOf(d.sheet, d.dir)}">`;
+  if(o.roles){
+    if(who.m){ const r = roles[who.m]; h += `<div class="bk-sound" dir="rtl"><b class="bk-lbl">התפקיד של ${esc(yBkWhoLabel(who))}</b>${r ? `<div class="bk-in" dir="auto">${esc(r)}</div>` : '<div class="muted">עוד לא נכתב תפקיד בשיר הזה.</div>'}</div>`; }
+    else { const rs = Object.entries(roles).filter(([, v]) => v).map(([id, v]) => [(Y.people.find(p => p.id === id) || {}).name, v]).filter(x => x[0]); if(rs.length) h += `<div class="bk-sound" dir="rtl"><b class="bk-lbl">תפקידים</b><table><tbody>${rs.map(([nm, v]) => `<tr><td dir="auto"><b>${esc(nm)}</b></td><td dir="auto">${esc(v)}</td></tr>`).join('')}</tbody></table></div>`; }
+  }
+  if(o.notes && d.note) h += `<div class="bk-se" dir="rtl"><b>הערות להרכב:</b> <span dir="auto">${esc(d.note)}</span></div>`;
+  if(o.tasks && who.m && who.m === Y.me.id){
+    const ts = ptList('y', s.id).filter(t => !t.data.done);
+    if(ts.length) h += `<div class="bk-sound bk-ytasks" dir="rtl"><b class="bk-lbl">🎯 המשימות שלי</b>${ts.map(t => { const pt = t.data.part || {k:'all', label:'כל השיר'}; return `<div>☐ <b dir="auto">${pt.k === 'line' ? '“' + esc(pt.label) + '”' : esc(pt.label)}</b>${t.data.text ? ` · <span dir="auto">${esc(t.data.text)}</span>` : ''}</div>`; }).join('')}</div>`;
+  }
+  if(o.lyr && String(d.sheet || '').trim()) h += `<div class="sheet bk-full" dir="${sheetDirOf(d.sheet, d.dir)}">${renderSheetHTML(d.sheet, Number(d.shift) || 0, d.key).html}</div>`;
+  else if(o.lyr) h += '<p class="bk-none">לשיר הזה עוד אין מילים ואקורדים באפליקציה.</p>';
+  return h + '</div></section>';
+}
+function yBkPrint(o){
+  const list = yBkSongs(o.src, o.reh).filter(s => !o.ids || o.ids.includes(s.id)), who = o.who, label = yBkWhoLabel(who);
+  const g = yGet(Y.gid), gname = g && g.data.name ? g.data.name : '', today = new Date().toLocaleDateString('he-IL'), r = o.src === 'reh' && yGet(o.reh);
+  const logo = ($('.sk-logo') || {}).src || '', col = '#0F766E';
+  let h = `<div class="bk ybk" style="--c:${col}">`;
+  if(o.cover) h += `<section class="bk-cover">${logo ? `<img class="ybk-logo" src="${logo}" alt="">` : ''}<div class="bk-brand ybk-brand">סינקופה</div><h1>${who.g ? 'חוברת שירים' : 'החוברת של ' + esc(label)}</h1><h2>${[gname, r ? 'חזרה ' + fmtRehDate(r) : ''].filter(Boolean).map(esc).join(' · ') || 'מילים ואקורדים'}</h2><p>${today} · ${list.length} שירים</p>
+    <ol class="bk-toc">${list.map(s => { const k = bandKey(s, Number(s.data.shift) || 0), rl = who.m && (s.data.roles || {})[who.m]; return `<li><b>${esc(s.data.name)}</b><span>${[s.data.artist, k].filter(Boolean).map(esc).join(' · ')}${o.roles && rl ? ' · ' + esc(rl.length > 40 ? rl.slice(0, 38) + '…' : rl) : ''}</span></li>`; }).join('')}</ol></section>`;
+  list.forEach((s, i) => { h += yBkSongHTML(s, i + 1, who, Object.assign({}, o, {page:o.page && (i > 0 || o.cover)})); });
+  h += '</div>';
+  let area = $('#print-area'); if(!area){ area = document.createElement('div'); area.id = 'print-area'; document.body.appendChild(area); }
+  const wasSynk = document.body.classList.contains('synk'); document.body.classList.remove('synk');
+  area.innerHTML = h;
+  if(o.fit){ const over = bkFit(area); if(over) toast(over === 1 ? 'שיר אחד ארוך מדי גם בהקטנה, והוא ימשיך לדף שני.' : `${over} שירים ארוכים מדי גם בהקטנה, והם ימשיכו לדף שני.`); }
+  const oldTitle = document.title; document.title = who.g ? `סינקופה - חוברת שירים${gname ? ' - ' + gname : ''}` : `סינקופה - החוברת של ${label}`;
+  const done = () => { area.innerHTML = ''; document.title = oldTitle; if(wasSynk && currentView === 'youth') document.body.classList.add('synk'); window.removeEventListener('afterprint', done); };
+  window.addEventListener('afterprint', done);
+  setTimeout(() => window.print(), 80);
+}
+
 function arPrint(s, d, instId){
   const inst = d.insts.find(i => i.id === instId); if(!inst) return;
   const keep = B.arr.lyr; B.arr.lyr = true;
@@ -10193,7 +10289,7 @@ function yHome(){
 /* שירים */
 function ySongsList(){
   const songs = yOf('song').sort((a, b) => String(a.data.name).localeCompare(String(b.data.name), 'he'));
-  $('#yo-main').innerHTML = `<div class="spread" style="margin-bottom:12px"><h2>שירים</h2>${ySongEdit() ? '<button class="btn primary" data-act="new-song">שיר חדש</button>' : ''}</div>
+  $('#yo-main').innerHTML = `<div class="spread" style="margin-bottom:12px"><h2>שירים</h2><div class="row" style="gap:6px">${songs.length ? '<button class="btn small" data-act="ybooklet">📖 חוברת שירים (PDF)</button>' : ''}${ySongEdit() ? '<button class="btn primary" data-act="new-song">שיר חדש</button>' : ''}</div></div>
     ${ptSummaryHTML('y')}
     ${songs.length > 1 ? `<div class="row ss-row" style="margin-bottom:10px">${ssBox('ys', 'חיפוש שיר לפי שם או אמן')}<span class="muted ss-count" data-ss="ys"></span></div>` : ''}
     <div data-ss-scope="ys" data-ss-items=".t-task">${songs.length ? songs.map(s => { const st = SONG_STATUS.find(x => x.id === (s.data.status || 'learning')); const mine = (s.data.roles || {})[Y.me.id];
@@ -10315,7 +10411,7 @@ function yRehView(){
     ${yRsvpHTML(r)}
     ${d.agenda ? `<div class="sub-panel" style="margin-top:14px"><h3>מה עושים בחזרה</h3><p style="white-space:pre-line">${linkifyAnswer(d.agenda)}</p></div>` : ''}
     <div class="sub-panel" style="margin-top:14px">
-      <div class="spread"><h3>סדר השירים</h3><span class="muted">${songs.length ? `עברנו על ${songs.filter(s => done[s.id]).length} מתוך ${songs.length}` : ''}</span></div>
+      <div class="spread"><h3>סדר השירים</h3><div class="row" style="gap:8px"><span class="muted">${songs.length ? `עברנו על ${songs.filter(s => done[s.id]).length} מתוך ${songs.length}` : ''}</span>${songs.length ? `<button class="btn small" data-act="ybooklet" data-reh="${esc(r.id)}">📖 חוברת לחזרה (PDF)</button>` : ''}</div></div>
       ${songs.length > 3 ? `<div class="row ss-row" style="margin:6px 0 8px">${ssBox('yrs', 'חיפוש שיר בחזרה')}<span class="muted ss-count" data-ss="yrs"></span></div>` : ''}
       ${songs.length ? `<ol class="setlist" data-ss-scope="yrs" data-ss-items=".setlist > li">${songs.map((s, i) => `<li><span class="sl-num">${i + 1}</span><button class="sl-name" data-act="open-song" data-id="${esc(s.id)}"><b>${esc(s.data.name)}</b></button><span></span>
         <span class="sl-acts">${yStaff() ? `<label class="row" style="gap:6px;font-weight:600"><input type="checkbox" data-act="song-done" data-id="${esc(s.id)}" ${done[s.id] ? 'checked' : ''}> עברנו</label>` : (done[s.id] ? '<span class="chip ok">עברנו</span>' : '')}</span></li>`).join('')}</ol>` : '<p class="muted">לא נבחרו שירים לחזרה.</p>'}
@@ -10449,6 +10545,8 @@ async function saveYPerson(e){
 
 async function onYouthMain(e){
   if(ycClick(e)) return;
+  const ybk = e.target.closest('[data-act="ybooklet"]');
+  if(ybk) return openYBooklet(ybk.dataset.reh ? {src:'reh', reh:ybk.dataset.reh} : {});
   const ld = e.target.closest('[data-lead-del]');
   if(ld){ if(!confirm('למחוק את ההרשמה?')) return; await yDel(ld.dataset.leadDel); return renderYouth(); }
   if(Y.tab === 'mgmt' && !Y.songId && !Y.rehId && ymClick(e)) return;
