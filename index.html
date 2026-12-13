@@ -575,6 +575,13 @@ body.synk #v-youth .sk-who h2{ font-size:clamp(1.7rem, 4vw, 2.4rem); line-height
 .ms-dlg::backdrop{ background:rgba(0,0,0,.4); }
 .ms-dh{ display:flex; justify-content:space-between; align-items:center; } .ms-dh h3{ margin:0; }
 .ms-dlg h4{ margin:14px 0 6px; }
+.msn-drop{ display:grid; justify-items:center; gap:4px; padding:18px 12px; border:2px dashed var(--line); border-radius:14px; cursor:pointer; text-align:center; background:var(--surface-2); transition:border-color .15s, background .15s; }
+.msn-drop:hover,.msn-drop.over{ border-color:var(--blue); background:color-mix(in srgb, var(--blue) 8%, var(--surface)); }
+.msn-drop.ok{ border-style:solid; border-color:var(--green); }
+.msn-drop .msn-ic{ font-size:1.8rem; line-height:1; }
+.msn-dlg[open]{ display:grid; gap:10px; }
+.msn-dlg h4{ margin:4px 0 0; }
+.msn-paste textarea{ width:100%; margin-top:6px; font-family:ui-monospace,Menlo,Consolas,monospace; }
 .ms-cats{ display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:6px; }
 .ms-cat{ display:flex; align-items:center; gap:8px; padding:8px 10px; border:1px solid var(--line); border-radius:12px; cursor:pointer; }
 .ms-cat:has(input:checked){ border-color:var(--blue); background:color-mix(in srgb, var(--blue) 8%, var(--surface)); }
@@ -4402,13 +4409,14 @@ function degBackShow(){
   if(!el){
     el = document.createElement('button'); el.type = 'button'; el.id = 'dg-back'; el.className = 'dg-back'; document.body.appendChild(el);
     el.addEventListener('click', () => {
-      el.hidden = true; const fl = DGR.flow; DGR.flow = false;
+      el.hidden = true; const fl = DGR.flow, ms = DGR.ms; DGR.flow = false; DGR.ms = false;
+      if(ms){ tMode = 'all'; showView('teacher'); renderTeacher(); requestAnimationFrame(() => scrollTo(0, DGR.y)); return; }
       if(fl){ showView('theory'); renderFlow(); } else { DGL.open = DGR.key; showView('theory'); renderDegLib(); }
       const go = () => { scrollTo(0, DGR.y); const r = fl ? $('#th-flow .fw-card') : DGR.key && document.querySelector(`#th-degs [data-dk="${CSS.escape(DGR.key)}"]`); if(r){ r.classList.add('ve-flash'); } };
       requestAnimationFrame(go); setTimeout(go, 150);
     });
   }
-  el.textContent = DGR.flow ? '↩ חזרה למפת המעברים' : '↩ חזרה לרשימת הדרגות'; el.hidden = false;
+  el.textContent = DGR.ms ? '↩ חזרה לכל השירים' : DGR.flow ? '↩ חזרה למפת המעברים' : '↩ חזרה לרשימת הדרגות'; el.hidden = false;
 }
 function degFindSet(key, sid){
   DGF.names = null; if(!key) return;
@@ -5089,7 +5097,7 @@ async function onDegLib(e){
   if(a === 'full'){ DGL.full = b.dataset.v === '1'; DGL.open = null; return renderDegLib(); }
   if(a === 'rel'){ DEG.rel = !DEG.rel; try{ localStorage.setItem('pritah.degrel', DEG.rel ? '1' : '0'); }catch(err){} DGL.open = null; return renderDegLib(); }
   if(a === 'songs'){ DGL.open = DGL.open === key ? null : key; return renderDegLib(); }
-  if(a === 'open'){ DGR.y = scrollY; DGR.key = key; DGR.flow = false; degFindSet(key, b.dataset.sid); progOpenSong({view:b.dataset.sv, id:b.dataset.sid}); return degBackShow(); }
+  if(a === 'open'){ DGR.y = scrollY; DGR.key = key; DGR.flow = false; DGR.ms = false; degFindSet(key, b.dataset.sid); progOpenSong({view:b.dataset.sv, id:b.dataset.sid}); return degBackShow(); }
   const e0 = degScan().find(x => x.key === key);
   if(a === 'play' && e0){ const tonic = progTonicFor({minor:e0.minor}); progPlay(progChordsIn({toks:[{iv:e0.iv, s:e0.s, b:e0.b}]}, tonic, e0.minor)); }
   if(a === 'hide' || a === 'unhide'){
@@ -5332,7 +5340,7 @@ function flowOpenSong(k, view, id){
   const e = FLOW.cache && FLOW.cache.edges.get(k); if(!e) return;
   const hit = [...e.songs.entries()].find(([sg]) => sg.view === view && String(sg.id) === String(id)); if(!hit) return;
   const N = FLOW.cache.nodes, lab = N.get(e.f).label + ' → ' + N.get(e.t).label;
-  DGR.y = scrollY; DGR.key = null; DGR.flow = true;
+  DGR.y = scrollY; DGR.key = null; DGR.flow = true; DGR.ms = false;
   DGF.names = new Set(hit[1].names); DGF.label = lab; DGF.t = Date.now();
   if(!DEG.on){ DEG.on = true; try{ localStorage.setItem('pritah.deg', '1'); }catch(err){} }
   progOpenSong({view, id});
@@ -12031,7 +12039,7 @@ function renderTeacherAll(){
   const cnt = k => all.filter(it => k === 'stu' ? msStudents(it.id).length || songTags(it.data).allStu : songTags(it.data)[k]).length;
   const linkedP = new Set(all.map(i => i.data.pianoId).filter(Boolean)), loose = pSongs().filter(i => !linkedP.has(i.id)).length;
   box.innerHTML = `<div class="spread"><h2>🎵 כל השירים <small class="muted">(${all.length})</small></h2><div class="row" style="gap:6px"><button class="btn small ${loose || all.some(i => !i.data.tags) ? 'primary' : ''}" data-ms="unify">איחוד וחיבור כל השירים</button><button class="btn small primary" data-ms="new">+ שיר חדש</button></div></div>
-    <p class="muted" style="margin:4px 0 10px;max-width:75ch">כל השירים מכל האזורים, במקום אחד. לחיצה על שיר פותחת את התגיות שלו: לאן הוא שייך ומי רואה אותו. חברי VELVET רואים רק שירים עם התגית VELVET, סינקופה רק עם התגית סינקופה, ותלמיד רק שירים שתייגת לו (או לכל התלמידים). כששיר משותף משתנה באזור אחד, הוא משתנה בכולם.</p>
+    <p class="muted" style="margin:4px 0 10px;max-width:75ch">כל השירים מכל האזורים, במקום אחד. לחיצה על שם השיר פותחת אותו, ו־🏷️ משנה לאן הוא שייך ומי רואה אותו. חברי VELVET רואים רק שירים עם התגית VELVET, סינקופה רק עם התגית סינקופה, ותלמיד רק שירים שתייגת לו (או לכל התלמידים). כששיר משותף משתנה באזור אחד, הוא משתנה בכולם.</p>
     ${loose || all.some(i => !i.data.tags) ? `<div class="ms-warn">⚠️ ${loose ? `${loose} שירי פסנתר, וגם שירי סינקופה,` : 'שירי פסנתר וסינקופה'} עוד לא חוברו למאגר, ולכן הם לא מופיעים כאן. לוחצים על <b>"איחוד וחיבור כל השירים"</b>: הוא מחבר את כל השירים מכל האזורים, ומאחד שירים שמופיעים בכמה מקומות. לפני הביצוע מוצגת רשימה לאישור.</div>` : ''}
     <div class="row" style="gap:8px;margin-bottom:10px"><input type="search" class="ms-q" placeholder="חיפוש שיר…" value="${esc(MS.q)}" style="max-width:240px" aria-label="חיפוש שיר">
       <div class="seg ms-f">${[['', 'הכול', all.length]].concat(SONG_CATS.filter(c => c.k !== 'allStu').map(c => [c.k, c.ic + ' ' + c.l, cnt(c.k)]), [['stu', '👤 תלמידים', cnt('stu')], ['none', 'בלי תגית', all.filter(it => !SONG_CATS.some(c => songTags(it.data)[c.k]) && !msStudents(it.id).length).length]]).map(([k, l, n]) => `<button type="button" data-ms="f" data-v="${k}" aria-pressed="${MS.f === k}">${l} <small>${n}</small></button>`).join('')}</div></div>
@@ -12083,11 +12091,111 @@ function msApply(r){
 }
 function msOpen(it, k){
   const d = it.data;
-  if(k === 'guitar'){ showView('songs'); const sg = findSong(it.id); if(sg){ openSong(sg); renderSongList(); } return; }
+  if(k === 'guitar') return msGoSong(it);
   if(k === 'piano'){ PN.tab = 'grid'; PN.songId = d.pianoId; showView('piano'); return; }
   if(k === 'velvet'){ B.songId = d.fromBand; B.viewShift = 0; showView('velvet'); return; }
   if(k === 'synk'){ const y = (Y.items || []).find(x => (d.youthIds || []).includes(x.id) && x.groupId === Y.gid) || (Y.items || []).find(x => (d.youthIds || []).includes(x.id)); if(y){ Y.gid = y.groupId; Y.songId = y.id; Y.shift = 0; } showView('youth'); }
 }
+/* ===== שיר חדש במאגר: חלון אחד. שם, PDF (או הדבקה), טוניקה, ז׳אנר, קטגוריות ותלמידים, ומשם ישר לדף של השיר ===== */
+const MSN = {lines:null, rev:false};
+function msKeyOpts(sel){
+  const o = [];
+  for(let pc = 0; pc < 12; pc++) o.push([`maj${pc}`, majName(pc) + ' מז׳ור']);
+  for(let pc = 0; pc < 12; pc++) o.push([`min${pc}`, minName(pc) + ' (מינור)']);
+  return `<option value="">זיהוי אוטומטי מהאקורדים</option>` + o.map(([v, l]) => `<option value="${v}" ${v === sel ? 'selected' : ''} dir="ltr">${esc(l)}</option>`).join('');
+}
+function msNewDialog(pre){
+  pre = pre || {}; MSN.lines = null; MSN.rev = false;
+  let dl = $('#dlg-msnew');
+  if(!dl){
+    dl = document.createElement('dialog'); dl.id = 'dlg-msnew'; dl.className = 'ms-dlg msn-dlg'; document.body.appendChild(dl);
+    dl.addEventListener('click', msNewClick);
+    dl.addEventListener('change', async e => {
+      if(e.target.id === 'msn-file'){ const f = e.target.files[0]; e.target.value = ''; if(f) msNewPdf(f); }
+      if(e.target.id === 'msn-rev'){ MSN.rev = e.target.checked; msNewApply(); }
+    });
+    dl.addEventListener('input', e => { if(e.target.id === 'msn-sheet') msNewKeyHint(); if(e.target.id === 'msn-name') delete e.target.dataset.fromPdf; if(e.target.classList.contains('ms-stq')){ const q = e.target.value.trim().toLowerCase(); $$('#dlg-msnew .ms-st').forEach(l => { l.hidden = q && !l.textContent.toLowerCase().includes(q); }); } });
+    ['dragover', 'dragenter'].forEach(t => dl.addEventListener(t, e => { const z = e.target.closest && e.target.closest('.msn-drop'); if(z){ e.preventDefault(); z.classList.add('over'); } }));
+    dl.addEventListener('dragleave', e => { const z = e.target.closest && e.target.closest('.msn-drop'); if(z) z.classList.remove('over'); });
+    dl.addEventListener('drop', e => { const z = e.target.closest && e.target.closest('.msn-drop'); if(!z) return; e.preventDefault(); z.classList.remove('over'); const f = e.dataTransfer.files && e.dataTransfer.files[0]; if(f) msNewPdf(f); });
+  }
+  const gs = genres(), sts = ((T.data && T.data.students) || []).slice().sort((a, b) => a.name.localeCompare(b.name, 'he'));
+  const tags = Object.assign({guitar:true}, MS.f && MS.f !== 'stu' && MS.f !== 'none' ? {[MS.f]:true} : {}, pre.tags || {});
+  dl._pre = pre;
+  dl.innerHTML = `<div class="ms-dh"><h3>🎵 שיר חדש</h3><button type="button" class="btn ghost small" data-mn="x" aria-label="סגירה">✕</button></div>
+    <label class="msn-drop" tabindex="0"><input type="file" id="msn-file" accept="application/pdf,.pdf" hidden><span class="msn-ic">📄</span><b>העלאת PDF של השיר</b><small class="muted" id="msn-msg">לוחצים כאן או גוררים לכאן את הקובץ. המילים, האקורדים ושם השיר נקלטים לבד.</small></label>
+    <label class="row" id="msn-revw" style="gap:6px;font-weight:600" hidden><input type="checkbox" id="msn-rev"> העברית יצאה הפוכה</label>
+    <div class="two"><label class="field">שם השיר<input id="msn-name" maxlength="80" value="${esc(pre.name || '')}" placeholder="שם השיר"></label><label class="field">אמן<input id="msn-artist" placeholder="לא חובה" maxlength="80"></label></div>
+    <details class="msn-paste"><summary>או להדביק מילים ואקורדים</summary><textarea id="msn-sheet" rows="8" dir="auto" placeholder="מדביקים כאן מילים ואקורדים"></textarea></details>
+    <div class="two"><label class="field">טוניקה<select id="msn-key">${msKeyOpts(pre.key || '')}</select><small class="muted" id="msn-khint"></small></label>
+      <label class="field">ז׳אנר<select id="msn-genre"><option value="">ללא ז׳אנר</option>${gs.map(g => `<option value="${esc(g.id)}" ${g.id === pre.genreId ? 'selected' : ''}>${esc(g.data.name)}</option>`).join('')}</select></label></div>
+    <h4>לאן השיר שייך?</h4>
+    <div class="ms-cats">${SONG_CATS.map(c => `<label class="ms-cat ${c.cls || ''}"><input type="checkbox" data-cat="${c.k}" ${tags[c.k] ? 'checked' : ''}><span class="ms-ic ${c.cls || ''}">${c.ic}</span><b>${c.l}</b></label>`).join('')}</div>
+    ${sts.length ? `<details><summary>לתלמידים מסוימים</summary><input type="search" class="ms-stq" placeholder="חיפוש תלמיד" style="max-width:220px;margin:6px 0" aria-label="חיפוש תלמיד"><div class="ms-sts">${sts.map(st => `<label class="ms-st"><input type="checkbox" data-st="${esc(st.id)}"> ${esc(st.name)}</label>`).join('')}</div></details>` : ''}
+    <p class="err" id="msn-err"></p>
+    <div class="row" style="gap:6px"><button type="button" class="btn primary" data-mn="open">שמירה ופתיחת השיר</button><button type="button" class="btn" data-mn="more">שמירה ועוד שיר</button><button type="button" class="btn ghost" data-mn="x">ביטול</button></div>`;
+  if(!dl.open) dl.showModal();
+  msNewKeyHint();
+  if(pre.pick) setTimeout(() => $('#msn-file').click(), 50); else $('#msn-name').focus();
+}
+async function msNewPdf(f){
+  const msg = $('#msn-msg'); msg.textContent = 'קורא את הקובץ…';
+  try{
+    MSN.lines = await pdfLines(f);
+    if(!MSN.lines.some(Boolean)) throw new Error('לא נמצא טקסט בקובץ. כנראה שזה PDF סרוק (תמונה), ואי אפשר לחלץ ממנו טקסט.');
+    MSN.rev = false; $('#msn-rev').checked = false; $('#msn-revw').hidden = !MSN.lines.some(l => l && lineIsRTL(l));
+    msNewApply();
+    msg.textContent = `✓ ${f.name} נקלט. אפשר לתקן אחר כך בדף של השיר.`; $('.msn-drop').classList.add('ok');
+  }catch(err){ MSN.lines = null; msg.textContent = err.message; }
+}
+function msNewApply(){
+  if(!MSN.lines) return;
+  const r = buildSheetFromLines(MSN.lines, {reverse:MSN.rev}), nm = $('#msn-name'), ar = $('#msn-artist');
+  $('#msn-sheet').value = r.sheet; $('#msn-sheet').dir = r.dir || 'auto';
+  if(r.title && (!nm.value.trim() || nm.dataset.fromPdf)){ nm.value = r.title; nm.dataset.fromPdf = '1'; }
+  if(r.artist && !ar.value.trim()) ar.value = r.artist;
+  else if(r.title && !ar.value.trim()){ /* שורה קצרה מיד אחרי שם השיר, בלי אקורדים: כנראה שם האמן */
+    const L = r.sheet.split('\n'), f = (L[0] || '').trim();
+    if(f && f.length <= 40 && !/[\[\]]/.test(f) && !isChordLine(f) && !secHead(f) && /\[/.test(L[1] || '')){ ar.value = f; $('#msn-sheet').value = L.slice(1).join('\n'); }
+  }
+  msNewKeyHint();
+}
+function msNewKeyHint(){
+  const el = $('#msn-khint'); if(!el) return;
+  const k = detectKey($('#msn-sheet').value, ''); el.textContent = k ? `זוהה מהאקורדים: ${keyLabel(k, 0)}` : '';
+}
+async function msNewClick(e){
+  const dl = $('#dlg-msnew'); if(e.target === dl) return dl.close();
+  const b = e.target.closest('[data-mn]'); if(!b) return;
+  const a = b.dataset.mn; if(a === 'x') return dl.close();
+  const name = $('#msn-name').value.trim(), err = $('#msn-err'); err.textContent = '';
+  if(!name){ err.textContent = 'צריך לתת לשיר שם.'; $('#msn-name').focus(); return; }
+  if(libOf('song').some(i => String(i.data.name || '').trim().toLowerCase() === name.toLowerCase()) && !confirm(`כבר יש שיר בשם "${name}". להוסיף בכל זאת?`)) return;
+  const sheet = $('#msn-sheet').value.replace(/\s+$/, ''), kv = $('#msn-key').value, tags = {}; $$('#dlg-msnew [data-cat]').forEach(x => tags[x.dataset.cat] = x.checked);
+  const students = $$('#dlg-msnew [data-st]').filter(x => x.checked).map(x => x.dataset.st);
+  const data = {name, artist:$('#msn-artist').value.trim(), sheet, dir:sheet ? sheetDirOf(sheet) : '', loops:[], order:Date.now(), genreId:$('#msn-genre').value, tags};
+  if(kv){ data.mode = kv.slice(0, 3); data.tonic = Number(kv.slice(3)); data.key = data.mode === 'maj' ? majName(data.tonic) : minName(data.tonic); }
+  else { const k = sheet && detectKey(sheet, ''); if(k){ data.key = keyLabel(k, 0); data.mode = k.minor ? 'min' : 'maj'; data.tonic = k.pc; } }
+  $$('#dlg-msnew [data-mn]').forEach(x => x.disabled = true); b.textContent = 'שומר…';
+  try{
+    const r = await tCall('teacherSaveContent', {items:[{id:'', kind:'song', data}]}, err); mergeItems(r.items);
+    const id = r.items[0].id;
+    if(tags.piano || tags.velvet || tags.synk || students.length){ const r2 = await tCall('teacherSongTags', {id, tags, students}, err); msApply(r2); } else { T.data.songs = libOf('song'); refreshLib(); }
+    toast(`"${name}" נוסף ${SONG_CATS.filter(c => tags[c.k]).map(c => c.ic).join(' ')}`);
+    if(a === 'more'){ msNewDialog({genreId:data.genreId, key:kv, tags}); return; }
+    dl.close(); const it = libOf('song').find(i => i.id === id); if(it) msGoSong(it, !sheet);
+  }catch(x){ $$('#dlg-msnew [data-mn]').forEach(y => y.disabled = false); b.textContent = a === 'more' ? 'שמירה ועוד שיר' : 'שמירה ופתיחת השיר'; }
+}
+/* פתיחת שיר מהמאגר: ישר לדף המילים והאקורדים, עם כפתור חזרה לטבלה */
+function msGoSong(it, edit){
+  const sg = findSong(it.id); if(!sg) return;
+  DGR.y = scrollY; DGR.key = null; DGR.flow = false; DGR.ms = true;
+  showView('songs'); SGF.view = 'list'; applySongView(); openSong(sg); renderSongList();
+  if(edit){ startInline('lib', sg.id, sg); renderSheet(); }
+  [0, 120, 400].forEach(ms => setTimeout(() => scrollTo(0, 0), ms));
+  degBackShow();
+}
+
 async function msUnify(){
   const box = $('#t-all'); let r;
   try{ r = await tCall('teacherSongsUnify', {dry:true}); }catch(e){ return; }
@@ -12116,11 +12224,9 @@ document.addEventListener('click', async e => {
   if(a === 'f'){ MS.f = b.dataset.v; return renderTeacherAll(); }
   if(a === 'unify') return msUnify();
   if(a === 'new' || a === 'add'){
-    const name = (prompt('שם השיר:') || '').trim(); if(!name) return;
-    const data = {name, sheet:'', loops:[], order:Date.now(), tags:{guitar:true, piano:false, velvet:false, synk:false, allStu:false}};
-    const c = b.closest('.ms-cell'); if(c){ const [gid, k] = c.dataset.cell.split('|'); data.genreId = gid; data.mode = k.slice(0, 3); data.tonic = Number(k.slice(3)); data.key = data.mode === 'maj' ? majName(data.tonic) : minName(data.tonic); }
-    const r = await tCall('teacherSaveContent', {items:[{id:'', kind:'song', data}]}); mergeItems(r.items); T.data.songs = libOf('song'); renderTeacherAll();
-    const it = libOf('song').find(i => i.id === r.items[0].id); if(it) msDialog(it);
+    const pre = {}, c = b.closest('.ms-cell');
+    if(c){ const [gid, k] = c.dataset.cell.split('|'); pre.genreId = gid; pre.key = k; }
+    return msNewDialog(pre);
   }
 });
 document.addEventListener('input', e => { if(e.target.matches && e.target.matches('#t-all .ms-q')){ MS.q = e.target.value; const pos = e.target.selectionStart; renderTeacherAll(); const i = $('#t-all .ms-q'); i.focus(); i.setSelectionRange(pos, pos); }
