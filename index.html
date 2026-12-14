@@ -1378,7 +1378,11 @@ th.g-name:hover .pg-g-acts, .pg-g-acts:focus-within{ opacity:1; }
 .ve-line .ve-txt{ position:relative; z-index:1; }
 .ve-hasnt .ve-txt{ padding-top:1.2em; }
 .dg-back{ position:fixed; z-index:60; bottom:18px; inset-inline-start:18px; background:#7c3aed; color:#fff; border:0; border-radius:999px; padding:10px 18px; font:800 .95rem 'Assistant',Arial,sans-serif; box-shadow:0 6px 18px rgba(0,0,0,.22); cursor:pointer; }
+.dg-back{ display:inline-flex; align-items:center; gap:10px; padding-inline-end:8px; }
+.dg-back[hidden]{ display:none; }
 .dg-back:hover{ background:#6d28d9; }
+.dg-back .dgb-x{ border:0; background:rgba(255,255,255,.2); color:#fff; width:26px; height:26px; border-radius:50%; cursor:pointer; font:700 .85rem Arial,sans-serif; display:grid; place-items:center; padding:0; }
+.dg-back .dgb-x:hover{ background:rgba(255,255,255,.38); }
 .dg-find{ outline:3px solid #7c3aed !important; outline-offset:1px; border-radius:5px; background:#ede9fe !important; color:#5b21b6 !important; animation:dgFind 1.2s ease-in-out 3; }
 @keyframes dgFind{ 50%{ outline-color:transparent; } }
 .ve-cline{ position:relative; }
@@ -2081,6 +2085,9 @@ body.prog-sel-on .sheet .ch[data-c]{ cursor:crosshair; outline:1px dashed #8b5cf
 .nmk[data-nid]{ cursor:pointer; }
 .nmk[data-nid] .nmk-l{ pointer-events:auto; cursor:pointer; padding:0 3px; }
 #vb-sheet .ln{ cursor:text; }
+.nmk.nmk-edge .nmk-l{ transform:translateX(-.6em); align-items:flex-start; }
+.nmk.nmk-edge .nmk-l:dir(rtl){ transform:translateX(calc(-100% + .6em)); align-items:flex-end; }
+.bk-mk{ border-radius:3px; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
 .nmk{ position:relative; display:inline-block; width:0; height:1em; vertical-align:baseline; }
 .nmk-l{ position:absolute; bottom:calc(100% - .1em); left:0; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; white-space:nowrap; font:800 .62em/1.1 'Assistant',Arial,sans-serif; color:#b45309; pointer-events:none; }
 .nmk-l i{ font-style:normal; font-size:.9em; line-height:.8; }
@@ -4407,16 +4414,19 @@ const DGR = {y:0, key:null, label:''};
 function degBackShow(){
   let el = $('#dg-back');
   if(!el){
-    el = document.createElement('button'); el.type = 'button'; el.id = 'dg-back'; el.className = 'dg-back'; document.body.appendChild(el);
-    el.addEventListener('click', () => {
-      el.hidden = true; const fl = DGR.flow, ms = DGR.ms; DGR.flow = false; DGR.ms = false;
+    el = document.createElement('div'); el.id = 'dg-back'; el.className = 'dg-back'; el.setAttribute('role', 'button'); el.tabIndex = 0;
+    el.innerHTML = '<span class="dgb-t"></span><button type="button" class="dgb-x" aria-label="הסתרת הכפתור" title="הסתרה">✕</button>'; document.body.appendChild(el);
+    el.addEventListener('keydown', e => { if(e.key === 'Enter' && e.target === el) el.click(); });
+    el.addEventListener('click', e => {
+      el.hidden = true; DGF.names = null;
+      if(e.target.closest('.dgb-x')){ DGR.flow = false; DGR.ms = false; return; } const fl = DGR.flow, ms = DGR.ms; DGR.flow = false; DGR.ms = false;
       if(ms){ tMode = 'all'; showView('teacher'); renderTeacher(); requestAnimationFrame(() => scrollTo(0, DGR.y)); return; }
       if(fl){ showView('theory'); renderFlow(); } else { DGL.open = DGR.key; showView('theory'); renderDegLib(); }
       const go = () => { scrollTo(0, DGR.y); const r = fl ? $('#th-flow .fw-card') : DGR.key && document.querySelector(`#th-degs [data-dk="${CSS.escape(DGR.key)}"]`); if(r){ r.classList.add('ve-flash'); } };
       requestAnimationFrame(go); setTimeout(go, 150);
     });
   }
-  el.textContent = DGR.ms ? '↩ חזרה לכל השירים' : DGR.flow ? '↩ חזרה למפת המעברים' : '↩ חזרה לרשימת הדרגות'; el.hidden = false;
+  el.querySelector('.dgb-t').textContent = DGR.ms ? '↩ חזרה לכל השירים' : DGR.flow ? '↩ חזרה למפת המעברים' : '↩ חזרה לרשימת הדרגות'; el.hidden = false;
 }
 function degFindSet(key, sid){
   DGF.names = null; if(!key) return;
@@ -9017,11 +9027,62 @@ function bkNotesFor(songId, who){
     return !!(who.m && n.authorId === who.m);
   }).sort((a, b) => String(a.data.createdAt || '').localeCompare(String(b.data.createdAt || '')));
 }
-function bkNoteAt(song, n){
-  if(n.data.line == null || n.data.line < 0) return -1;
-  const L = String(song.data.sheet || '').split('\n');
-  if(plainLine(L[n.data.line]) === n.data.lineText) return n.data.line;
-  return L.findIndex(l => plainLine(l) === n.data.lineText);
+/* מיקום הערה בחוברת: אותו חיפוש כמו בעורך (טקסט השורה בלי רווחים, ואם יש כמה – הקרובה למספר השורה השמור),
+   על הטקסט בצורה שהעורך שומר אותו, כך שהשורה וגם המקום בשורה יוצאים בדיוק כמו באפליקציה */
+const BKN = new Map();
+function bkNorm(song){
+  const sheet = String(song.data.sheet || ''), c = BKN.get(song.id);
+  if(c && c.sheet === sheet) return c;
+  let M = [], full = sheet;
+  /* מפענחים בדיוק כמו העורך (אותה מדידה של מיקום כל אקורד מעל האותיות) */
+  const keepDir = VE.dir, dir = song.data.dir || (hasHebrew(sheet) || !sheet ? 'rtl' : 'ltr'); VE.dir = dir;
+  try{ M = veParse(sheet, 2000, dir, 18); full = veSerialize(M); }catch(e){ M = []; full = sheet; } finally { VE.dir = keepDir; }
+  const L = full.split('\n'), row = [], app = []; let p = 0, r = 0;
+  M.forEach((m, li) => {
+    const n = veSerialize([m]).split('\n').length; app[li] = r + n - 1; r += n;
+    if(m.t !== 'lyric' && m.t !== 'chords') return;
+    const want = bcNorm(bcKey(m)); if(!want) return;
+    for(let i = p; i < L.length; i++) if(bcNorm(plainLine(L[i])) === want){ row[li] = i; p = i + 1; break; }
+  });
+  const o = {sheet, M, full, row, app}; BKN.set(song.id, o); return o;
+}
+function bkNoteLoc(song, n){
+  if(n.data.line == null || n.data.line < 0) return null;
+  const N = bkNorm(song), want = bcNorm(n.data.lineText); let best = -1, bd = Infinity;
+  N.M.forEach((m, li) => { if(N.row[li] != null && bcNorm(bcKey(m)) === want){ const d = Math.abs(N.app[li] - n.data.line); if(d < bd){ bd = d; best = li; } } });
+  if(best < 0) best = N.M.findIndex((m, li) => N.app[li] === n.data.line && N.row[li] != null);
+  return best < 0 ? null : {li:best, m:N.M[best], row:N.row[best]};
+}
+/* המקום (בתווים, בלי רווחים בהתחלה) של האמצע של האקורד ה־j בשורת אקורדים מודפסת */
+function bkChordOff(row, j){
+  const sp = [...row.querySelectorAll('[data-c]')][j]; if(!sp) return -1;
+  const nodes = lnTextNodes(row), full = nodes.map(t => t.nodeValue).join(''), lead = full.length - full.replace(/^\s+/, '').length; let k = 0;
+  for(const t of nodes){ if(sp.contains(t)) return k - lead + Math.floor(t.nodeValue.length / 2); k += t.nodeValue.length; }
+  return -1;
+}
+/* צביעה של קטע בשורה (כמו המרקר באפליקציה) */
+function bkMark(ln, pos, len, col){
+  const nodes = lnTextNodes(ln), full = nodes.map(t => t.nodeValue).join('');
+  const lead = full.length - full.replace(/^\s+/, '').length; let a = pos + lead, b = a + len, k = 0;
+  nodes.forEach(t => {
+    const s = k, e = k + t.nodeValue.length; k = e;
+    const x = Math.max(a, s), y = Math.min(b, e); if(y <= x) return;
+    let node = t; if(x > s) node = node.splitText(x - s); if(y < e) node.splitText(y - x);
+    const mk = document.createElement('span'); mk.className = 'bk-mk'; mk.style.background = BC_HL[col] || BC_HL.yellow;
+    node.parentNode.insertBefore(mk, node); mk.appendChild(node);
+  });
+}
+function bkNoteAt(song, n){ const x = bkNoteLoc(song, n); return x ? x.row : -1; }
+/* המקום בשורה המודפסת: בשורת מילים – אותה אות כמו בעורך; בשורת אקורדים – באמצע האקורד שעליו ההערה */
+function bkNotePos(ln, loc, pos){
+  const m = loc.m;
+  if(m.t === 'chords'){
+    const starts = []; let off = 0; m.toks.forEach(t => { starts.push(off); off += t.name.length + 1; });
+    let k = 0; starts.forEach((s0, i) => { if(s0 <= pos) k = i; });
+    const full = lnPlain(ln), lead = full.length - full.replace(/^\s+/, '').length, mt = [...full.matchAll(/\S+/g)][k];
+    return mt ? mt.index - lead + Math.floor(mt[0].length / 2) : pos;
+  }
+  const t = String(m.text || ''); return Math.max(0, pos - (t.length - t.replace(/^\s+/, '').length));
 }
 const bkNoteTxt = n => `<div class="bk-note c-${esc(n.data.color || 'yellow')}"><b>✎</b> <span dir="auto">${esc(n.data.text)}</span>${n.data.visibility === 'to' ? ' <small>(אישית)</small>' : ''}</div>`;
 function bkSongNotesHTML(s, who){
@@ -9033,16 +9094,27 @@ function bkApplyNotes(area, who){
   area.querySelectorAll('.bk-song[data-sid]').forEach(sec => {
     const song = bGet(sec.dataset.sid); if(!song) return;
     bkNotesFor(song.id, who).forEach(n => {
-      const at = bkNoteAt(song, n); if(at < 0) return;
-      const want = String(n.data.lineText || '').replace(/\s+/g, ' ').trim();
-      let targets = [];
+      const loc = bkNoteLoc(song, n); if(!loc) return;
+      const at = loc.row, want = bcNorm(n.data.lineText);
+      let targets = [], exact = false;
       const full = sec.querySelector('.bk-full');
-      if(full){ const ls = full.querySelectorAll(`.ln[data-l="${at}"]`); if(ls.length) targets = [ls[ls.length - 1]]; }
-      else sec.querySelectorAll('.bk-sec[data-from]').forEach(bs => { if(at >= Number(bs.dataset.from) && at <= Number(bs.dataset.to)){ const ln = [...bs.querySelectorAll('.ln')].find(l => lnPlain(l).replace(/\s+/g, ' ').trim() === want); if(ln) targets.push(ln); } });
+      if(full){ const ls = full.querySelectorAll(`.ln[data-l="${at}"]`); if(ls.length){ targets = [ls[ls.length - 1]]; exact = true; } }
+      else { const L0 = String(song.data.sheet || '').split('\n'), near = L0.reduce((b, l, i) => bcNorm(plainLine(l)) === want && (b < 0 || Math.abs(i - n.data.line) < Math.abs(b - n.data.line)) ? i : b, -1);
+        sec.querySelectorAll('.bk-sec[data-from]').forEach(bs => { if(near >= Number(bs.dataset.from) && near <= Number(bs.dataset.to)){ const ln = [...bs.querySelectorAll('.ln')].find(l => bcNorm(lnPlain(l)) === want); if(ln) targets.push(ln); } }); }
       targets.forEach(ln => {
         if(!n.data.text && n.data.pos == null) ln.classList.add('bk-hl', 'c-' + (n.data.color || 'yellow'));
-        if(n.data.pos != null && n.data.pos >= 0) nmkInsert(ln, n.data.pos, n.data.tag || '', n.data.color);
-        if(n.data.text){ let after = ln; const nx = ln.nextElementSibling; if(ln.classList.contains('chords') && nx && nx.classList.contains('ln') && !nx.classList.contains('sec') && !nx.classList.contains('chords')) after = nx; while(after.nextElementSibling && after.nextElementSibling.classList.contains('bk-note')) after = after.nextElementSibling; after.insertAdjacentHTML('afterend', bkNoteTxt(n)); }
+        const P = n.data.pos != null && n.data.pos >= 0 ? (exact ? bkNotePos(ln, loc, n.data.pos) : n.data.pos) : -1, lab = n.data.tag || (n.data.text && n.data.text.length <= 26 ? n.data.text : '');
+        if(P >= 0 && n.data.len > 0 && loc.m.t !== 'chords') bkMark(ln, P, n.data.len, n.data.color);
+        if(P >= 0 && (lab || !(n.data.len > 0))){
+          /* הערה על אקורד שמעל המילים: התווית יושבת מעל האקורד עצמו, כמו בעורך */
+          const cs = exact && loc.m.t === 'lyric' && !(n.data.len > 0) ? loc.m.chords || [] : [], j = cs.findIndex(c => c.pos === n.data.pos);
+          const crow = j >= 0 && full.querySelector(`.ln.chords[data-l="${at - 1}"]`), off = crow ? bkChordOff(crow, j) : -1;
+          const at0 = off >= 0 ? off : P, mk = off >= 0 ? nmkInsert(crow, off, lab, n.data.color) : nmkInsert(ln, P, lab, n.data.color);
+          /* תווית ארוכה ליד תחילת השורה: מיישרים אותה לשוליים כדי שלא תיחתך */
+          if(mk && lab && at0 < lab.length * .6) mk.classList.add('nmk-edge');
+        }
+        const onArrow = n.data.pos != null && n.data.pos >= 0 && (n.data.tag ? n.data.text === n.data.tag : String(n.data.text || '').length <= 26);
+        if(n.data.text && !onArrow){ let after = ln; const nx = ln.nextElementSibling; if(ln.classList.contains('chords') && nx && nx.classList.contains('ln') && !nx.classList.contains('sec') && !nx.classList.contains('chords')) after = nx; while(after.nextElementSibling && after.nextElementSibling.classList.contains('bk-note')) after = after.nextElementSibling; after.insertAdjacentHTML('afterend', bkNoteTxt(n)); }
       });
     });
   });
@@ -9062,7 +9134,7 @@ function bkSongHTML(s, n, who, o){
   let h = `<section class="bk-song${o.page ? ' pg' : ''}" data-sid="${esc(s.id)}"><header class="bk-sh"><span class="bk-n">${n}</span><div><h1>${esc(s.data.name)}</h1>${s.data.artist ? `<div class="bk-art">${esc(s.data.artist)}</div>` : ''}</div><div class="bk-chips">${chips.map(c => `<span dir="auto">${esc(c)}</span>`).join('')}</div></header>${bkLinks(s)}${bkSongNotesHTML(s, who)}<div class="bk-body" dir="${inst ? 'rtl' : sheetDirOf(s.data.sheet, s.data.dir)}">`;
   if(!inst){
     if(!who.g) h += `<p class="bk-none">${d ? `אין בעיבוד של השיר הזה תפקיד ל${esc(bkWhoLabel(who))}.` : 'לשיר הזה עוד אין עיבוד כתוב.'} מופיעים כאן המילים והאקורדים.</p>`;
-    if(s.data.sheet) h += `<div class="sheet bk-full" dir="${sheetDirOf(s.data.sheet, s.data.dir)}">${renderSheetHTML(s.data.sheet, Number(s.data.shift) || 0, s.data.key).html}</div>`;
+    if(s.data.sheet) h += `<div class="sheet bk-full" dir="${sheetDirOf(s.data.sheet, s.data.dir)}">${renderSheetHTML(bkNorm(s).full, Number(s.data.shift) || 0, s.data.key).html}</div>`;
     return h + '</div></section>';
   }
   const T0 = AR_TYPES[inst.type] || AR_TYPES.other, g = (d.gen || {})[inst.id] || {}, fx = g.fx || [];
@@ -10859,6 +10931,7 @@ function nmkInsert(ln, pos, tag, col, nid){
   mk.innerHTML = `<span class="nmk-l">${esc(tag || '')}<i>▼</i></span>`;
   const rest = node.splitText(off); rest.parentNode.insertBefore(mk, rest);
   ln.classList.add('has-nmk');
+  return mk;
 }
 /* חצים לכל ההערות שיש להן מיקום מדויק. מוצאים את השורה לפי הטקסט שלה, כך שזה עובד גם על קטע חתוך מהשיר */
 function nmkApply(root, notes){
@@ -15706,7 +15779,8 @@ let currentView = 'home';
 function showView(v){
   if(!VIEWS.includes(v)) v = 'home';
   document.body.classList.toggle('synk', v === 'youth');
-  if(v === 'theory'){ const db = $('#dg-back'); if(db) db.hidden = true; try{ renderFlow(); }catch(e){} }
+  if(v !== 'songs' && v !== 'piano' && v !== 'velvet' && v !== 'youth'){ const db = $('#dg-back'); if(db) db.hidden = true; }
+  if(v === 'theory'){ try{ renderFlow(); }catch(e){} }
   if(v === 'home') renderHomeState();
   if(v === 'fretboard') fbTab(FBT.tab);
   if(v === 'piano'){ if(T.data && typeof loadPianoSamples === 'function') loadPianoSamples(); renderPiano(); }
