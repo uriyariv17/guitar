@@ -175,6 +175,13 @@ body.editing .ed-flex{ display:flex !important; }
 .reg-cta b{ display:block; font-size:1.1rem; }
 .reg-cta small{ color:var(--ink2); }
 .reg-cta .arr{ font-size:1.6rem; color:var(--orange); }
+
+/* בזמן הטעינה הראשונה (בלי גרסה שמורה): לא מציגים מנחים ותמונות לדוגמה */
+body.pending #mentors, body.pending #gal{ visibility:hidden; }
+body.pending #team .wrap, body.pending #gallery .wrap{ position:relative; }
+[data-k="heroTitle"], [data-k="heroSub"], #mentors, #gal{ transition:opacity .35s; }
+body.pending [data-k="heroTitle"], body.pending [data-k="heroSub"]{ opacity:0; }
+.edbar #edSnap{ white-space:nowrap; }
 </style>
 </head>
 <body>
@@ -416,14 +423,14 @@ function markDirty(){ dirty = true; const s = $('#edState'); if(s) s.textContent
 function toast(t){ const el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role', 'status'); el.textContent = t; document.body.appendChild(el); setTimeout(() => el.remove(), 2600); }
 function enterEdit(auth){
   EDIT = auth; document.body.classList.add('editing'); try{ sessionStorage.setItem('syncopa.auth', JSON.stringify(auth)); }catch(e){}
-  if(!$('.edbar')) document.body.insertAdjacentHTML('beforeend', `<div class="edbar"><b>מצב עריכה</b><span class="st" id="edState">לוחצים על כל טקסט כדי לשנות אותו</span><button class="btn" id="edSave" style="padding:9px 20px">שמירה</button><button class="mini" id="edExit">יציאה</button></div>`);
-  $('#edSave').onclick = save; $('#edExit').onclick = () => { if(dirty && !confirm('לצאת בלי לשמור?')) return; EDIT = null; dirty = false; try{ sessionStorage.removeItem('syncopa.auth'); }catch(e){} document.body.classList.remove('editing'); $('.edbar').remove(); load(); };
+  if(!$('.edbar')) document.body.insertAdjacentHTML('beforeend', `<div class="edbar"><b>מצב עריכה</b><span class="st" id="edState">לוחצים על כל טקסט כדי לשנות אותו</span><button class="btn" id="edSave" style="padding:9px 20px">שמירה</button><button class="mini" id="edSnap" title="קובץ של הדף עם כל התוכן בפנים, שנטען מיד">⬇️ גרסה מהירה לפרסום</button><button class="mini" id="edExit">יציאה</button></div>`);
+  $('#edSave').onclick = save; $('#edSnap').onclick = () => { if(dirty){ toast('קודם שומרים, ואז מורידים את הגרסה המהירה.'); return; } downloadSnapshot(); }; $('#edExit').onclick = () => { if(dirty && !confirm('לצאת בלי לשמור?')) return; EDIT = null; dirty = false; try{ sessionStorage.removeItem('syncopa.auth'); }catch(e){} document.body.classList.remove('editing'); $('.edbar').remove(); load(); };
   document.body.style.paddingBottom = '80px';
   render();
 }
 async function save(){
   const b = $('#edSave'); b.disabled = true; $('#edState').textContent = 'שומר…';
-  try{ await call('landingSave', Object.assign({data:D}, EDIT)); dirty = false; $('#edState').textContent = 'נשמר. הדף מעודכן לכולם.'; toast('השינויים נשמרו'); }
+  try{ await call('landingSave', Object.assign({data:D}, EDIT)); dirty = false; try{ localStorage.setItem('syncopa.landing', JSON.stringify(D)); }catch(e){} LAST = JSON.stringify(D); $('#edState').textContent = 'נשמר. הדף מעודכן לכולם.'; toast('השינויים נשמרו'); }
   catch(e){ $('#edState').textContent = 'השמירה נכשלה: ' + e.message; }
   b.disabled = false;
 }
@@ -525,9 +532,39 @@ $('#staffBtn').addEventListener('click', () => {
 /* ---- reveal on scroll ---- */
 const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(x => { if(x.isIntersecting){ x.target.classList.add('in'); io.unobserve(x.target); } }), {threshold:.12}) : null;
 function observe(){ $$('.rv:not(.in)').forEach(el => io ? io.observe(el) : el.classList.add('in')); }
+/* טעינה מהירה: הדף מוצג מיד מתוך גרסה שמורה (בתוך הקובץ או מהביקור הקודם), ורק אחר כך מתעדכן מהשרת */
+const SNAP = /*SNAP*/null/*SNAP*/;
+function cachedLanding(){ try{ return JSON.parse(localStorage.getItem('syncopa.landing') || 'null'); }catch(e){ return null; } }
+let LAST = '';
+function applyData(data){ const s = JSON.stringify(data || null); if(s === LAST) return false; LAST = s; D = merge(JSON.parse(JSON.stringify(DEF)), data || {}); return true; }
+async function fetchLanding(){
+  for(let i = 0; i < 3; i++){
+    try{ const r = await call('publicLanding'); return r.data || null; }
+    catch(e){ await new Promise(res => setTimeout(res, 1500 * (i + 1))); }
+  }
+  throw new Error('offline');
+}
 async function load(){
-  try{ const r = await call('publicLanding'); if(r.data) D = merge(JSON.parse(JSON.stringify(DEF)), r.data); }catch(e){ /* הדף עובד גם בלי שרת, עם הטקסטים ההתחלתיים */ }
-  render(); observe();
+  const base = cachedLanding() || SNAP;
+  if(base){ applyData(base); render(); observe(); document.body.classList.remove('pending'); }
+  else { document.body.classList.add('pending'); render(); observe(); setTimeout(() => document.body.classList.remove('pending'), 2500); }
+  try{
+    const data = await fetchLanding();
+    if(data){ try{ localStorage.setItem('syncopa.landing', JSON.stringify(data)); }catch(e){} }
+    if(applyData(data) || !base){ if(!EDIT || !dirty){ render(); observe(); } }
+  }catch(e){ /* השרת לא זמין: נשארים עם מה שכבר מוצג */ }
+  document.body.classList.remove('pending');
+}
+/* גרסה מהירה לפרסום: קובץ הדף עם כל התוכן הנוכחי בתוכו, להעלאה ל־GitHub במקום הקובץ הקיים */
+async function downloadSnapshot(){
+  let src = '';
+  try{ src = await (await fetch(location.href.split('#')[0].split('?')[0], {cache:'no-store'})).text(); }catch(e){}
+  if(!src || src.indexOf('/*SNAP*/') < 0){ toast('לא הצלחתי לקרוא את קובץ הדף.'); return; }
+  const parts = src.split('/*SNAP*/'); if(parts.length < 3){ toast('לא הצלחתי לקרוא את קובץ הדף.'); return; }
+  const data = JSON.parse(JSON.stringify(D));
+  const out = parts[0] + '/*SNAP*/' + JSON.stringify(data).replace(/</g, '\\u003c') + '/*SNAP*/' + parts.slice(2).join('/*SNAP*/');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([out], {type:'text/html'})); a.download = 'ensemble.html'; document.body.appendChild(a); a.click(); a.remove();
+  toast('הקובץ ירד. מעלים אותו ל־GitHub במקום ensemble.html');
 }
 (async () => {
   await load();
