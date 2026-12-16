@@ -582,6 +582,23 @@ body.synk #v-youth .sk-who h2{ font-size:clamp(1.7rem, 4vw, 2.4rem); line-height
 .msn-dlg[open]{ display:grid; gap:10px; }
 .msn-dlg h4{ margin:4px 0 0; }
 .msn-paste textarea{ width:100%; margin-top:6px; font-family:ui-monospace,Menlo,Consolas,monospace; }
+
+/* 🆕 נוספו לאחרונה */
+.rec-strip{ display:grid; gap:6px; margin:0 0 12px; padding:10px 12px; border:1px solid var(--line); border-radius:12px; background:linear-gradient(180deg, color-mix(in srgb, var(--blue) 6%, var(--surface)), var(--surface)); }
+.rec-h{ font-size:.92rem; }
+.rec-row{ display:flex; gap:8px; overflow-x:auto; padding-bottom:2px; scrollbar-width:thin; }
+.rec-it{ display:flex; align-items:center; gap:4px; flex:none; border:1px solid var(--line); border-radius:10px; background:var(--surface); padding-inline-end:6px; }
+.rec-b{ appearance:none; flex:none; display:grid; gap:1px; text-align:start; border:1px solid var(--line); border-radius:10px; background:var(--surface); padding:6px 12px; cursor:pointer; font:inherit; color:var(--ink); max-width:220px; }
+.rec-it .rec-b{ border:0; background:none; }
+.rec-b b{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.rec-b small{ color:var(--ink-2); font-size:.78rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.rec-b:hover, .rec-it:hover{ border-color:var(--blue); }
+.rec-b:hover b{ color:var(--blue); }
+.rec-b[aria-pressed="true"]{ border-color:var(--blue); background:color-mix(in srgb, var(--blue) 10%, var(--surface)); }
+.song-list .rec-strip{ padding:8px; }
+.song-list .rec-row{ flex-direction:column; overflow:visible; }
+.song-list .rec-b{ max-width:none; padding:4px 10px; }
+.song-list .rec-row{ gap:4px; }
 .ms-cats{ display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:6px; }
 .ms-cat{ display:flex; align-items:center; gap:8px; padding:8px 10px; border:1px solid var(--line); border-radius:12px; cursor:pointer; }
 .ms-cat:has(input:checked){ border-color:var(--blue); background:color-mix(in srgb, var(--blue) 8%, var(--surface)); }
@@ -2107,6 +2124,34 @@ body.prog-sel-on .sheet .ch[data-c]{ cursor:crosshair; outline:1px dashed #8b5cf
 .bk-note small{ color:#7c3aed; font-weight:700; }
 .bk .ln.bk-hl{ -webkit-print-color-adjust:exact; print-color-adjust:exact; background:#fff3b0; }
 .bk .ln.bk-hl.c-green{ background:#d9f7e3; } .bk .ln.bk-hl.c-blue{ background:#dde9ff; } .bk .ln.bk-hl.c-pink{ background:#fde2ef; }
+
+/* בחירת אקורד: הערה על האקורד (גם בשורת אקורדים בלי מילים) */
+.ve-nrow{ display:flex; gap:6px; flex-wrap:wrap; }
+.ve-notb{ appearance:none; flex:1 1 auto; border:1px solid #f0b37e; background:#fff4ea; color:#9a3412; border-radius:9px; padding:6px 10px; font:800 .86rem 'Assistant',Arial,sans-serif; cursor:pointer; }
+.ve-notb:hover{ background:#ea580c; border-color:#ea580c; color:#fff; }
+.ve-tokx{ position:absolute; top:-7px; inset-inline-end:-7px; margin:0 !important; z-index:2; }
+/* ===== חוברת: עיצוב החלקים וההערות ===== */
+#print-area .bk .sheet .ln.sec, .bk .sheet .ln.sec{ display:flex; align-items:center; gap:calc(5pt * var(--z, 1)); background:none !important; color:var(--c, #7a1f3d) !important; font:800 calc(8.5pt * var(--z, 1))/1.3 'Assistant',Arial,sans-serif; letter-spacing:.14em; text-transform:uppercase; margin:calc(10pt * var(--z, 1)) 0 calc(3pt * var(--z, 1)); padding:0; border-radius:0; white-space:nowrap; break-after:avoid; }
+#print-area .bk .sheet .ln.sec::before, .bk .sheet .ln.sec::before{ content:''; flex:none; width:calc(3pt * var(--z, 1)); height:1.15em; border-radius:2px; background:var(--c, #7a1f3d); -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+#print-area .bk .sheet .ln.sec::after, .bk .sheet .ln.sec::after{ content:''; flex:1; height:1px; background:color-mix(in srgb, var(--c, #7a1f3d) 28%, #fff); -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+#print-area .bk .sheet .blk:first-child .ln.sec:first-child{ margin-top:0; }
+#print-area .bk .sheet .ch{ color:#1d4ed8; font-weight:700; }
+#print-area .bk .sheet .ln{ color:#111; }
+/* תווית הערה מעל אקורד: תגית צבעונית בולטת עם חץ */
+.bk .sheet .ln.has-nmk{ padding-top:1.55em; }
+.bk .nmk-l{ bottom:calc(100% + .05em); font:800 .66em/1 'Assistant',Arial,sans-serif; color:#c2410c; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+.bk .nmk-t{ display:block; background:currentColor; border-radius:4px; padding:.28em .55em .3em; box-shadow:0 1px 0 rgba(0,0,0,.18); }
+.bk .nmk-t{ color:inherit; }
+.bk .nmk-t{ background:var(--nc, #ea580c); color:#fff; letter-spacing:.01em; }
+.bk .nmk-l i{ color:var(--nc, #ea580c); font-size:.95em; line-height:.75; margin-top:-.05em; }
+.bk .nmk{ --nc:#ea580c; } .bk .nmk.c-red{ --nc:#dc2626; } .bk .nmk.c-yellow{ --nc:#ca8a04; } .bk .nmk.c-green{ --nc:#16a34a; } .bk .nmk.c-blue{ --nc:#2563eb; } .bk .nmk.c-pink{ --nc:#db2777; } .bk .nmk.c-orange{ --nc:#ea580c; }
+.bk .nmk.nmk-edge .nmk-l{ transform:translateX(-.9em); }
+.bk .nmk.nmk-edge .nmk-l:dir(rtl){ transform:translateX(calc(-100% + .9em)); }
+/* הערה מתחת לשורה: כרטיס קטן ברוחב הטקסט, לא פס על כל הרוחב */
+.bk .bk-note{ display:table; max-width:100%; border:0; border-inline-start:3pt solid #ea580c; background:#fff4ea; color:#7c2d12; border-radius:0 5px 5px 0; font-weight:700; padding:calc(2pt * var(--z, 1)) calc(8pt * var(--z, 1)); margin:calc(2pt * var(--z, 1)) 0 calc(5pt * var(--z, 1)); }
+.bk .bk-note:dir(rtl){ border-radius:5px 0 0 5px; }
+.bk .bk-note.c-yellow{ border-color:#ca8a04; background:#fef9e1; color:#713f12; } .bk .bk-note.c-green{ border-color:#16a34a; background:#ecfdf3; color:#14532d; } .bk .bk-note.c-blue{ border-color:#2563eb; background:#eef4ff; color:#1e3a8a; } .bk .bk-note.c-pink{ border-color:#db2777; background:#fdf0f7; color:#831843; } .bk .bk-note.c-red{ border-color:#dc2626; background:#fef1f1; color:#7f1d1d; }
+.bk .bk-mk{ padding:0 .15em; border-radius:3px; }
 </style>
 </head>
 <body>
@@ -7526,9 +7571,10 @@ function loopMark(which){
 }
 function renderSongList(){
   const all = viewSongs(), songs = all.filter(songMatches);
-  $('#sg-list').innerHTML = songs.length
+  const rec = songs.length === all.length && all.length > 5 ? recStripHTML(recentSongs(all, 5), (s, t) => `<button type="button" class="rec-b" data-id="${esc(s.id)}" aria-pressed="${SG.song && SG.song.id === s.id}"><b dir="auto">${esc(s.name)}</b><small>${agoTxt(t)}</small></button>`) : '';
+  $('#sg-list').innerHTML = rec + (songs.length
     ? songs.map(s => `<button class="song-item" data-id="${esc(s.id)}" aria-pressed="${SG.song && SG.song.id === s.id}"><span><b>${esc(s.name)}</b>${s.shape || genreName(s.genreId) ? `<span class="chips" style="margin-top:3px">${songTagChips(s)}</span>` : ''}</span>${s.bpm ? `<small>${s.bpm} BPM</small>` : ''}</button>`).join('')
-    : `<p class="muted">${all.length ? 'אין שירים שמתאימים לחיפוש.' : T.data ? 'עוד אין שירים בספרייה.' : S.student ? 'המורה עוד לא נתן לך שירים. אפשר להדביק כאן למטה קישור לכל סרטון.' : 'כדי לראות את השירים שלך, היכנסו קודם ל"האזור שלי". אפשר גם להדביק כאן למטה קישור לכל סרטון.'}</p>`;
+    : `<p class="muted">${all.length ? 'אין שירים שמתאימים לחיפוש.' : T.data ? 'עוד אין שירים בספרייה.' : S.student ? 'המורה עוד לא נתן לך שירים. אפשר להדביק כאן למטה קישור לכל סרטון.' : 'כדי לראות את השירים שלך, היכנסו קודם ל"האזור שלי". אפשר גם להדביק כאן למטה קישור לכל סרטון.'}</p>`);
 }
 async function saveCurrentLoop(){
   const s = SG.song, item = LIB.items.find(i => i.id === s.id); if(!item) return;
@@ -9102,7 +9148,7 @@ function bkApplyNotes(area, who){
       else { const L0 = String(song.data.sheet || '').split('\n'), near = L0.reduce((b, l, i) => bcNorm(plainLine(l)) === want && (b < 0 || Math.abs(i - n.data.line) < Math.abs(b - n.data.line)) ? i : b, -1);
         sec.querySelectorAll('.bk-sec[data-from]').forEach(bs => { if(near >= Number(bs.dataset.from) && near <= Number(bs.dataset.to)){ const ln = [...bs.querySelectorAll('.ln')].find(l => bcNorm(lnPlain(l)) === want); if(ln) targets.push(ln); } }); }
       targets.forEach(ln => {
-        if(!n.data.text && n.data.pos == null) ln.classList.add('bk-hl', 'c-' + (n.data.color || 'yellow'));
+        if(!n.data.text && n.data.pos == null){ const t = lnPlain(ln).trim(); if(t) bkMark(ln, 0, t.length, n.data.color || 'yellow'); }
         const P = n.data.pos != null && n.data.pos >= 0 ? (exact ? bkNotePos(ln, loc, n.data.pos) : n.data.pos) : -1, lab = n.data.tag || (n.data.text && n.data.text.length <= 26 ? n.data.text : '');
         if(P >= 0 && n.data.len > 0 && loc.m.t !== 'chords') bkMark(ln, P, n.data.len, n.data.color);
         if(P >= 0 && (lab || !(n.data.len > 0))){
@@ -10928,7 +10974,7 @@ function nmkInsert(ln, pos, tag, col, nid){
   for(const t of nodes){ if(k <= t.nodeValue.length){ node = t; off = k; break; } k -= t.nodeValue.length; }
   if(!node){ node = nodes[nodes.length - 1]; if(!node) return; off = node.nodeValue.length; }
   const mk = document.createElement('span'); mk.className = 'nmk c-' + (col || 'orange'); if(nid) mk.dataset.nid = nid;
-  mk.innerHTML = `<span class="nmk-l">${esc(tag || '')}<i>▼</i></span>`;
+  mk.innerHTML = `<span class="nmk-l">${tag ? `<b class="nmk-t">${esc(tag)}</b>` : ''}<i>▼</i></span>`;
   const rest = node.splitText(off); rest.parentNode.insertBefore(mk, rest);
   ln.classList.add('has-nmk');
   return mk;
@@ -12096,6 +12142,16 @@ function msMatch(it){
   if(MS.f) return !!t[MS.f];
   return true;
 }
+/* השירים האחרונים שנוספו: זמן ההוספה נשמר במזהה של השיר (או בשדה order) */
+function songAddedAt(it){
+  const ok = t => t > 1.5e12 && t < Date.now() + 864e5, id = String(it.id || '');
+  for(const s of [id.slice(0, 8), id.slice(1, 9)]){ if(/^[0-9a-z]{8}$/.test(s)){ const t = parseInt(s, 36); if(ok(t)) return t; } }
+  const d = it.data || (LIB.items.find(i => i.id === it.id) || {}).data || it, o = Number(d.order);
+  return ok(o) ? o : 0;
+}
+function recentSongs(list, n){ return list.map(i => [i, songAddedAt(i)]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).slice(0, n || 5); }
+const agoTxt = t => { const d = Math.floor((new Date().setHours(0, 0, 0, 0) - new Date(t).setHours(0, 0, 0, 0)) / 864e5); return d <= 0 ? 'היום' : d === 1 ? 'אתמול' : d < 7 ? `לפני ${d} ימים` : new Date(t).toLocaleDateString('he-IL', {day:'numeric', month:'numeric'}); };
+function recStripHTML(rs, mk){ return rs.length ? `<div class="rec-strip"><b class="rec-h">🆕 נוספו לאחרונה</b><div class="rec-row">${rs.map(([it, t]) => mk(it, t)).join('')}</div></div>` : ''; }
 function renderTeacherAll(){
   const box = $('#t-all'), all = libOf('song'), gs = genres().map(g => ({id:g.id, name:g.data.name})), gids = gs.map(g => g.id);
   if(!gs.length || all.some(i => !gids.includes(i.data.genreId || ''))) gs.push({id:'', name:gs.length ? 'ללא ז׳אנר' : 'כללי'});
@@ -12114,6 +12170,7 @@ function renderTeacherAll(){
   box.innerHTML = `<div class="spread"><h2>🎵 כל השירים <small class="muted">(${all.length})</small></h2><div class="row" style="gap:6px"><button class="btn small ${loose || all.some(i => !i.data.tags) ? 'primary' : ''}" data-ms="unify">איחוד וחיבור כל השירים</button><button class="btn small primary" data-ms="new">+ שיר חדש</button></div></div>
     <p class="muted" style="margin:4px 0 10px;max-width:75ch">כל השירים מכל האזורים, במקום אחד. לחיצה על שם השיר פותחת אותו, ו־🏷️ משנה לאן הוא שייך ומי רואה אותו. חברי VELVET רואים רק שירים עם התגית VELVET, סינקופה רק עם התגית סינקופה, ותלמיד רק שירים שתייגת לו (או לכל התלמידים). כששיר משותף משתנה באזור אחד, הוא משתנה בכולם.</p>
     ${loose || all.some(i => !i.data.tags) ? `<div class="ms-warn">⚠️ ${loose ? `${loose} שירי פסנתר, וגם שירי סינקופה,` : 'שירי פסנתר וסינקופה'} עוד לא חוברו למאגר, ולכן הם לא מופיעים כאן. לוחצים על <b>"איחוד וחיבור כל השירים"</b>: הוא מחבר את כל השירים מכל האזורים, ומאחד שירים שמופיעים בכמה מקומות. לפני הביצוע מוצגת רשימה לאישור.</div>` : ''}
+    ${recStripHTML(recentSongs(all, 5), (it, t) => `<div class="rec-it" data-id="${esc(it.id)}"><button type="button" class="rec-b" data-ms="go" title="פתיחת השיר"><b dir="auto">${esc(it.data.name || 'ללא שם')}</b><small>${it.data.artist ? `<span dir="auto">${esc(it.data.artist)}</span> · ` : ''}${agoTxt(t)}</small></button><span class="ms-icons">${msIcons(it)}</span></div>`)}
     <div class="row" style="gap:8px;margin-bottom:10px"><input type="search" class="ms-q" placeholder="חיפוש שיר…" value="${esc(MS.q)}" style="max-width:240px" aria-label="חיפוש שיר">
       <div class="seg ms-f">${[['', 'הכול', all.length]].concat(SONG_CATS.filter(c => c.k !== 'allStu').map(c => [c.k, c.ic + ' ' + c.l, cnt(c.k)]), [['stu', '👤 תלמידים', cnt('stu')], ['none', 'בלי תגית', all.filter(it => !SONG_CATS.some(c => songTags(it.data)[c.k]) && !msStudents(it.id).length).length]]).map(([k, l, n]) => `<button type="button" data-ms="f" data-v="${k}" aria-pressed="${MS.f === k}">${l} <small>${n}</small></button>`).join('')}</div></div>
     <div class="ms-legend muted">${SONG_CATS.map(c => `<span><i class="ms-ic ${c.cls || ''}">${c.ic}</i> ${c.l}</span>`).join('')}<span><i class="ms-ic st">👤</i> תלמיד מסוים</span></div>
@@ -15352,10 +15409,11 @@ function vePickerHTML(cur){
       <input class="ve-in" dir="ltr" value="${esc(cur || '')}" placeholder="הקלידו, למשל Am7" aria-label="שם האקורד" autocomplete="off" spellcheck="false">
       <button type="button" class="ve-ib ok" data-ve="ok" title="אישור (Enter)" aria-label="אישור">✓</button>
       ${edit && VE.pick.kind === 'lyric' ? `<button type="button" class="ve-ib" data-ve="right" title="הזזה ימינה" aria-label="הזזה ימינה">→</button><button type="button" class="ve-ib" data-ve="left" title="הזזה שמאלה" aria-label="הזזה שמאלה">←</button>` : ''}
-      ${edit && bcLive() ? `<button type="button" class="ve-ib" data-ve="note" title="הערה על האקורד הזה" aria-label="הערה">💬</button><button type="button" class="ve-ib" data-ve="prob" title="סימון כבעייתי" aria-label="בעייתי">⚠️</button>` : ''}
+
       ${edit ? `<button type="button" class="ve-ib del" data-ve="del" title="מחיקת האקורד" aria-label="מחיקה">🗑</button>` : ''}
       <button type="button" class="ve-ib" data-ve="close" title="סגירה בלי שינוי (Esc)" aria-label="סגירה">✕</button>
     </div>
+    ${edit && bcLive() ? `<div class="ve-nrow"><button type="button" class="ve-notb" data-ve="note">💬 הערה על האקורד</button><button type="button" class="ve-notb" data-ve="prob">⚠️ סימון כבעייתי</button></div>` : ''}
     ${nSame > 1 ? `<button type="button" class="ve-allb" data-ve="all" title="אותו שינוי לכל המופעים של האקורד הזה בשיר">🔁 להחליף את כל ה־<b dir="ltr">${esc(VE.toShown ? VE.toShown(orig) : orig)}</b> בשיר (${nSame})</button>` : ''}
     ${used.length ? `<div class="ve-opts ve-used" dir="ltr">${used.map(n => `<button type="button" class="ve-o used ${n === cur ? 'on' : ''}" data-set="${esc(n)}">${esc(n)}</button>`).join('')}</div>` : ''}
     <div class="ve-roots" dir="ltr">${VE_ROOTS.map(r => `<button type="button" class="ve-o ${p.root === r ? 'on' : ''}" data-root="${r}">${r}</button>`).join('')}</div>
@@ -15965,7 +16023,7 @@ function init(){
     if(T.data) onTeacherLib(e);
   });
   // שירים
-  $('#sg-list').addEventListener('click', e => { const b = e.target.closest('.song-item'); if(b){ openSong(findSong(b.dataset.id)); renderSongList(); } });
+  $('#sg-list').addEventListener('click', e => { const b = e.target.closest('.song-item, .rec-b'); if(b){ openSong(findSong(b.dataset.id)); renderSongList(); } });
   $('#sg-open').addEventListener('click', () => { const u = $('#sg-url').value; openSong({name:'', url:u, bpm:0, loops:[]}); renderSongList(); });
   $('#sg-url').addEventListener('keydown', e => { if(e.key === 'Enter') $('#sg-open').click(); });
   $('#sg-orig').addEventListener('change', e => { const v = Math.max(0, Math.round(Number(e.target.value) || 0)); const had = SG.orig; SG.orig = v; if(!had || !SG.target) SG.target = v; renderSongStatus(); applyRate(); });
