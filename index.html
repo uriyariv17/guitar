@@ -5731,6 +5731,7 @@ function serverHandle(req, store, teacherPassword){
     const raw = landingItem();
     if(raw){ raw.data = json; raw.updatedAt = now(); store.update('Content', raw); }
     else store.insert('Content', {id:'landing', kind:'landing', data:json, updatedAt:now()});
+    try{ if(typeof CacheService !== 'undefined') CacheService.getScriptCache().put('landing:v1', json, 21600); }catch(e){}
     return {ok2:true};
   }
   if(a === 'landingUploadImage'){
