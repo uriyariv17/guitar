@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3b0d1e">
+<title>VELVET · חוברת שירים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=Secular+One&display=swap" rel="stylesheet">
+<style>
+:root{ --wine:#7a1f3d; --wine2:#3b0d1e; --bg:#f3f0ee; --card:#fff; --ink:#1a1a1a; --muted:#6b6b6b; --line:#e6e1dd; --zz:1.15; }
+*{ box-sizing:border-box; }
+html, body{ margin:0; background:var(--bg); color:var(--ink); font-family:'Assistant',Arial,sans-serif; -webkit-text-size-adjust:100%; }
+button{ font:inherit; color:inherit; }
+/* סרגל עליון */
+.top{ position:sticky; top:0; z-index:20; background:linear-gradient(90deg, var(--wine2), var(--wine)); color:#fff; box-shadow:0 2px 14px rgba(0,0,0,.18); padding-top:env(safe-area-inset-top, 0px); }
+.top-in{ max-width:900px; margin:0 auto; display:flex; align-items:center; gap:8px; padding:8px 12px; }
+.brand{ font-family:'Secular One',Arial,sans-serif; letter-spacing:.22em; font-size:1.05rem; white-space:nowrap; }
+.now{ flex:1; min-width:0; font-weight:700; opacity:.92; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:.95rem; }
+.tb{ appearance:none; border:1px solid rgba(255,255,255,.35); background:rgba(255,255,255,.1); color:#fff; border-radius:999px; padding:7px 12px; font-weight:800; cursor:pointer; white-space:nowrap; line-height:1; display:inline-flex; align-items:center; gap:6px; min-height:38px; }
+.tb:hover{ background:rgba(255,255,255,.2); }
+.tb[aria-pressed="true"]{ background:#fff; color:var(--wine); border-color:#fff; }
+.tb.blindb{ font-size:.95rem; }
+@media (max-width:520px){ .tb .tl{ display:none; } .tb.blindb .tl{ display:inline; } .brand{ letter-spacing:.12em; font-size:.95rem; } }
+.upd{ max-width:900px; margin:0 auto; padding:2px 14px 6px; font-size:.78rem; opacity:.8; display:flex; gap:8px; align-items:center; }
+.upd button{ border:0; background:rgba(255,255,255,.18); color:#fff; border-radius:999px; padding:2px 10px; font-weight:800; cursor:pointer; }
+/* החוברת */
+main{ max-width:900px; margin:0 auto; padding:14px 10px 140px; }
+#bk-root .bk{ --z:var(--zz); }
+#bk-root .bk-song, #bk-root .bk-cover{ background:var(--card); border-radius:16px; box-shadow:0 1px 3px rgba(0,0,0,.06), 0 6px 22px rgba(60,20,30,.06); padding:18px 18px 22px; margin:0 0 16px; break-before:auto !important; }
+#bk-root .bk-cover{ padding-top:26px; }
+#bk-root .bk-cover .bk-ic{ margin:12px 0 6px; }
+#bk-root .bk-toc{ max-width:none; margin:14px auto 6px; }
+#bk-root .bk-toc li{ cursor:pointer; }
+#bk-root .bk-toc li:hover b{ color:var(--wine); text-decoration:underline; }
+#bk-root .bk-sh{ position:relative; }
+#bk-root .sheet{ background:transparent; }
+#bk-root a{ color:inherit; }
+#bk-root .bk-song.bkcols .bk-full, #bk-root .bk-song.bkcols .bk-body{ column-count:1 !important; }
+.tp{ display:inline-flex; align-items:center; gap:2px; border:1px solid var(--line); border-radius:999px; padding:2px; background:#faf8f7; font-size:max(13px, calc(9pt * var(--zz))); font-weight:800; white-space:nowrap; }
+.tp button{ border:0; background:none; width:30px; height:30px; border-radius:50%; cursor:pointer; font-weight:900; font-size:1.05em; color:var(--wine); }
+.tp button:hover{ background:#f1e6ea; }
+.tp span{ min-width:3.2em; text-align:center; color:#333; }
+.tp span.on{ color:var(--wine); }
+.bk-sh .tp{ margin-inline-start:8px; }
+html, body{ overflow-x:hidden; }
+#bk-root .sheet .ln{ overflow-wrap:anywhere; }
+#bk-root .sheet .ln:not(.inl):not(.chords){ white-space:pre-wrap; }
+#bk-root .sheet .ln.chords.wrapok{ white-space:pre-wrap; }
+#bk-root .sheet .ln.inl.rf{ row-gap:.15em; }
+#bk-root .il .ch .nmk-l{ bottom:calc(100% + .05em) !important; }
+#bk-root .sheet .ln.inl.has-nmk{ padding-top:1.5em; }
+#bk-root .sheet .ln.inl.rf.has-nmk{ row-gap:1.4em; }
+#bk-root .sheet .wg{ display:inline-flex; align-items:flex-end; white-space:nowrap; }
+body.blind #bk-root .bk-cover .bk-brand{ letter-spacing:.12em; }
+#bk-root .sheet .il > span{ white-space:pre; }
+#bk-root .sheet .il .ch{ font-size:1em; margin-inline-end:.25em; }
+#bk-root .bk-sh{ flex-wrap:wrap; row-gap:6px; }
+#bk-root .bk-sh > div:not(.bk-chips){ flex:1 1 50%; min-width:0; }
+#bk-root .bk-sh h1{ overflow-wrap:anywhere; }
+/* מצב "אני עיוור/ת": גדול, עבה, ניגודיות גבוהה */
+body.blind{ --zz:var(--bz, 1.9); --bg:#fff; }
+body.blind #bk-root .bk-song, body.blind #bk-root .bk-cover{ box-shadow:none; border:2px solid #000; border-radius:10px; padding:14px 12px; }
+body.blind #bk-root .sheet .ln{ color:#000; font-weight:700; line-height:1.45; }
+body.blind #bk-root .ch{ color:#0030c0 !important; font-weight:900 !important; }
+body.blind #bk-root .ln.chords{ color:#0030c0 !important; font-weight:900; }
+body.blind #bk-root .bk-sh h1{ color:#000; }
+body.blind #bk-root .ln.sec{ color:#000 !important; }
+body.blind #bk-root .nmk-t{ outline:2px solid #000; }
+/* ערב / במה: רקע כהה */
+body.night{ --bg:#000; }
+body.night main{ filter:invert(1) hue-rotate(180deg); }
+body.night main img{ filter:invert(1) hue-rotate(180deg); }
+/* בלי אקורדים (לזמרים) / בלי הערות */
+body.nochords #bk-root .ln.chords{ display:none !important; }
+body.nochords #bk-root .il > .ch, body.nochords #bk-root .ln.inl .ch{ display:none !important; }
+body.nochords #bk-root .tp{ display:none; }
+body.nonotes #bk-root .nmk, body.nonotes #bk-root .bk-note{ display:none !important; }
+body.nonotes #bk-root .bk-mk{ background:none !important; }
+body.nonotes #bk-root .ln.has-nmk{ padding-top:0 !important; }
+/* סרגל תחתון: גלילה אוטומטית ומעבר בין שירים */
+.dock{ position:fixed; z-index:20; inset:auto 0 0; display:flex; justify-content:center; pointer-events:none; padding:0 10px calc(12px + env(safe-area-inset-bottom, 0px)); }
+.dock-in{ pointer-events:auto; display:flex; align-items:center; gap:6px; background:rgba(26,10,16,.92); color:#fff; border-radius:999px; padding:6px; box-shadow:0 8px 30px rgba(0,0,0,.3); backdrop-filter:blur(8px); }
+.db{ appearance:none; border:0; background:rgba(255,255,255,.12); color:#fff; border-radius:999px; min-width:44px; height:44px; padding:0 12px; font-weight:900; cursor:pointer; font-size:1.05rem; display:inline-flex; align-items:center; justify-content:center; gap:6px; }
+.db:hover{ background:rgba(255,255,255,.22); }
+.db.play{ background:#e8559a; min-width:56px; }
+.db.play.on{ background:#fff; color:var(--wine); }
+.spd{ font-weight:800; min-width:2.6em; text-align:center; font-size:.95rem; }
+.sep{ width:1px; height:26px; background:rgba(255,255,255,.2); }
+/* מגירות */
+.sheetpanel{ position:fixed; z-index:30; inset:auto 0 0; max-height:78vh; overflow:auto; background:#fff; color:#1a1a1a; border-radius:20px 20px 0 0; box-shadow:0 -10px 40px rgba(0,0,0,.25); padding:8px 16px calc(18px + env(safe-area-inset-bottom, 0px)); transform:translateY(105%); transition:transform .25s ease; }
+.sheetpanel.open{ transform:none; }
+.grab{ width:44px; height:5px; border-radius:3px; background:#ddd; margin:4px auto 10px; }
+.sp-h{ display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+.sp-h h3{ margin:0; font-size:1.15rem; }
+.x{ border:0; background:#f2eeec; border-radius:50%; width:36px; height:36px; cursor:pointer; font-size:1rem; }
+.scrim{ position:fixed; inset:0; z-index:25; background:rgba(0,0,0,.35); opacity:0; pointer-events:none; transition:opacity .2s; }
+.scrim.on{ opacity:1; pointer-events:auto; }
+.toc{ list-style:none; margin:0; padding:0; display:grid; gap:4px; }
+.toc button{ width:100%; display:flex; align-items:center; gap:10px; text-align:start; border:1px solid var(--line); background:#fff; border-radius:12px; padding:10px 12px; cursor:pointer; font-size:1.05rem; }
+.toc button:hover, .toc button.cur{ border-color:var(--wine); background:#fbf3f6; }
+.toc .n{ display:grid; place-items:center; width:28px; height:28px; border-radius:50%; background:var(--wine); color:#fff; font-weight:800; font-size:.85rem; flex:none; }
+.toc small{ margin-inline-start:auto; color:var(--muted); white-space:nowrap; }
+.opt{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 2px; border-bottom:1px solid var(--line); font-size:1.05rem; }
+.opt:last-child{ border-bottom:0; }
+.opt small{ display:block; color:var(--muted); font-size:.85rem; }
+.sw{ appearance:none; width:52px; height:30px; border-radius:999px; background:#d9d3cf; position:relative; cursor:pointer; flex:none; border:0; transition:background .2s; }
+.sw::after{ content:''; position:absolute; top:3px; inset-inline-start:3px; width:24px; height:24px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.25); transition:inset-inline-start .2s; }
+.sw:checked{ background:var(--wine); }
+.sw:checked::after{ inset-inline-start:25px; }
+.size{ display:flex; align-items:center; gap:8px; }
+.size button{ width:40px; height:40px; border-radius:50%; border:1px solid var(--line); background:#fff; font-weight:900; font-size:1.1rem; cursor:pointer; }
+.size b{ min-width:3.4em; text-align:center; }
+/* מצבים */
+.state{ text-align:center; padding:60px 20px; color:var(--muted); }
+.state h2{ color:var(--ink); margin:0 0 8px; }
+.spin{ width:42px; height:42px; border-radius:50%; border:4px solid #e6d7dc; border-top-color:var(--wine); animation:sp 1s linear infinite; margin:0 auto 14px; }
+@keyframes sp{ to{ transform:rotate(360deg); } }
+.toast{ position:fixed; z-index:40; inset:auto 0 86px; margin:0 auto; width:max-content; max-width:90vw; background:#1a0a10; color:#fff; padding:10px 18px; border-radius:999px; font-weight:700; box-shadow:0 6px 20px rgba(0,0,0,.3); }
+.flash{ animation:fl 1.2s ease; }
+@keyframes fl{ 0%{ box-shadow:0 0 0 4px #e8559a; } 100%{ box-shadow:0 0 0 0 transparent; } }
+@media print{ .top, .dock, .sheetpanel, .scrim{ display:none !important; } main{ padding:0; } }
+</style>
+<style id="bkcss"></style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <span class="brand">VELVET</span>
+    <span class="now" id="now"></span>
+    <button class="tb" id="bSongs" aria-label="רשימת השירים">☰ <span class="tl">שירים</span></button>
+    <button class="tb blindb" id="bBlind" aria-pressed="false" title="אותיות ואקורדים גדולים במיוחד">👁️ <span class="tl">אני עיוור/ת</span></button>
+    <button class="tb" id="bSet" aria-label="הגדרות תצוגה">⚙︎ <span class="tl">תצוגה</span></button>
+  </div>
+  <div class="upd" id="upd" hidden></div>
+</header>
+<main><div id="bk-root"><div class="state"><div class="spin"></div>טוען את החוברת…</div></div></main>
+
+<div class="dock"><div class="dock-in">
+  <button class="db" id="dPrev" aria-label="לשיר הקודם">⏮</button>
+  <button class="db" id="dSlow" aria-label="גלילה איטית יותר">−</button>
+  <button class="db play" id="dPlay" aria-label="גלילה אוטומטית">▶ <span class="tl">גלילה</span></button>
+  <span class="spd" id="dSpd" aria-live="polite">3</span>
+  <button class="db" id="dFast" aria-label="גלילה מהירה יותר">+</button>
+  <button class="db" id="dNext" aria-label="לשיר הבא">⏭</button>
+</div></div>
+
+<div class="scrim" id="scrim"></div>
+<section class="sheetpanel" id="pSongs" aria-label="רשימת השירים"><div class="grab"></div><div class="sp-h"><h3>השירים</h3><button class="x" data-close aria-label="סגירה">✕</button></div><ol class="toc" id="toc"></ol></section>
+<section class="sheetpanel" id="pSet" aria-label="הגדרות תצוגה"><div class="grab"></div><div class="sp-h"><h3>תצוגה</h3><button class="x" data-close aria-label="סגירה">✕</button></div>
+  <div class="opt"><div>גודל אותיות<small>חל על כל החוברת</small></div><div class="size"><button id="zMinus" aria-label="קטן יותר">א−</button><b id="zVal">100%</b><button id="zPlus" aria-label="גדול יותר">א+</button></div></div>
+  <div class="opt"><div>👁️ אני עיוור/ת<small>אותיות ואקורדים גדולים במיוחד, עבים ובניגודיות גבוהה</small></div><input type="checkbox" class="sw" id="oBlind"></div>
+  <div class="opt"><div>🌙 מצב במה<small>רקע כהה, נוח בחושך</small></div><input type="checkbox" class="sw" id="oNight"></div>
+  <div class="opt"><div>🎤 בלי אקורדים<small>רק מילים, לזמרים</small></div><input type="checkbox" class="sw" id="oNoCh"></div>
+  <div class="opt"><div>💬 הערות<small>התגיות מעל האקורדים וההערות</small></div><input type="checkbox" class="sw" id="oNotes" checked></div>
+  <div class="opt"><div>🔆 המסך לא נכבה<small>בזמן שהחוברת פתוחה</small></div><input type="checkbox" class="sw" id="oWake"></div>
+  <div class="opt"><div>⛶ מסך מלא</div><button class="tb" id="oFull" style="background:var(--wine);border-color:var(--wine)">הפעלה</button></div>
+</section>
+
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbz5wYPglk61SZmSambxLhzj6KUmN8jev6GCsJ-b_lcXK0mkcZDRcux9Gzy2ldcVb451PQ/exec';
+const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const K = new URLSearchParams(location.search).get('k') || '';
+const LS = 'velvet.book.' + K;
+function toast(t){ const el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role', 'status'); el.textContent = t; document.body.appendChild(el); setTimeout(() => el.remove(), 2400); }
+/* ---- הגדרות שנשמרות במכשיר ---- */
+const P = Object.assign({z:1, blind:false, night:false, noch:false, notes:true, wake:false, spd:3, tp:{}}, (() => { try{ return JSON.parse(localStorage.getItem('velvet.book.prefs') || '{}'); }catch(e){ return {}; } })());
+const savePrefs = () => { try{ localStorage.setItem('velvet.book.prefs', JSON.stringify(P)); }catch(e){} };
+const baseZ = () => (innerWidth < 600 ? 1.15 : 1.25);
+function applyPrefs(){
+  const b = document.body;
+  b.classList.toggle('blind', P.blind); b.classList.toggle('night', P.night); b.classList.toggle('nochords', P.noch); b.classList.toggle('nonotes', !P.notes);
+  document.documentElement.style.setProperty('--zz', (baseZ() * P.z).toFixed(3));
+  document.documentElement.style.setProperty('--bz', ((innerWidth < 600 ? 1.75 : 2.1) * P.z).toFixed(3));
+  $('#zVal').textContent = Math.round(P.z * 100) + '%';
+  $('#bBlind').setAttribute('aria-pressed', P.blind); $('#oBlind').checked = P.blind; $('#oNight').checked = P.night; $('#oNoCh').checked = P.noch; $('#oNotes').checked = P.notes; $('#oWake').checked = P.wake;
+  $('#dSpd').textContent = P.spd;
+  wake(P.wake || SC.on);
+}
+/* ---- טרנספוזיציה לכל שיר ---- */
+const SH = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'], FL = ['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'], IDX = {C:0,'B#':0,'C#':1,Db:1,D:2,'D#':3,Eb:3,E:4,Fb:4,F:5,'E#':5,'F#':6,Gb:6,G:7,'G#':8,Ab:8,A:9,'A#':10,Bb:10,B:11,Cb:11};
+const MIX = ['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
+function tpNote(n, d, acc){ const i = IDX[n]; if(i == null) return n; const j = ((i + d) % 12 + 12) % 12; return (acc === 'b' ? FL : acc === '#' ? SH : MIX)[j]; }
+function tpChord(c, d){ return d ? c.replace(/(^|[\/\s(])([A-G])([#b]?)/g, (m, pre, L, acc) => pre + tpNote(L + acc, d, acc)) : c; }
+function songTp(sec){ return Number(P.tp[sec.dataset.sid] || 0); }
+const ownText = el => { const out = [], w = n => { if(n.nodeType === 3) out.push(n); else if(n.nodeType === 1 && !n.classList.contains('nmk')) n.childNodes.forEach(w); }; w(el); return out; };
+function applyTp(sec){
+  const d = songTp(sec);
+  $$('.ch', sec).forEach(ch => {
+    if(ch.classList.contains('noch')) return;
+    const o = ch.dataset.c || ch.dataset.o || (ch.dataset.o = ownText(ch).map(t => t.nodeValue).join(''));
+    const ts = ownText(ch); if(!ts.length) return;
+    ts[0].nodeValue = d ? tpChord(o, d) : o; ts.slice(1).forEach(t => { t.nodeValue = ''; });
+  });
+  const lab = $('.tp span', sec); if(lab){ lab.textContent = d ? (d > 0 ? '+' : '') + d : 'סולם'; lab.classList.toggle('on', !!d); }
+}
+/* ---- שורת אקורדים מעל שורת מילים → כל אקורד צמוד למילה שלו, כך שהשורה נשברת יפה בכל גודל אותיות ---- */
+const tlen = n => n.nodeType === 3 ? n.nodeValue.length : n.nodeType === 1 && !n.classList.contains('nmk') ? [...n.childNodes].reduce((s, c) => s + tlen(c), 0) : 0;
+function mkEl(tag, cls){ const e = document.createElement(tag); if(cls) e.className = cls; return e; }
+function splitWords(nodes){
+  const pieces = []; let cur = null;
+  nodes.forEach(n => {
+    if(n.nodeType !== 3){ if(!cur){ cur = []; pieces.push(cur); } cur.push(n); return; }
+    (n.nodeValue.match(/\S+\s*|\s+/g) || []).forEach((tok, i) => {
+      if(cur && i === 0 && !/^\s/.test(tok) && cur.length && !(cur[cur.length - 1].nodeType === 3 && /\s$/.test(cur[cur.length - 1].nodeValue))){ cur.push(document.createTextNode(tok)); return; }
+      cur = [document.createTextNode(tok)]; pieces.push(cur);
+    });
+  });
+  return pieces;
+}
+function reflow(root){
+  $$('.ln.chords', root).forEach(C => {
+    const L = C.nextElementSibling, bad = !L || !L.classList.contains('ln') || ['chords', 'sec', 'inl', 'cm', 'links', 'sh-tab'].some(c => L.classList.contains(c)) || !L.textContent.trim();
+    const chords = []; let col = 0;
+    C.childNodes.forEach(n => { if(n.nodeType === 1 && n.classList.contains('ch')) chords.push({col, el:n}); col += tlen(n); });
+    if(bad || !chords.length){ C.classList.add('wrapok'); return; }
+    const bounds = chords.map(c => c.col), segs = [[]]; let pos = 0, ci = 0;
+    const open = () => { segs.push([]); ci++; };
+    while(ci < bounds.length && bounds[ci] <= pos) open();
+    [...L.childNodes].forEach(n => {
+      if(n.nodeType === 3){
+        let t = n.nodeValue;
+        while(t.length){
+          const nc = ci < bounds.length ? bounds[ci] : Infinity, take = Math.min(t.length, nc - pos);
+          if(take > 0){ segs[segs.length - 1].push(document.createTextNode(t.slice(0, take))); t = t.slice(take); pos += take; }
+          while(ci < bounds.length && bounds[ci] <= pos) open();
+        }
+      } else { segs[segs.length - 1].push(n); pos += tlen(n); while(ci < bounds.length && bounds[ci] <= pos) open(); }
+    });
+    while(ci < bounds.length) open();
+    const out = mkEl('div', L.className + ' inl rf' + (C.classList.contains('has-nmk') ? ' has-nmk' : ''));
+    const ils = [];
+    segs.forEach((seg, i) => {
+      const ch = i ? chords[i - 1].el : null, pieces = splitWords(seg);
+      if(!pieces.length){ if(!ch) return; pieces.push([]); }
+      pieces.forEach((pc, j) => {
+        const il = mkEl('span', 'il'), c = j === 0 && ch ? ch : mkEl('b', 'ch noch');
+        if(c.classList.contains('noch')) c.innerHTML = '&nbsp;';
+        const sp = mkEl('span'); if(pc.length) sp.append(...pc); else sp.innerHTML = '&nbsp;';
+        il.append(c, sp); ils.push(il);
+      });
+    });
+    /* חלקים של אותה מילה (אקורד באמצע מילה) נשארים יחד ולא נשברים לשתי שורות */
+    let grp = null, prevT = ' ';
+    ils.forEach(il => {
+      const t = il.lastChild.textContent.replace(/\u00a0/g, ' ');
+      const cont = t && !/^\s/.test(t) && !/\s$/.test(prevT);
+      if(cont){ if(!grp){ grp = mkEl('span', 'wg'); const last = out.lastChild; out.replaceChild(grp, last); grp.append(last); } grp.append(il); }
+      else { grp = null; out.append(il); }
+      prevT = t || ' ';
+    });
+    C.remove(); L.replaceWith(out);
+  });
+}
+/* ---- טעינה ---- */
+let BOOK = null, SECS = [];
+async function call(action, payload){
+  const res = await fetch(API_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(Object.assign({action}, payload))});
+  const d = await res.json(); if(!d.ok) throw new Error(d.error || 'משהו השתבש'); return d;
+}
+function show(book, keepPos){
+  const anchor = keepPos ? curSong() : null, rel = anchor ? scrollY - anchor.offsetTop : 0;
+  BOOK = book; document.title = book.title || 'VELVET · חוברת שירים';
+  $('#bkcss').textContent = book.css || '';
+  $('#bk-root').innerHTML = book.html;
+  SECS = $$('#bk-root .bk-song');
+  reflow($('#bk-root'));
+  SECS.forEach((sec, i) => {
+    sec.id = 's' + (i + 1);
+    const sh = $('.bk-sh', sec);
+    if(sh && $('.ch', sec)) sh.insertAdjacentHTML('beforeend', `<span class="tp" role="group" aria-label="שינוי סולם לשיר"><button data-tp="-1" aria-label="חצי טון למטה">−</button><span>סולם</span><button data-tp="1" aria-label="חצי טון למעלה">+</button></span>`);
+    applyTp(sec);
+  });
+  $$('#bk-root .bk-toc li').forEach((li, i) => { li.addEventListener('click', () => go(i)); });
+  $('#toc').innerHTML = SECS.map((sec, i) => { const h = $('h1', sec), ch = $('.bk-chips', sec); return `<li><button data-go="${i}"><span class="n">${i + 1}</span><b>${esc(h ? h.textContent : 'שיר ' + (i + 1))}</b><small>${esc(ch ? ch.textContent.trim().slice(0, 30) : '')}</small></button></li>`; }).join('');
+  const at = book.at ? new Date(book.at).toLocaleString('he-IL', {day:'numeric', month:'numeric', hour:'2-digit', minute:'2-digit'}) : '';
+  $('#upd').hidden = false; $('#upd').innerHTML = `עודכן ${esc(at)} · ${SECS.length} שירים`;
+  if(anchor){ const s = $('#' + anchor.id); if(s) scrollTo(0, s.offsetTop + rel); }
+  else if(location.hash && $(location.hash)) $(location.hash).scrollIntoView();
+  observeNow();
+}
+async function load(){
+  if(!K){ $('#bk-root').innerHTML = '<div class="state"><h2>חסר קישור</h2>הקישור לחוברת לא שלם. בקשו אותו שוב.</div>'; return; }
+  let cached = null; try{ cached = JSON.parse(localStorage.getItem(LS) || 'null'); }catch(e){}
+  if(cached) show(cached);
+  for(let i = 0; i < 3; i++){
+    try{
+      const r = await call('publicBook', {k:K});
+      if(!cached || r.book.at !== cached.at){ show(r.book, !!cached); if(cached) toast('החוברת עודכנה'); }
+      try{ localStorage.setItem(LS, JSON.stringify(r.book)); }catch(e){}
+      return;
+    }catch(e){
+      if(/לא נמצאה|לא תקין|עוד לא/.test(e.message)){ if(!cached) $('#bk-root').innerHTML = `<div class="state"><h2>החוברת לא נמצאה</h2>${esc(e.message)}</div>`; return; }
+      await new Promise(r => setTimeout(r, 1500 * (i + 1)));
+    }
+  }
+  if(!cached) $('#bk-root').innerHTML = '<div class="state"><h2>אין חיבור</h2>לא הצלחתי לטעון את החוברת. בדקו את החיבור ונסו לרענן.</div>';
+  else toast('אין חיבור. מוצגת הגרסה האחרונה ששמורה במכשיר.');
+}
+/* בדיקת עדכון כשחוזרים לחלון */
+let lastCheck = Date.now();
+document.addEventListener('visibilitychange', async () => {
+  if(document.hidden || !BOOK || Date.now() - lastCheck < 60000) return; lastCheck = Date.now();
+  try{ const r = await call('publicBook', {k:K}); if(r.book.at !== BOOK.at){ show(r.book, true); try{ localStorage.setItem(LS, JSON.stringify(r.book)); }catch(e){} toast('החוברת עודכנה'); } }catch(e){}
+});
+/* ---- השיר הנוכחי ---- */
+let NOW = 0;
+function curSong(){ const y = scrollY + 90; let c = SECS[0]; for(const s of SECS){ if(s.offsetTop <= y) c = s; else break; } return c; }
+function observeNow(){ const c = curSong(); NOW = Math.max(0, SECS.indexOf(c)); const h = c && $('h1', c); $('#now').textContent = h ? (NOW + 1) + '. ' + h.textContent : ''; $$('#toc button').forEach((b, i) => b.classList.toggle('cur', i === NOW)); }
+addEventListener('scroll', () => { requestAnimationFrame(observeNow); }, {passive:true});
+function go(i){ const s = SECS[Math.max(0, Math.min(SECS.length - 1, i))]; if(!s) return; const top = $('.top').offsetHeight; scrollTo({top:s.offsetTop - top - 8, behavior:SC.on ? 'auto' : 'smooth'}); s.classList.remove('flash'); void s.offsetWidth; s.classList.add('flash'); closePanels(); }
+/* ---- גלילה אוטומטית ---- */
+const SC = {on:false, last:0, acc:0};
+const pxs = () => [0, 8, 14, 22, 32, 44, 58, 76, 100, 130][P.spd] || 22;
+function scrollTick(t){
+  if(!SC.on) return;
+  if(SC.last){ SC.acc += pxs() * (t - SC.last) / 1000; const step = Math.floor(SC.acc); if(step >= 1){ scrollBy(0, step); SC.acc -= step; } }
+  SC.last = t;
+  if(innerHeight + scrollY >= document.documentElement.scrollHeight - 2){ setScroll(false); toast('סוף החוברת'); return; }
+  requestAnimationFrame(scrollTick);
+}
+function setScroll(on){ SC.on = on; SC.last = 0; SC.acc = 0; const b = $('#dPlay'); b.classList.toggle('on', on); b.innerHTML = on ? '⏸ <span class="tl">עצירה</span>' : '▶ <span class="tl">גלילה</span>'; wake(on || P.wake); if(on) requestAnimationFrame(scrollTick); }
+$('#dPlay').onclick = () => setScroll(!SC.on);
+$('#dSlow').onclick = () => { P.spd = Math.max(1, P.spd - 1); savePrefs(); applyPrefs(); };
+$('#dFast').onclick = () => { P.spd = Math.min(9, P.spd + 1); savePrefs(); applyPrefs(); };
+$('#dPrev').onclick = () => { const c = curSong(); const i = SECS.indexOf(c); go(c && scrollY + 100 - c.offsetTop > 60 ? i : i - 1); };
+$('#dNext').onclick = () => go(SECS.indexOf(curSong()) + 1);
+/* נגיעה במסך עוצרת את הגלילה לרגע, כדי שאפשר יהיה לגלול ביד */
+let resumeT = null;
+['touchstart', 'wheel'].forEach(ev => addEventListener(ev, e => { if(!SC.on || e.target.closest('.dock')) return; SC.paused = true; SC.on = false; clearTimeout(resumeT); resumeT = setTimeout(() => { if(SC.paused){ SC.paused = false; setScroll(true); } }, 2500); }, {passive:true}));
+$('#dPlay').addEventListener('click', () => { SC.paused = false; clearTimeout(resumeT); });
+/* מקלדת / פדל בלוטות' (חיצים, רווח, PageDown) */
+addEventListener('keydown', e => {
+  if(e.target.closest('input, textarea')) return;
+  if(e.key === ' '){ e.preventDefault(); setScroll(!SC.on); }
+  else if(e.key === 'PageDown' || e.key === 'ArrowDown' && e.altKey){ e.preventDefault(); scrollBy({top:innerHeight * .8, behavior:'smooth'}); }
+  else if(e.key === 'PageUp'){ e.preventDefault(); scrollBy({top:-innerHeight * .8, behavior:'smooth'}); }
+  else if(e.key === 'ArrowLeft'){ go(NOW + 1); } else if(e.key === 'ArrowRight'){ go(NOW - 1); }
+});
+/* ---- המסך לא נכבה ---- */
+let WL = null;
+async function wake(on){ try{ if(on && !WL && navigator.wakeLock){ WL = await navigator.wakeLock.request('screen'); WL.addEventListener('release', () => { WL = null; }); } else if(!on && WL){ WL.release(); WL = null; } }catch(e){} }
+document.addEventListener('visibilitychange', () => { if(!document.hidden && (P.wake || SC.on)) wake(true); });
+/* ---- מגירות ---- */
+function openPanel(id){ closePanels(); $(id).classList.add('open'); $('#scrim').classList.add('on'); }
+function closePanels(){ $$('.sheetpanel').forEach(p => p.classList.remove('open')); $('#scrim').classList.remove('on'); }
+$('#bSongs').onclick = () => { openPanel('#pSongs'); const c = $('#toc .cur'); if(c) c.scrollIntoView({block:'center'}); };
+$('#bSet').onclick = () => openPanel('#pSet');
+$('#scrim').onclick = closePanels; $$('[data-close]').forEach(b => b.onclick = closePanels);
+$('#toc').onclick = e => { const b = e.target.closest('[data-go]'); if(b) go(+b.dataset.go); };
+$('#bBlind').onclick = () => { const c = curSong(), rel = c ? (scrollY - c.offsetTop) / Math.max(1, c.offsetHeight) : 0; P.blind = !P.blind; savePrefs(); applyPrefs(); if(c) scrollTo(0, c.offsetTop + rel * c.offsetHeight); toast(P.blind ? 'אותיות גדולות במיוחד' : 'תצוגה רגילה'); };
+$('#oBlind').onchange = e => { P.blind = e.target.checked; savePrefs(); applyPrefs(); };
+$('#oNight').onchange = e => { P.night = e.target.checked; savePrefs(); applyPrefs(); };
+$('#oNoCh').onchange = e => { P.noch = e.target.checked; savePrefs(); applyPrefs(); };
+$('#oNotes').onchange = e => { P.notes = e.target.checked; savePrefs(); applyPrefs(); };
+$('#oWake').onchange = e => { P.wake = e.target.checked; savePrefs(); applyPrefs(); if(P.wake && !navigator.wakeLock) toast('המכשיר הזה לא תומך בזה. אפשר לכבות נעילת מסך בהגדרות.'); };
+$('#zMinus').onclick = () => { P.z = Math.max(.7, Math.round((P.z - .1) * 10) / 10); savePrefs(); applyPrefs(); };
+$('#zPlus').onclick = () => { P.z = Math.min(2.5, Math.round((P.z + .1) * 10) / 10); savePrefs(); applyPrefs(); };
+$('#oFull').onclick = () => { const d = document.documentElement; (document.fullscreenElement ? document.exitFullscreen() : (d.requestFullscreen || d.webkitRequestFullscreen || (() => Promise.reject())).call(d)).catch(() => toast('אפשר להוסיף את הדף למסך הבית לתצוגה מלאה')); closePanels(); };
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-tp]'); if(!b) return;
+  const sec = b.closest('.bk-song');
+  const v = songTp(sec) + Number(b.dataset.tp); const nv = v > 6 ? v - 12 : v < -6 ? v + 12 : v;
+  if(nv) P.tp[sec.dataset.sid] = nv; else delete P.tp[sec.dataset.sid]; savePrefs(); applyTp(sec);
+});
+addEventListener('resize', () => applyPrefs());
+applyPrefs(); load();
+</script>
+</body>
+</html>
