@@ -78,6 +78,13 @@ body.nochords #bk-root .tp{ display:none; }
 body.nonotes #bk-root .nmk, body.nonotes #bk-root .bk-note{ display:none !important; }
 body.nonotes #bk-root .bk-mk{ background:none !important; }
 body.nonotes #bk-root .ln.has-nmk{ padding-top:0 !important; }
+/* רק אקורדים */
+body.chonly #bk-root .sheet .ln:not(.chords):not(.sec):not(.inl):not(.links):not(.sh-tab){ display:none !important; }
+body.chonly #bk-root .sheet .il > span{ display:none !important; }
+body.chonly #bk-root .sheet .il .ch.noch{ display:none !important; }
+body.chonly #bk-root .sheet .wg{ gap:.4em; }
+body.chonly #bk-root .sheet .ln.inl{ gap:.2em .9em; }
+body.chonly #bk-root .sheet .ln.inl, body.chonly #bk-root .sheet .ln.chords{ margin-bottom:.3em; }
 /* סרגל תחתון: גלילה אוטומטית ומעבר בין שירים */
 .dock{ position:fixed; z-index:20; inset:auto 0 0; display:flex; justify-content:center; pointer-events:none; padding:0 10px calc(12px + env(safe-area-inset-bottom, 0px)); }
 .dock-in{ pointer-events:auto; display:flex; align-items:center; gap:6px; background:rgba(26,10,16,.92); color:#fff; border-radius:999px; padding:6px; box-shadow:0 8px 30px rgba(0,0,0,.3); backdrop-filter:blur(8px); }
@@ -152,6 +159,7 @@ body.nonotes #bk-root .ln.has-nmk{ padding-top:0 !important; }
   <div class="opt"><div>👁️ אני עיוור/ת<small>אותיות ואקורדים גדולים במיוחד, עבים ובניגודיות גבוהה</small></div><input type="checkbox" class="sw" id="oBlind"></div>
   <div class="opt"><div>🌙 מצב במה<small>רקע כהה, נוח בחושך</small></div><input type="checkbox" class="sw" id="oNight"></div>
   <div class="opt"><div>🎤 בלי אקורדים<small>רק מילים, לזמרים</small></div><input type="checkbox" class="sw" id="oNoCh"></div>
+  <div class="opt"><div>🎸 רק אקורדים<small>בלי מילים, כל שיר קצר ונכנס במסך</small></div><input type="checkbox" class="sw" id="oChOnly"></div>
   <div class="opt"><div>💬 הערות<small>התגיות מעל האקורדים וההערות</small></div><input type="checkbox" class="sw" id="oNotes" checked></div>
   <div class="opt"><div>🔆 המסך לא נכבה<small>בזמן שהחוברת פתוחה</small></div><input type="checkbox" class="sw" id="oWake"></div>
   <div class="opt"><div>⛶ מסך מלא</div><button class="tb" id="oFull" style="background:var(--wine);border-color:var(--wine)">הפעלה</button></div>
@@ -165,16 +173,16 @@ const K = new URLSearchParams(location.search).get('k') || '';
 const LS = 'velvet.book.' + K;
 function toast(t){ const el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role', 'status'); el.textContent = t; document.body.appendChild(el); setTimeout(() => el.remove(), 2400); }
 /* ---- הגדרות שנשמרות במכשיר ---- */
-const P = Object.assign({z:1, blind:false, night:false, noch:false, notes:true, wake:false, spd:3, tp:{}}, (() => { try{ return JSON.parse(localStorage.getItem('velvet.book.prefs') || '{}'); }catch(e){ return {}; } })());
+const P = Object.assign({z:1, blind:false, night:false, noch:false, chonly:false, notes:true, wake:false, spd:3, tp:{}}, (() => { try{ return JSON.parse(localStorage.getItem('velvet.book.prefs') || '{}'); }catch(e){ return {}; } })());
 const savePrefs = () => { try{ localStorage.setItem('velvet.book.prefs', JSON.stringify(P)); }catch(e){} };
 const baseZ = () => (innerWidth < 600 ? 1.15 : 1.25);
 function applyPrefs(){
   const b = document.body;
-  b.classList.toggle('blind', P.blind); b.classList.toggle('night', P.night); b.classList.toggle('nochords', P.noch); b.classList.toggle('nonotes', !P.notes);
+  b.classList.toggle('blind', P.blind); b.classList.toggle('night', P.night); b.classList.toggle('nochords', P.noch); b.classList.toggle('chonly', P.chonly); b.classList.toggle('nonotes', !P.notes);
   document.documentElement.style.setProperty('--zz', (baseZ() * P.z).toFixed(3));
   document.documentElement.style.setProperty('--bz', ((innerWidth < 600 ? 1.75 : 2.1) * P.z).toFixed(3));
   $('#zVal').textContent = Math.round(P.z * 100) + '%';
-  $('#bBlind').setAttribute('aria-pressed', P.blind); $('#oBlind').checked = P.blind; $('#oNight').checked = P.night; $('#oNoCh').checked = P.noch; $('#oNotes').checked = P.notes; $('#oWake').checked = P.wake;
+  $('#bBlind').setAttribute('aria-pressed', P.blind); $('#oBlind').checked = P.blind; $('#oNight').checked = P.night; $('#oNoCh').checked = P.noch; $('#oChOnly').checked = P.chonly; $('#oNotes').checked = P.notes; $('#oWake').checked = P.wake;
   $('#dSpd').textContent = P.spd;
   wake(P.wake || SC.on);
 }
@@ -352,7 +360,8 @@ $('#toc').onclick = e => { const b = e.target.closest('[data-go]'); if(b) go(+b.
 $('#bBlind').onclick = () => { const c = curSong(), rel = c ? (scrollY - c.offsetTop) / Math.max(1, c.offsetHeight) : 0; P.blind = !P.blind; savePrefs(); applyPrefs(); if(c) scrollTo(0, c.offsetTop + rel * c.offsetHeight); toast(P.blind ? 'אותיות גדולות במיוחד' : 'תצוגה רגילה'); };
 $('#oBlind').onchange = e => { P.blind = e.target.checked; savePrefs(); applyPrefs(); };
 $('#oNight').onchange = e => { P.night = e.target.checked; savePrefs(); applyPrefs(); };
-$('#oNoCh').onchange = e => { P.noch = e.target.checked; savePrefs(); applyPrefs(); };
+$('#oNoCh').onchange = e => { P.noch = e.target.checked; if(P.noch) P.chonly = false; savePrefs(); applyPrefs(); };
+$('#oChOnly').onchange = e => { P.chonly = e.target.checked; if(P.chonly) P.noch = false; savePrefs(); applyPrefs(); };
 $('#oNotes').onchange = e => { P.notes = e.target.checked; savePrefs(); applyPrefs(); };
 $('#oWake').onchange = e => { P.wake = e.target.checked; savePrefs(); applyPrefs(); if(P.wake && !navigator.wakeLock) toast('המכשיר הזה לא תומך בזה. אפשר לכבות נעילת מסך בהגדרות.'); };
 $('#zMinus').onclick = () => { P.z = Math.max(.7, Math.round((P.z - .1) * 10) / 10); savePrefs(); applyPrefs(); };
