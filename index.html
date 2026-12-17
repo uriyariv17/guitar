@@ -599,6 +599,13 @@ body.synk #v-youth .sk-who h2{ font-size:clamp(1.7rem, 4vw, 2.4rem); line-height
 .song-list .rec-row{ flex-direction:column; overflow:visible; }
 .song-list .rec-b{ max-width:none; padding:4px 10px; }
 .song-list .rec-row{ gap:4px; }
+.bk-pubb{ border-color:#7a1f3d; color:#7a1f3d; font-weight:800; }
+.bk-pubb:hover{ background:#7a1f3d; color:#fff; }
+.bk-publink{ display:grid; gap:6px; border:1px solid color-mix(in srgb, #7a1f3d 35%, var(--line)); background:color-mix(in srgb, #7a1f3d 6%, var(--surface)); border-radius:12px; padding:10px 12px; }
+.bk-pl-row{ display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+.bk-pl-row input{ flex:1 1 220px; min-width:0; font-size:.85rem; }
+.linkish{ border:0; background:none; color:var(--blue); text-decoration:underline; cursor:pointer; font:inherit; padding:0; }
+.bk-pubtmp{ position:fixed; left:-10000px; top:0; width:182mm; visibility:hidden; }
 .ms-cats{ display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:6px; }
 .ms-cat{ display:flex; align-items:center; gap:8px; padding:8px 10px; border:1px solid var(--line); border-radius:12px; cursor:pointer; }
 .ms-cat:has(input:checked){ border-color:var(--blue); background:color-mix(in srgb, var(--blue) 8%, var(--surface)); }
@@ -5722,6 +5729,15 @@ function serverHandle(req, store, teacherPassword){
     const blob = DriveApp.getFileById(fid).getBlob();
     return {name:meta.name, mime:meta.mime, data:Utilities.base64Encode(blob.getBytes())};
   }
+  /* חוברת VELVET שפורסמה בקישור קבוע */
+  const bookRead = d => { if(d.fileId && typeof DriveApp !== 'undefined') return DriveApp.getFileById(d.fileId).getBlob().getDataAsString('UTF-8'); return d.payload || ''; };
+  if(a === 'publicBook'){
+    const k = String(req.k || ''); if(!k) throw new Error('הקישור לא תקין.');
+    const raw = store.all('Band').find(x => String(x.kind) === 'pubbook' && nBand(x).data.key === k);
+    if(!raw) throw new Error('החוברת לא נמצאה. ייתכן שהקישור הוחלף בקישור חדש.');
+    const txt = bookRead(nBand(raw).data); if(!txt) throw new Error('החוברת עוד לא פורסמה.');
+    return {book:JSON.parse(txt)};
+  }
   if(a === 'publicLanding'){ const it = landingItem(); return {data:it ? nContent(it).data : null}; }
   if(a === 'landingAuthCheck'){ const who = landingAuth(); if(!who) throw new Error('הסיסמה או הקוד לא נכונים.'); return {who}; }
   if(a === 'landingSave'){
@@ -5932,7 +5948,8 @@ function serverHandle(req, store, teacherPassword){
     const pin = String(req.pin || '').trim();
     const me = pin ? store.all('Members').map(nMember).find(m => m.pin === pin) : null;
     if(!me) throw new Error('הקוד לא נמצא. בדקו אותו מול מי שמנהל את הלהקה.');
-    const visible = it => !(it.kind === 'note' && it.data.visibility !== 'all' && it.authorId !== me.id && !(it.data.visibility === 'to' && (it.data.to || []).indexOf(me.id) >= 0)) && !(it.kind === 'ptask' && it.authorId !== me.id) && !(it.kind === 'bsong' && it.data.hidden);
+    const visible = it => { if(it.kind === 'pubbook' && it.data && it.data.payload){ it.data = Object.assign({}, it.data); delete it.data.payload; } return vis0(it); };
+    const vis0 = it => !(it.kind === 'note' && it.data.visibility !== 'all' && it.authorId !== me.id && !(it.data.visibility === 'to' && (it.data.to || []).indexOf(me.id) >= 0)) && !(it.kind === 'ptask' && it.authorId !== me.id) && !(it.kind === 'bsong' && it.data.hidden);
     if(a === 'bandLogin'){
       return {member:{id:me.id, name:me.name, role:me.role}, members:store.all('Members').map(nMember).map(m => ({id:m.id, name:m.name, role:m.role})), items:store.all('Band').map(nBand).filter(visible)};
     }
@@ -5959,6 +5976,27 @@ function serverHandle(req, store, teacherPassword){
         if(it.kind === 'bsong') syncBandSong(id, it.data || {});
       });
       return {items:out};
+    }
+    if(a === 'bandPublishBook'){
+      const html = String(req.html || ''), css = String(req.css || ''), title = String(req.title || 'VELVET').slice(0, 120), count = num(req.count);
+      if(!html) throw new Error('אין מה לפרסם.');
+      const payload = JSON.stringify({title, html, css, at:now(), by:me.name, count});
+      if(payload.length > 9000000) throw new Error('החוברת גדולה מדי לפרסום.');
+      let raw = store.all('Band').find(x => String(x.kind) === 'pubbook');
+      const old = raw ? nBand(raw).data : {};
+      const key = old.key && !req.newKey ? old.key : (newId() + Math.random().toString(36).slice(2, 8)).replace(/[^a-z0-9]/gi, '').slice(-14);
+      const d = {key, at:now(), title, count, by:me.name};
+      if(typeof DriveApp !== 'undefined'){
+        let f = null; try{ if(old.fileId) f = DriveApp.getFileById(old.fileId); }catch(err){ f = null; }
+        if(f) f.setContent(payload);
+        else { let folder = DriveApp.getRootFolder(); const it = folder.getFoldersByName('פריטה - חוברות'); folder = it.hasNext() ? it.next() : folder.createFolder('פריטה - חוברות'); f = folder.createFile('VELVET - חוברת בקישור.json', payload, 'application/json'); }
+        d.fileId = f.getId();
+      } else d.payload = payload;
+      if(raw){ raw = store.all('Band').find(x => String(x.kind) === 'pubbook'); raw.data = JSON.stringify(d); raw.updatedAt = now(); store.update('Band', raw); }
+      else { raw = {id:newId(), kind:'pubbook', data:JSON.stringify(d), authorId:me.id, updatedAt:now()}; store.insert('Band', raw); }
+      if(typeof bookCachePut_ === 'function'){ try{ if(old.key && old.key !== key) bookCacheDrop_(old.key); bookCachePut_(key, payload); }catch(err){} }
+      const out = nBand(raw); out.data = Object.assign({}, out.data); delete out.data.payload;
+      return {item:out};
     }
     if(a === 'bandUploadImage') return tabImageUpload();
     if(a === 'bandDelete'){
@@ -9034,6 +9072,8 @@ function openBooklet(){
       if(b.dataset.bk === 'src'){ dl._src = b.dataset.v; $$('#dlg-book [data-bk=src]').forEach(x => x.setAttribute('aria-pressed', x === b)); bkPickRender(); bkSum(); }
       if(b.dataset.bk === 'all' || b.dataset.bk === 'none'){ $$('#bk-pick input').forEach(x => { x.checked = b.dataset.bk === 'all'; }); bkSum(); }
       if(b.dataset.bk === 'close') dl.close();
+      if(b.dataset.bk === 'pub' || b.dataset.bk === 'newkey'){ const o = {who:bkWho($('#bk-who').value), src:dl._src, lyr:$('#bk-lyr').checked, cover:$('#bk-cover').checked, page:false, fit:false}; o.ids = $$('#bk-pick input:checked').map(x => x.value); if(!o.ids.length){ $('#bk-sum').textContent = 'לא נבחרו שירים.'; return; } if(b.dataset.bk === 'newkey' && !confirm('ליצור קישור חדש? הקישור הקודם יפסיק לעבוד, וצריך יהיה לשלוח לנגנים את החדש.')) return; bkPublish(o, b, b.dataset.bk === 'newkey'); return; }
+      if(b.dataset.bk === 'copy'){ const u = bkPubUrl(); if(u){ (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast('הקישור הועתק'), () => prompt('העתיקו את הקישור:', u)); } return; }
       if(b.dataset.bk === 'go'){ const o = {who:bkWho($('#bk-who').value), src:dl._src, lyr:$('#bk-lyr').checked, cover:$('#bk-cover').checked, page:$('#bk-page').checked || $('#bk-fit').checked, fit:$('#bk-fit').checked}; o.ids = $$('#bk-pick input:checked').map(x => x.value); if(!o.ids.length){ $('#bk-sum').textContent = 'לא נבחרו שירים.'; return; } dl.close(); bkPrint(o); } });
     dl.addEventListener('change', bkSum); }
   const me = B.member, myT = arRoleType(me.role);
@@ -9046,7 +9086,8 @@ function openBooklet(){
       <div class="bk-pick" id="bk-pick"></div></div>
     <div class="ar-fieldset"><label class="check"><input type="checkbox" id="bk-lyr" checked> מילים ואקורדים בכל חלק</label><label class="check"><input type="checkbox" id="bk-cover" checked> עמוד שער עם תוכן העניינים</label><label class="check"><input type="checkbox" id="bk-page" checked> כל שיר מתחיל בעמוד חדש</label><label class="check"><input type="checkbox" id="bk-fit"> כל שיר נכנס בדף אחד <small class="muted">(שיר ארוך יתחלק לשני טורים, ואם צריך גם יוקטן)</small></label></div>
     <p class="muted" id="bk-sum" style="margin:0"></p>
-    <div class="row"><button type="button" class="btn primary" data-bk="go">יצירת החוברת</button><button type="button" class="btn ghost" data-bk="close">ביטול</button></div></div>`;
+    <div class="row"><button type="button" class="btn primary" data-bk="go">🖨 יצירת PDF</button><button type="button" class="btn bk-pubb" data-bk="pub">📢 ${bkPubItem() ? 'עדכון החוברת שבקישור' : 'פרסום כקישור לנגנים'}</button><button type="button" class="btn ghost" data-bk="close">ביטול</button></div>
+    <div id="bk-publink">${bkPubLinkHTML()}</div></div>`;
   bkPickRender(); bkSum(); dl.showModal();
 }
 function bkPickRender(){
@@ -9065,9 +9106,11 @@ function sheetDirOf(text, dir){
   return he && la <= he * 3 ? 'rtl' : 'ltr';
 }
 /* הערות לחוברת: כלליות (לכל הלהקה) בכל חוברת, אישיות רק בחוברת של מי שהן מיועדות לו */
+let BK_PUB = false;
 function bkNotesFor(songId, who){
   return bOf('note').filter(n => n.data.songId === songId).filter(n => {
     const v = n.data.visibility;
+    if(BK_PUB) return v === 'all';
     if(v === 'all') return true;
     if(who.g) return false;
     if(v === 'to'){ const to = n.data.to || []; if(who.m) return to.includes(who.m); if(who.t) return to.some(id => { const m = B.members.find(x => x.id === id); return m && arRoleType(m.role) === who.t; }); return false; }
@@ -9244,6 +9287,7 @@ function bkPrint(o){
     ${who.g ? '' : `<div class="bk-legend"><b>מקרא:</b> <span class="bk-badge st-on">מנגן</span> לאורך כל החלק · <span class="bk-badge st-in">נכנס באמצע</span> · <span class="bk-badge st-out">עוצר באמצע</span> · <span class="bk-badge st-off">לא מנגנים</span> · ${AR_CUE.slice(0, 5).map(c => `<span class="ar-cue c-${c.t}"><b>${c.sym} ${c.label}</b></span>`).join(' ')}</div>`}</section>`;
   list.forEach((s, i) => { h += bkSongHTML(s, i + 1, who, Object.assign({}, o, {page:o.page && (i > 0 || o.cover)})); });
   h += '</div>';
+  if(o.build) return {h, list, label};
   let area = $('#print-area'); if(!area){ area = document.createElement('div'); area.id = 'print-area'; document.body.appendChild(area); }
   area.innerHTML = h;
   bkApplyNotes(area, who);
@@ -9252,6 +9296,46 @@ function bkPrint(o){
   const done = () => { area.innerHTML = ''; document.title = oldTitle; window.removeEventListener('afterprint', done); };
   window.addEventListener('afterprint', done);
   setTimeout(() => window.print(), 80);
+}
+
+/* ===== 📢 חוברת בקישור קבוע לנגנים (book.html?k=…): מפרסמים, ובכל עדכון הקישור נשאר אותו קישור ===== */
+const bkPubItem = () => (B.items || []).find(i => i.kind === 'pubbook') || null;
+const bkPubBase = () => location.origin + location.pathname.replace(/[^/]*$/, '');
+const bkPubUrl = () => { const it = bkPubItem(); return it && it.data.key ? bkPubBase() + 'book.html?k=' + encodeURIComponent(it.data.key) : ''; };
+function bkPubLinkHTML(){
+  const it = bkPubItem(), u = bkPubUrl(); if(!it || !u) return '';
+  const when = it.data.at ? new Date(it.data.at).toLocaleString('he-IL', {day:'numeric', month:'numeric', hour:'2-digit', minute:'2-digit'}) : '';
+  const wa = 'https://wa.me/?text=' + encodeURIComponent('🎸 חוברת השירים של VELVET (מתעדכנת לבד):\n' + u);
+  return `<div class="bk-publink"><b>🔗 הקישור הקבוע לחוברת</b><div class="bk-pl-row"><input readonly value="${esc(u)}" dir="ltr" onclick="this.select()" aria-label="הקישור לחוברת"><button type="button" class="btn small" data-bk="copy">העתקה</button><a class="btn small" href="${esc(wa)}" target="_blank" rel="noopener">וואטסאפ</a><a class="btn small ghost" href="${esc(u)}" target="_blank" rel="noopener">פתיחה</a></div>
+    <small class="muted">עודכן לאחרונה ${esc(when)}${it.data.by ? ' על ידי ' + esc(it.data.by) : ''} · ${it.data.count || 0} שירים. כל פרסום מעדכן את אותו קישור, כך שלא צריך לשלוח אותו שוב. <button type="button" class="linkish" data-bk="newkey">החלפת הקישור</button></small></div>`;
+}
+/* ה־CSS של החוברת, כדי שהדף הציבורי ייראה בדיוק כמו ה־PDF */
+function bkCollectCSS(){
+  const want = /(\.bk\b|\.bk-|#print-area|\.sheet\b|\.ln\b|\.ch\b|\.nmk|\.blk\b|\.il\b|\.inl\b|\.ybk)/, skip = /body\s*>|html,\s*body|\.ar-print|bk-measure|^#print-area$/;
+  let out = '', root = '';
+  const walk = (rules, inPrint) => { for(const r of rules){
+    if(r.type === 1){ const s = r.selectorText || ''; if(s === ':root' && !root) root = r.cssText + '\n'; else if(want.test(s) && !skip.test(s.trim())) out += r.cssText.replace(/#print-area/g, '#bk-root') + '\n'; }
+    else if(r.type === 4){ if(/print/.test(r.media.mediaText)) walk(r.cssRules, true); }
+  } };
+  for(const ss of document.styleSheets){ try{ walk(ss.cssRules, false); }catch(e){} }
+  return root + out;
+}
+async function bkPublish(o, btn, newKey){
+  const old = btn.textContent; btn.disabled = true; btn.textContent = 'מפרסם…';
+  try{
+    BK_PUB = true; let r;
+    try{ r = bkPrint(Object.assign({}, o, {build:true})); } finally { BK_PUB = false; }
+    const box = document.createElement('div'); box.className = 'bk-pubtmp'; box.innerHTML = r.h; document.body.appendChild(box);
+    BK_PUB = true; try{ bkApplyNotes(box, o.who); } finally { BK_PUB = false; }
+    const html = box.innerHTML; box.remove();
+    const title = o.who.g ? 'VELVET · חוברת שירים' : 'VELVET · חוברת ' + r.label;
+    const res = await api('bandPublishBook', {pin:B.pin, html, css:bkCollectCSS(), title, count:r.list.length, newKey:!!newKey});
+    if(res.item){ B.items = B.items.filter(i => i.kind !== 'pubbook').concat([res.item]); bCacheSave && bCacheSave(); }
+    const pl = $('#bk-publink'); if(pl) pl.innerHTML = bkPubLinkHTML();
+    btn.textContent = '📢 עדכון החוברת שבקישור';
+    toast(newKey ? 'נוצר קישור חדש. שלחו אותו לנגנים.' : 'החוברת פורסמה. הנגנים יראו את העדכון באותו קישור.');
+  }catch(e){ btn.textContent = old; toast(e.message || 'הפרסום נכשל'); }
+  btn.disabled = false;
 }
 
 /* ===== חוברת שירים לסינקופה (הדפסה / שמירה כ־PDF): אותן אפשרויות כמו ב־VELVET ===== */
