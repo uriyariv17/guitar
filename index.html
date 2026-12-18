@@ -4450,13 +4450,16 @@ function progSelected(){
   if(i < 0 || j < 0) return [];
   return all.slice(Math.min(i, j), Math.max(i, j) + 1);
 }
-function progCtx(){
+function progCtx(el){
   const c = psContext(); if(!c || !c.sheet) return null;
-  const k0 = detectKey(c.sheet, c.key); if(!k0) return null;
+  let k0 = detectKey(c.sheet, c.key); if(!k0) return null;
+  /* שינוי סולם באמצע השיר: הדרגות של הרצף נספרות לפי הסולם שבתוקף באקורד הראשון שנבחר */
+  const ln = el && el.closest('[data-l]'), at = ln ? Number(ln.dataset.l) : -1;
+  if(at >= 0) String(c.sheet).split('\n').slice(0, at + 1).forEach(l => { const k = keyChgOf(l); if(k) k0 = k; });
   return {c, k0, tonicNow:(k0.pc + (c.shift || 0) + 120) % 12};
 }
 function progFromSel(){
-  const els = progSelected(), x = progCtx(); if(!els.length || !x) return null;
+  const els = progSelected(), x = els.length ? progCtx(els[0]) : null; if(!els.length || !x) return null;
   const names = els.map(e => e.dataset.c), toks = names.map(n => progTok(n, x.tonicNow)).filter(Boolean);
   if(!toks.length) return null;
   const view = currentView;
