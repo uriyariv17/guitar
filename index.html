@@ -616,6 +616,43 @@ body.synk #v-youth .sk-who h2{ font-size:clamp(1.7rem, 4vw, 2.4rem); line-height
 .ms-rg b{ font-size:1.02rem; }
 .ms-rg:hover b{ color:var(--blue); }
 .ms-rg small{ color:var(--ink-2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+/* 🔑 שינוי סולם בתוך שיר */
+.sheet .ln.keychg{ display:flex; align-items:center; gap:8px; margin:.5em 0 .3em; color:#6d28d9; font-weight:800; font-size:.9em; white-space:nowrap; }
+.sheet .ln.keychg::before, .sheet .ln.keychg::after{ content:''; flex:1; border-top:2px dashed color-mix(in srgb, #7c3aed 45%, transparent); }
+.sheet .ln.keychg span{ background:color-mix(in srgb, #7c3aed 10%, var(--surface, #fff)); border:1px solid color-mix(in srgb, #7c3aed 40%, transparent); border-radius:999px; padding:2px 12px; }
+.sheet .ln.keychg small{ font-weight:600; opacity:.8; }
+.ve-keychg{ display:flex; align-items:center; gap:8px; margin:6px 0; }
+.ve-keychg::before, .ve-keychg::after{ content:''; flex:1; border-top:2px dashed color-mix(in srgb, #7c3aed 45%, transparent); }
+.ve-kcb{ appearance:none; border:1px solid color-mix(in srgb, #7c3aed 45%, transparent); background:color-mix(in srgb, #7c3aed 10%, var(--surface)); color:#6d28d9; border-radius:999px; padding:4px 14px; font:800 .9rem 'Assistant',Arial,sans-serif; cursor:pointer; white-space:nowrap; }
+.ve-kcb:hover{ background:#7c3aed; color:#fff; }
+.ve-qkey{ border-color:color-mix(in srgb, #7c3aed 45%, var(--line)) !important; color:#6d28d9 !important; }
+.kc-dlg[open]{ display:grid; gap:8px; max-width:520px; }
+.kc-grid{ display:grid; grid-template-columns:repeat(6, 1fr); gap:5px; }
+.kc-b{ appearance:none; border:1px solid var(--line); background:var(--surface); border-radius:9px; padding:7px 0; font:800 .95rem 'Assistant',Arial,sans-serif; cursor:pointer; color:var(--ink); }
+.kc-b:hover{ border-color:#7c3aed; color:#6d28d9; }
+.kc-b.on{ background:#7c3aed; border-color:#7c3aed; color:#fff; }
+
+/* 📶 רמות קושי */
+.ms-view{ margin:0 0 10px; }
+.lvl{ display:inline-flex; align-items:center; gap:2px; border-radius:999px; padding:1px 8px; font:800 .78rem 'Assistant',Arial,sans-serif; color:#fff; white-space:nowrap; vertical-align:middle; }
+.lvl.sm{ font-size:.7rem; padding:0 6px; }
+.lvl1{ background:#16a34a; } .lvl2{ background:#65a30d; } .lvl3{ background:#d97706; } .lvl4{ background:#dc2626; }
+.lv-help{ margin:0 0 10px; max-width:90ch; font-size:.9rem; }
+.lv-grid{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:10px; align-items:start; }
+@media (max-width:1000px){ .lv-grid{ grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+@media (max-width:560px){ .lv-grid{ grid-template-columns:minmax(0, 1fr); } }
+.lv-col{ border:1px solid var(--line); border-radius:14px; background:var(--surface); overflow:hidden; }
+.lv-col header{ display:flex; align-items:center; gap:8px; padding:10px 12px; border-bottom:1px solid var(--line); }
+.lv-col.lv1 header{ background:color-mix(in srgb, #16a34a 10%, var(--surface)); } .lv-col.lv2 header{ background:color-mix(in srgb, #65a30d 10%, var(--surface)); } .lv-col.lv3 header{ background:color-mix(in srgb, #d97706 10%, var(--surface)); } .lv-col.lv4 header{ background:color-mix(in srgb, #dc2626 10%, var(--surface)); }
+.lv-col header small{ margin-inline-start:auto; }
+.lv-list{ display:grid; gap:5px; padding:8px; max-height:70vh; overflow:auto; }
+.lv-song{ display:flex; align-items:center; gap:4px; border:1px solid var(--line); border-radius:10px; padding-inline-end:6px; background:var(--surface); }
+.lv-song:hover{ border-color:var(--blue); }
+.lv-go{ appearance:none; flex:1; min-width:0; display:grid; gap:2px; text-align:start; border:0; background:none; padding:7px 10px; cursor:pointer; font:inherit; color:var(--ink); }
+.lv-go:hover b{ color:var(--blue); }
+.lv-go small{ color:var(--ink-2); font-size:.78rem; display:flex; flex-wrap:wrap; gap:4px; align-items:center; }
+.lv-key{ border:1px solid var(--line); border-radius:6px; padding:0 5px; font-weight:800; color:var(--ink); }
 .ms-cats{ display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:6px; }
 .ms-cat{ display:flex; align-items:center; gap:8px; padding:8px 10px; border:1px solid var(--line); border-radius:12px; cursor:pointer; }
 .ms-cat:has(input:checked){ border-color:var(--blue); background:color-mix(in srgb, var(--blue) 8%, var(--surface)); }
@@ -2123,7 +2160,7 @@ body.prog-sel-on .sheet .ch[data-c]{ cursor:crosshair; outline:1px dashed #8b5cf
 .nmk.nmk-edge .nmk-l:dir(rtl){ transform:translateX(calc(-100% + .6em)); align-items:flex-end; }
 
 /* חוברת "רק אקורדים": שורות המילים נעלמות, האקורדים נשארים */
-.bk.chonly .sheet .ln:not(.chords):not(.sec):not(.inl):not(.links):not(.sh-tab){ display:none !important; }
+.bk.chonly .sheet .ln:not(.chords):not(.sec):not(.inl):not(.links):not(.sh-tab):not(.keychg){ display:none !important; }
 .bk.chonly .sheet .ln.inl .il > span{ display:none !important; }
 .bk.chonly .sheet .ln.inl .il .ch.noch{ display:none !important; }
 .bk.chonly .sheet .ln.inl{ gap:0 .9em; }
@@ -4505,8 +4542,8 @@ function degFindSet(key, sid){
   const ctx = {pc:(k0.pc + (k0.minor ? 3 : 0)) % 12, minor:false}; ctx.tl = String(spellForKey(k0, 0)[ctx.pc] || '')[0] || '';
   const keep = DEG.ctx, names = new Set();
   try{
-    DEG.ctx = ctx;
-    sheetChordNames(sg.sheet).forEach(name => {
+    sheetChordsCtx(sg.sheet, ctx).forEach(({name, ctx:cx}) => {
+      DEG.ctx = cx;
       const c = parseChord(name); if(!c || NOTE_IDX[c.root] == null) return; const r = degOf(c.root); if(!r) return;
       const q = progQ(c.suf), label = DGL.full ? degLabel(name).t : degTxt(r) + q;
       if((ctx.minor ? 'n:' : 'j:') + label === key){ names.add(name); DGF.label = label; }
@@ -4543,6 +4580,22 @@ function progOpenSong(sg){
 
 /* ===== מאגר הדרגות: כל הדרגות שמופיעות בשירים (מורה, פסנתר, VELVET), כל אחת פעם אחת ===== */
 const DGL = {full:false, q:'', src:{t:true, p:true, v:true}, open:null, showHidden:false};
+/* ===== שינוי סולם באמצע שיר: שורה בצורה {key: Em} – מכאן והלאה הדרגות נספרות לפי הסולם החדש ===== */
+const KEYCHG_RE = /^\s*\{\s*(?:key|סולם)\s*:\s*([A-G][#b]?)(m(?!aj))?\s*\}\s*$/i;
+function keyChgOf(line){ const m = KEYCHG_RE.exec(String(line || '')); if(!m) return null; const r = m[1][0].toUpperCase() + m[1].slice(1); return NOTE_IDX[r] == null ? null : {pc:NOTE_IDX[r], minor:!!m[2], name:r + (m[2] ? 'm' : '')}; }
+const keyChgLine = k => `{key: ${k.name || ''}}`;
+function degCtxOfKey(k){ const c = {pc:(k.pc + (k.minor ? 3 : 0)) % 12, minor:false}; c.tl = String(spellForKey(k, 0)[c.pc] || '')[0] || ''; return c; }
+/* האקורדים של שיר, כל אחד עם ההקשר (הסולם) שבו הוא מופיע */
+function sheetChordsCtx(text, ctx0){
+  const out = []; let ctx = ctx0;
+  String(text || '').split('\n').forEach(raw => {
+    const kc = keyChgOf(raw); if(kc){ ctx = degCtxOfKey(kc); return; }
+    const line = raw.replace(/\{\{[^{}]*\}\}/g, ' ').replace(/https?:\/\/\S+/g, ' ');
+    const inl = [...line.matchAll(/\[([^\]\s]{1,14})\]/g)].map(m => m[1]).filter(parseChord);
+    (inl.length ? inl : (isChordLine(line) ? line.trim().split(/\s+/).filter(t => parseChord(t) && !NOISE_RE.test(t)) : [])).forEach(t => out.push({name:t, ctx}));
+  });
+  return out;
+}
 function sheetChordNames(text){
   const out = [];
   String(text || '').split('\n').forEach(raw => {
@@ -4568,8 +4621,8 @@ function degScan(){
       const k0 = detectKey(sg.sheet, sg.key); if(!k0) return;
       const ctx = {pc:(k0.pc + (k0.minor ? 3 : 0)) % 12, minor:false};
       ctx.tl = String(spellForKey(k0, 0)[ctx.pc] || '')[0] || '';
-      DEG.ctx = ctx;
-      sheetChordNames(sg.sheet).forEach(name => {
+      sheetChordsCtx(sg.sheet, ctx).forEach(({name, ctx}) => {
+        DEG.ctx = ctx;
         const c = parseChord(name); if(!c || NOTE_IDX[c.root] == null) return;
         const r = degOf(c.root); if(!r) return;
         const q = progQ(c.suf), full = DGL.full;
@@ -5236,10 +5289,12 @@ function flowData(){
   const nodes = new Map(), edges = new Map(); let used = 0;
   songs.forEach(sg => {
     const k0 = detectKey(sg.sheet, sg.key); if(!k0) return;
-    const ctx = earCtxOf(k0), seq = sheetChordSeq(sg.sheet), keep = DEG.ctx; let prev = null, any = false;
+    const ctx0 = earCtxOf(k0), seq = sheetChordSeq(sg.sheet), keep = DEG.ctx; let prev = null, any = false, ctx = ctx0;
+    const kcs = String(sg.sheet || '').split('\n').map((l, i) => [i, keyChgOf(l)]).filter(x => x[1]);
     try{
       DEG.ctx = ctx;
       seq.forEach(c => {
+        const kc = kcs.filter(x => x[0] < c.li).pop(); ctx = kc ? degCtxOfKey(kc[1]) : ctx0; DEG.ctx = ctx;
         const p = parseChord(c.name), r = p && NOTE_IDX[p.root] != null && degOf(p.root); if(!r){ prev = null; return; }
         const q = progQ(p.suf), iv = (NOTE_IDX[p.root] - ctx.pc + 12) % 12, base = degTxt(r) + q;
         const label = FLOW.full ? degLabel(c.name).t : base, id = FLOW.full ? label : iv + ':' + q;
@@ -7911,7 +7966,7 @@ document.addEventListener('click', e => {
 var VE_NOTE_RE = /^\s*\((?!\s*[A-G][#b]?[^)]{0,8}\)\s*$)[^()]{1,120}\)\s*$/;
 function renderSheetHTML(text, n, manualKey){
   text = normSpaces(text || '');
-  const key0 = detectKey(text, manualKey), used = [], sp = spellForKey(key0, n);
+  const key0 = detectKey(text, manualKey), used = []; let sp = spellForKey(key0, n);
   DEG.ctx = DEG.on && key0 ? {pc:(key0.pc + (n || 0) + (key0.minor && DEG.rel ? 3 : 0) + 120) % 12, minor:key0.minor && !DEG.rel} : null;
   if(DEG.ctx) DEG.ctx.tl = String(sp[DEG.ctx.pc] || '')[0] || '';
   const use = name => { const p = parseChord(name); const k = p ? p.root + p.suf + (p.bass ? '/' + p.bass : '') : name; if(!used.includes(k)) used.push(k); };
@@ -7955,7 +8010,16 @@ function renderSheetHTML(text, n, manualKey){
     if(!sec && VE_NOTE_RE.test(line)) return `<div class="ln cm" data-l="${li}"><span class="cm-in">${wl(esc(line.trim().slice(1, -1)))}</span></div>`;
     return `<div class="ln${sec ? ' sec' : ''}" data-l="${li}">${wl(esc(line.trim() && sec ? line.trim().replace(/^\[|\]$/g, '') : line))}</div>`;
   };
-  const rows = String(text || '').replace(/\r/g, '').split('\n').map((rawLine, li) => rowHTML(rawLine, li));
+  const rows = String(text || '').replace(/\r/g, '').split('\n').map((rawLine, li) => {
+    const kc = keyChgOf(rawLine);
+    if(kc){
+      const spk = spellForKey(kc, n), shown = spk[(kc.pc + (n || 0) + 120) % 12] + (kc.minor ? 'm' : '');
+      sp = spk;
+      if(DEG.on){ DEG.ctx = {pc:(kc.pc + (n || 0) + (kc.minor && DEG.rel ? 3 : 0) + 120) % 12, minor:kc.minor && !DEG.rel}; DEG.ctx.tl = String(sp[DEG.ctx.pc] || '')[0] || ''; }
+      return `<div class="ln keychg" data-l="${li}"><span>🔑 מכאן הסולם: <b dir="ltr">${esc(shown)}</b> <small>(${kc.minor ? 'מינור' : 'מז׳ור'})</small></span></div>`;
+    }
+    return rowHTML(rawLine, li);
+  });
   const EMPTY = '<div class="ln">&nbsp;</div>';
   let blocksHtml = '', cur = [];
   const flushB = () => { if(cur.length){ blocksHtml += `<div class="blk">${cur.join('')}</div>`; cur = []; } };
@@ -11361,7 +11425,7 @@ function inlineEditorHTML(head){
       </div>`}
       <div class="ied-row2 ve-tools" id="ve-tools">
         ${INL.live ? `<span class="muted ied-st" id="ied-state">✓ הכול נשמר אוטומטית</span><span class="ied-sp"></span>` : ''}
-        <span class="ve-qsec" title="קטע חדש מעל השורה שבה הסמן (או בסוף השיר)"><span class="muted ied-lb">קטע:</span>${(dir === 'rtl' ? VE_QSEC_HE : VE_QSEC_EN).map(n => `<button type="button" class="ve-qs" data-qsec="${esc(n)}">${esc(n)}</button>`).join('')}<button type="button" class="ve-qs more" data-vt="sec" title="שם אחר">…</button></span>
+        <span class="ve-qsec" title="קטע חדש מעל השורה שבה הסמן (או בסוף השיר)"><span class="muted ied-lb">קטע:</span>${(dir === 'rtl' ? VE_QSEC_HE : VE_QSEC_EN).map(n => `<button type="button" class="ve-qs" data-qsec="${esc(n)}">${esc(n)}</button>`).join('')}<button type="button" class="ve-qs more" data-vt="sec" title="שם אחר">…</button><button type="button" class="ve-qs ve-qkey" data-qkey="1" title="מהשורה שבה הסמן והלאה, הדרגות נספרות לפי סולם אחר">🔑 שינוי סולם</button></span>
         <span class="muted ied-lb">הוספה:</span>
         <button type="button" class="btn small" data-vt="txt">${INL.live ? '+ הוראה (x2, עצירה)' : '+ הערה'}</button>
         <button type="button" class="btn small" data-vt="link">+ הקלטה</button>
@@ -12229,7 +12293,7 @@ const majName = pc => ['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B'][pc]
 const SONG_CATS = [
   {k:'guitar', ic:'🎸', l:'גיטרה'}, {k:'piano', ic:'🎹', l:'פסנתר'}, {k:'velvet', ic:'V', l:'VELVET', cls:'v'}, {k:'synk', ic:'🎤', l:'סינקופה'}, {k:'allStu', ic:'👥', l:'כל התלמידים'},
 ];
-const MS = {q:'', f:'', sel:null};
+const MS = {q:'', f:'', sel:null, view:(() => { try{ return localStorage.getItem('pritah.msView') || ''; }catch(e){ return ''; } })()};
 function msTonic(d){
   if(d.tonic != null && d.tonic !== '' && !isNaN(d.tonic)) return {pc:Number(d.tonic), mode:d.mode === 'min' ? 'min' : 'maj'};
   const k = parseChord(String(d.key || '').trim()); if(k && NOTE_IDX[k.root] != null) return {pc:NOTE_IDX[k.root], mode:/^m(?!aj)/.test(k.suf) ? 'min' : 'maj'};
@@ -12267,6 +12331,51 @@ function songTouchedAt(it){ const d = it.data || (LIB.items.find(i => i.id === i
 function recentSongs(list, n){ return list.map(i => { const a = songAddedAt(i), u = songTouchedAt(i); return [i, Math.max(a, u), u > a + 6e4 ? 'u' : 'a']; }).filter(x => x[1]).sort((a, b) => b[1] - a[1]).slice(0, n || 5); }
 const agoTxt = t => { const d = Math.floor((new Date().setHours(0, 0, 0, 0) - new Date(t).setHours(0, 0, 0, 0)) / 864e5); return d <= 0 ? 'היום' : d === 1 ? 'אתמול' : d < 7 ? `לפני ${d} ימים` : new Date(t).toLocaleDateString('he-IL', {day:'numeric', month:'numeric'}); };
 function recStripHTML(rs, mk){ return rs.length ? `<div class="rec-strip"><b class="rec-h">🆕 נוספו או עודכנו לאחרונה</b><div class="rec-row">${rs.map(([it, t, k]) => mk(it, t, k)).join('')}</div></div>` : ''; }
+/* ===== 📶 רמת הקושי של שיר, לפי האקורדים ביחס לסולם =====
+   רמה 1: רק אקורדים של הסולם, בלי בס משתנה. כל אקורד "מיוחד" (שונה) מעלה רמה:
+   אקורד מחוץ לסולם, אקורד בסולם אבל בסוג אחר (E במקום Em בדו), אקורד עם בס (C/B), וגם שינוי סולם באמצע השיר.
+   0 מיוחדים = רמה 1 · 1 = רמה 2 · 2–3 = רמה 3 · 4 ומעלה = רמה 4 */
+const LVL = [null, {n:1, l:'קל', c:'#16a34a'}, {n:2, l:'קל־בינוני', c:'#65a30d'}, {n:3, l:'בינוני', c:'#d97706'}, {n:4, l:'מאתגר', c:'#dc2626'}];
+const LVL_CACHE = new Map();
+function songLevel(d){
+  const sheet = String(d.sheet || ''); if(!sheet.trim()) return null;
+  const ck = sheet.length + '|' + (d.key || '') + '|' + sheet.slice(0, 40) + sheet.slice(-40), hit = LVL_CACHE.get(ck); if(hit) return hit;
+  const k0 = detectKey(sheet, d.key); if(!k0) return null;
+  const EXP = {'1':'', '2':'m', '3':'m', '4':'', '5':'', '6':'m', '7':'dim'};
+  const special = new Map(), keep = DEG.ctx; let total = 0, mods = 0;
+  try{
+    sheetChordsCtx(sheet, degCtxOfKey(k0)).forEach(({name, ctx}) => {
+      const c = parseChord(name); if(!c || NOTE_IDX[c.root] == null) return;
+      DEG.ctx = ctx; total++;
+      const r = degOf(c.root); if(!r) return;
+      const q = progQ(c.suf), why = [];
+      if(r.out) why.push('מחוץ לסולם');
+      else if(q !== 'sus' && q !== EXP[r.d] && !(r.d === '7' && q === 'm')) why.push('סוג אחר');
+      if(c.bass && c.bass !== c.root) why.push('בס');
+      if(why.length){ const key = c.root + q + (c.bass ? '/' + c.bass : ''); if(!special.has(key)) special.set(key, {name:c.root + c.suf + (c.bass ? '/' + c.bass : ''), why}); }
+    });
+    mods = sheet.split('\n').filter(l => keyChgOf(l)).length;
+  } finally { DEG.ctx = keep; }
+  if(!total) return null;
+  const sc = special.size + mods, n = sc === 0 ? 1 : sc === 1 ? 2 : sc <= 3 ? 3 : 4;
+  const out = {n, sc, special:[...special.entries()], mods};
+  LVL_CACHE.set(ck, out); return out;
+}
+const lvlBadge = (lv, small) => lv ? `<span class="lvl lvl${lv.n}${small ? ' sm' : ''}" title="רמה ${lv.n}: ${LVL[lv.n].l}${lv.sc ? ` · ${lv.sc} אקורדים מיוחדים` : ''}">📶 ${lv.n}</span>` : '';
+function lvlWhy(lv){
+  if(!lv || !lv.sc) return 'רק אקורדים של הסולם';
+  const parts = lv.special.slice(0, 5).map(([k, w]) => `<span dir="ltr" title="${esc(w.why.join(', '))}">${esc(w.name)}</span>`);
+  return (lv.mods ? 'שינוי סולם · ' : '') + parts.join(' · ') + (lv.special.length > 5 ? ` ועוד ${lv.special.length - 5}` : '');
+}
+function msLevelsHTML(vis){
+  const cols = [1, 2, 3, 4].map(n => ({n, list:[]})), none = [];
+  vis.forEach(it => { const lv = songLevel(it.data); if(lv) cols[lv.n - 1].list.push([it, lv]); else none.push(it); });
+  const tl = d => { const t = msTonic(d); return t ? (t.mode === 'maj' ? majName(t.pc) : minName(t.pc)) : ''; };
+  const card = ([it, lv]) => `<div class="lv-song" data-id="${esc(it.id)}"><button type="button" class="lv-go" data-ms="go" title="פתיחת השיר"><b dir="auto">${esc(it.data.name || 'ללא שם')}</b><small>${tl(it.data) ? `<span class="lv-key" dir="ltr">${esc(tl(it.data))}</span>` : ''}${lvlWhy(lv)}</small></button><span class="ms-icons">${msIcons(it)}<button type="button" class="ms-ic" data-ms="tags" title="לאן השיר שייך ולאיזה תלמידים">🏷️</button></span></div>`;
+  return `<p class="muted lv-help">הרמה נקבעת לפי האקורדים ביחס לסולם של השיר. <b>רמה 1</b>: רק אקורדים של הסולם, בלי בס משתנה. כל אקורד מיוחד (מחוץ לסולם, בסוג אחר, או עם בס) מעלה רמה: אחד = רמה 2, שניים־שלושה = רמה 3, ארבעה ומעלה = רמה 4. שינוי סולם באמצע השיר נספר כמו אקורד מיוחד. דרך 🏷️ אפשר לשייך שיר לתלמיד.</p>
+  <div class="lv-grid">${cols.map(c => `<section class="lv-col lv${c.n}"><header><span class="lvl lvl${c.n}">📶 ${c.n}</span><b>${LVL[c.n].l}</b><small class="muted">${c.list.length}</small></header><div class="lv-list">${c.list.sort((a, b) => a[1].sc - b[1].sc || String(a[0].data.name).localeCompare(String(b[0].data.name), 'he')).map(card).join('') || '<p class="muted">אין שירים</p>'}</div></section>`).join('')}</div>
+  ${none.length ? `<div class="ms-nokey"><b>בלי אקורדים או בלי סולם ידוע (${none.length})</b><div class="ms-nk">${none.map(it => `<div class="ms-song" data-id="${esc(it.id)}"><button type="button" class="ms-go" data-ms="go">${esc(it.data.name || 'ללא שם')}</button></div>`).join('')}</div></div>` : ''}`;
+}
 function renderTeacherAll(){
   const box = $('#t-all'), all = libOf('song'), gs = genres().map(g => ({id:g.id, name:g.data.name})), gids = gs.map(g => g.id);
   if(!gs.length || all.some(i => !gids.includes(i.data.genreId || ''))) gs.push({id:'', name:gs.length ? 'ללא ז׳אנר' : 'כללי'});
@@ -12290,8 +12399,9 @@ function renderTeacherAll(){
       <div class="seg ms-f">${[['', 'הכול', all.length]].concat(SONG_CATS.filter(c => c.k !== 'allStu').map(c => [c.k, c.ic + ' ' + c.l, cnt(c.k)]), [['stu', '👤 תלמידים', cnt('stu')], ['none', 'בלי תגית', all.filter(it => !SONG_CATS.some(c => songTags(it.data)[c.k]) && !msStudents(it.id).length).length]]).map(([k, l, n]) => `<button type="button" data-ms="f" data-v="${k}" aria-pressed="${MS.f === k}">${l} <small>${n}</small></button>`).join('')}</div></div>
     ${msResHTML(vis)}
     <div class="ms-legend muted">${SONG_CATS.map(c => `<span><i class="ms-ic ${c.cls || ''}">${c.ic}</i> ${c.l}</span>`).join('')}<span><i class="ms-ic st">👤</i> תלמיד מסוים</span></div>
-    <div class="scroll-x pg-scroll ms-scroll"><table class="shape-table pg-table ms-table">${gs.map(block).join('')}</table></div>
-    ${noKey.length ? `<div class="ms-nokey"><b>בלי טוניקה ידועה (${noKey.length})</b> <span class="muted">אפשר לגרור שיר לתא בטבלה</span><div class="ms-nk">${noKey.map(chip).join('')}</div></div>` : ''}`;
+    <div class="seg ms-view" role="tablist" aria-label="תצוגה"><button type="button" data-ms="view" data-v="" aria-pressed="${!MS.view}">🎼 טבלת טוניקות</button><button type="button" data-ms="view" data-v="lvl" aria-pressed="${MS.view === 'lvl'}">📶 לפי רמת קושי</button></div>
+    ${MS.view === 'lvl' ? msLevelsHTML(vis) : `<div class="scroll-x pg-scroll ms-scroll"><table class="shape-table pg-table ms-table">${gs.map(block).join('')}</table></div>`}
+    ${noKey.length && MS.view !== 'lvl' ? `<div class="ms-nokey"><b>בלי טוניקה ידועה (${noKey.length})</b> <span class="muted">אפשר לגרור שיר לתא בטבלה</span><div class="ms-nk">${noKey.map(chip).join('')}</div></div>` : ''}`;
 }
 /* תוצאות החיפוש: רשימה מיד מתחת לשורת החיפוש, לחיצה פותחת את השיר */
 function msResHTML(vis){
@@ -12302,7 +12412,7 @@ function msResHTML(vis){
   const list = vis.slice().sort((a, b) => rank(a) - rank(b) || String(a.data.name).localeCompare(String(b.data.name), 'he'));
   return `<div class="ms-res" role="list" aria-label="תוצאות החיפוש">
     <div class="ms-res-h"><b>${list.length ? `נמצאו ${list.length} שירים` : 'לא נמצא שיר'}</b>${list.length ? '<span class="muted">Enter פותח את הראשון</span>' : ''}</div>
-    ${list.slice(0, 30).map((it, i) => `<div class="ms-ri${i === 0 ? ' first' : ''}" role="listitem" data-id="${esc(it.id)}"><button type="button" class="ms-rg" data-ms="go"><b dir="auto">${esc(it.data.name || 'ללא שם')}</b><small>${[it.data.artist ? `<span dir="auto">${esc(it.data.artist)}</span>` : '', tl(it.data) ? `<span dir="ltr">${esc(tl(it.data))}</span>` : '', esc(gname(it.data.genreId))].filter(Boolean).join(' · ')}${it.data.sheet ? '' : ' · <i>בלי אקורדים</i>'}</small></button><span class="ms-icons">${msIcons(it)}<button type="button" class="ms-ic" data-ms="tags" title="לאן השיר שייך">🏷️</button></span></div>`).join('')}
+    ${list.slice(0, 30).map((it, i) => `<div class="ms-ri${i === 0 ? ' first' : ''}" role="listitem" data-id="${esc(it.id)}"><button type="button" class="ms-rg" data-ms="go"><b dir="auto">${esc(it.data.name || 'ללא שם')} ${lvlBadge(songLevel(it.data), true)}</b><small>${[it.data.artist ? `<span dir="auto">${esc(it.data.artist)}</span>` : '', tl(it.data) ? `<span dir="ltr">${esc(tl(it.data))}</span>` : '', esc(gname(it.data.genreId))].filter(Boolean).join(' · ')}${it.data.sheet ? '' : ' · <i>בלי אקורדים</i>'}</small></button><span class="ms-icons">${msIcons(it)}<button type="button" class="ms-ic" data-ms="tags" title="לאן השיר שייך">🏷️</button></span></div>`).join('')}
     ${list.length > 30 ? `<p class="muted" style="margin:4px 0 0">ועוד ${list.length - 30}. אפשר לדייק את החיפוש.</p>` : ''}
     ${list.length ? '' : `<button type="button" class="btn small primary" data-ms="newq">+ להוסיף את "${esc(q)}" כשיר חדש</button>`}
   </div>`;
@@ -12477,6 +12587,7 @@ document.addEventListener('click', async e => {
   if(a === 'tags'){ if(it0) msDialog(it0); return; }
   if(a === 'go'){ if(it0) msOpen(it0, 'guitar'); return; }
   if(a === 'newq'){ msNewDialog({name:MS.q.trim()}); return; }
+  if(a === 'view'){ MS.view = b.dataset.v || ''; try{ localStorage.setItem('pritah.msView', MS.view); }catch(err){} renderTeacherAll(); return; }
   if(a === 'openk'){ if(!it0) return; const k = b.dataset.k, d = it0.data;
     if(k === 'velvet' && !B.member){ toast('כדי לפתוח ב־VELVET צריך להיכנס קודם לאזור של VELVET'); return; }
     if(k === 'synk' && !Y.me){ toast('כדי לפתוח בסינקופה צריך להיכנס קודם לאזור של סינקופה'); return; }
@@ -14409,6 +14520,7 @@ function veParse(text, width, dir, size){
     const l = lines[i], noLinks = l.replace(LINK_RE, '');
     if(!l.trim()){ model.push({t:'empty'}); continue; }
     const tm = l.match(TAB_RE); if(tm){ model.push({t:'tab', title:tm[1].trim(), url:tm[2]}); continue; }
+    if(keyChgOf(l)){ model.push({t:'raw', text:l.trim(), keychg:true}); continue; }
     if(noLinks !== l){ model.push({t:'raw', text:l}); continue; }
     if(VE_NOTE_RE.test(l) && !veHasInline(l)){ model.push({t:'raw', text:l, note:true}); continue; }
     if(veHasInline(l)){ model.push(veParseInline(l)); continue; }
@@ -14455,9 +14567,10 @@ function veRender(){
     if(VE.edLine === li) return `<div class="ve-edrow" data-li="${li}"><input class="ve-edin" dir="${VE.dir}" value="${esc(VE.edVal != null ? VE.edVal : (m.text || ''))}" placeholder="כתבו את השורה…" aria-label="מילים של השורה"><button type="button" class="btn small primary" data-le="ok" title="אישור (Enter)">✓</button><button type="button" class="btn small" data-le="add" title="שורה חדשה מתחת">+ שורה</button><button type="button" class="btn small ghost danger" data-le="del" title="מחיקת השורה">🗑</button><button type="button" class="btn small ghost" data-le="esc" title="ביטול (Esc)">✕</button></div>`;
     if(m.t === 'empty' || m.t === 'lyric') return `<div class="ve-line${(m.text || '') ? '' : ' ve-blank'}" data-li="${li}"><div class="ve-ovl" data-li="${li}"></div><div class="ve-txt" contenteditable="${VE.ce}" spellcheck="false" data-li="${li}" dir="${VE.dir}">${esc(m.text || '')}</div></div>`;
     if(m.t === 'tab') return `<figure class="ve-tab" data-li="${li}"><figcaption><input class="ve-tabt" data-tabt="${li}" value="${esc(m.title || '')}" placeholder="שם, למשל: סולו" aria-label="שם הטאב"><button type="button" class="btn small ghost" data-tabmv="-1" aria-label="למעלה">▲</button><button type="button" class="btn small ghost" data-tabmv="1" aria-label="למטה">▼</button><button type="button" class="btn small ghost danger" data-tabdel="${li}" title="מחיקת הטאב">🗑</button></figcaption><img src="${esc(m.url)}" alt="" data-tabview="1"></figure>`;
+    if(m.t === 'raw' && m.keychg){ const k = keyChgOf(m.text); return `<div class="ve-keychg" data-li="${li}"><button type="button" class="ve-kcb" data-kc="${li}" title="לחיצה לשינוי או מחיקה">🔑 מכאן הסולם: <b dir="ltr">${esc(VE.toShown && k ? veKeyShown(k) : (k ? k.name : ''))}</b> <small>${k && k.minor ? 'מינור' : 'מז׳ור'} · ✎</small></button></div>`; }
     if(m.t === 'raw') return m.note ? `<div class="ve-raw ve-note"><button type="button" class="ve-nb" data-raw="${li}" title="לחיצה לשינוי או מחיקה">${esc(m.text.trim().slice(1, -1))}</button></div>` : `<div class="ve-raw"><button type="button" class="ve-nb link" data-raw="${li}" title="לחיצה למחיקה">${esc(m.text)}</button></div>`;
     if(m.t === 'sec') return `<div class="ve-sec" data-rawli="${li}" title="לחיצה ליד השם: עריכה כטקסט, Enter לשורה חדשה"><button type="button" class="ve-sb" data-sec="${li}" title="לחיצה לשינוי השם או מחיקה">${esc(veSecName(m.text))}</button></div>`;
-    if(m.t === 'chords') return `<div class="ve-cline" data-li="${li}" data-rawli="${li}" title="לחיצה על מקום ריק בשורה: כתיבה חופשית, Enter לשורה חדשה">${m.toks.map((x, ti) => x.chord ? `<button type="button" class="ve-chip" data-li="${li}" data-ti="${ti}" data-tk="${ti}" dir="ltr">${esc(VE.chipLabel ? VE.chipLabel(x.name) : x.name)}</button>` : `<span class="ve-tok" data-tk="${ti}" data-li="${li}">${esc(x.name)}<button type="button" class="ve-tokx" data-tokdel="${ti}" data-li="${li}" title="מחיקת ${esc(x.name)}" aria-label="מחיקת ${esc(x.name)}">✕</button></span>`).join('')}<button type="button" class="ve-chip add" data-li="${li}" data-ti="new" aria-label="הוספת אקורד לשורה">+</button>${m.toks.some(x => x.chord) ? `<button type="button" class="ve-ldel" data-ldel="${li}" title="מחיקת כל השורה">🗑</button>` : `<button type="button" class="ve-chip ve-cdel" data-cdel="${li}" title="מחיקת השורה">🗑 מחיקת השורה</button>`}</div>`;
+    if(m.t === 'chords') return `<div class="ve-cline" data-li="${li}" data-rawli="${li}" title="לחיצה על מקום ריק בשורה: כתיבה חופשית, Enter לשורה חדשה">${m.toks.map((x, ti) => x.chord ? `<button type="button" class="ve-chip" data-li="${li}" data-ti="${ti}" data-tk="${ti}" dir="ltr">${esc(VE.chipLabel ? VE.chipLabel(x.name, li) : x.name)}</button>` : `<span class="ve-tok" data-tk="${ti}" data-li="${li}">${esc(x.name)}<button type="button" class="ve-tokx" data-tokdel="${ti}" data-li="${li}" title="מחיקת ${esc(x.name)}" aria-label="מחיקת ${esc(x.name)}">✕</button></span>`).join('')}<button type="button" class="ve-chip add" data-li="${li}" data-ti="new" aria-label="הוספת אקורד לשורה">+</button>${m.toks.some(x => x.chord) ? `<button type="button" class="ve-ldel" data-ldel="${li}" title="מחיקת כל השורה">🗑</button>` : `<button type="button" class="ve-chip ve-cdel" data-cdel="${li}" title="מחיקת השורה">🗑 מחיקת השורה</button>`}</div>`;
     return '';
   })()).join('') + slot(VE.model.length) + (VE.model.length ? `<button type="button" class="ve-addend" data-ed="new">+ שורה חדשה בסוף</button>` : '') || `<div class="ve-start"><p><b>השיר עוד ריק.</b> כותבים או מדביקים כאן את המילים (אפשר עם אקורדים מעל השורות), או משתמשים ב"הדבקה מאתר" / "ייבוא מ־PDF" למעלה.</p><textarea id="ve-start-ta" rows="8" dir="${VE.dir}" placeholder="שורה ראשונה של השיר…"></textarea><button type="button" class="btn primary small" data-le="start">המשך</button></div>`;
   veLayoutAll();
@@ -14502,13 +14615,23 @@ function bcLabCtx(){
   const sp = spellForKey(key0, n), sp0 = spellForKey(key0, 0);
   let ctx = null;
   if(DEG.on && key0){ ctx = {pc:(key0.pc + n + (key0.minor && DEG.rel ? 3 : 0) + 120) % 12, minor:key0.minor && !DEG.rel}; ctx.tl = String(sp[ctx.pc] || '')[0] || ''; }
-  VE.lab = {n, sp, sp0, ctx};
+  /* שינוי סולם באמצע השיר: לכל שורה ההקשר שלה */
+  const at = [], sps = []; let cx = ctx, cs = sp;
+  (VE.model || []).forEach((m, li) => {
+    const k = m.t === 'raw' && m.keychg && keyChgOf(m.text);
+    if(k){ cs = spellForKey(k, n); if(DEG.on){ cx = {pc:(k.pc + n + (k.minor && DEG.rel ? 3 : 0) + 120) % 12, minor:k.minor && !DEG.rel}; cx.tl = String(cs[cx.pc] || '')[0] || ''; } }
+    at[li] = cx; sps[li] = cs;
+  });
+  VE.lab = {n, sp, sp0, ctx, at, sps};
 }
-function bcShow(name){
+function veKeyShown(k){ const L = VE.lab, n = L ? L.n : 0; return spellForKey(k, n)[(k.pc + n + 120) % 12] + (k.minor ? 'm' : ''); }
+function bcShow(name, li){
   const L = VE.lab; if(!L) return name;
-  const t = L.n ? trChord(name, L.n, L.sp) : name;
-  if(!L.ctx) return t;
-  const keep = DEG.ctx; DEG.ctx = L.ctx; try{ return degLabel(t).t; } finally { DEG.ctx = keep; }
+  const sp = li != null && L.sps && L.sps[li] ? L.sps[li] : L.sp;
+  const t = L.n ? trChord(name, L.n, sp) : name;
+  const ctx = li != null && L.at && li in L.at ? L.at[li] : L.ctx;
+  if(!ctx) return t;
+  const keep = DEG.ctx; DEG.ctx = ctx; try{ return degLabel(t).t; } finally { DEG.ctx = keep; }
 }
 function bcBack(name){ const L = VE.lab; return L && L.n ? trChord(name, -L.n, L.sp0) : name; }
 /* קישוטים על שורה: חצים עם הערות, וצביעת מילים */
@@ -14942,6 +15065,32 @@ function veQuickSec(name, at){
   if(instr){ const c = $(`#ied-ve .ve-chip.add[data-li="${secLi + 1}"]`); if(c){ c.scrollIntoView({block:'center'}); veOpen(c, {kind:'chords', li:secLi + 1, ti:'new', edit:false, cur:'', chain:true}); } }
   else { const sb = $(`#ied-ve [data-sec="${secLi}"]`); if(sb){ sb.scrollIntoView({block:'nearest'}); sb.classList.add('ve-flash'); } }
 }
+
+/* 🔑 שינוי סולם: בחירת הסולם החדש, מהשורה שנבחרה והלאה */
+function veKeyDlg(at, editLi){
+  if(!VE.model) return;
+  if(editLi == null && at == null) at = VE.curLi != null && VE.model[VE.curLi] ? VE.curLi : VE.model.length;
+  const cur = editLi != null ? keyChgOf(VE.model[editLi].text) : null, L = VE.lab, n = L ? L.n : 0;
+  let dl = $('#dlg-keychg'); if(!dl){ dl = document.createElement('dialog'); dl.id = 'dlg-keychg'; dl.className = 'kc-dlg'; document.body.appendChild(dl); }
+  const nm = (pc, mi) => spellForKey({pc, minor:mi}, n)[(pc + n + 120) % 12] + (mi ? 'm' : '');
+  const row = mi => Array.from({length:12}, (_, i) => { const pc = mi ? (i * 7 + 9) % 12 : (i * 7) % 12, on = cur && cur.pc === pc && cur.minor === mi; return `<button type="button" class="kc-b${on ? ' on' : ''}" data-pc="${pc}" data-mi="${mi ? 1 : ''}" dir="ltr">${esc(nm(pc, mi))}</button>`; }).join('');
+  dl.innerHTML = `<div class="ms-dh"><h3>🔑 ${cur ? 'שינוי הסולם בקטע' : 'שינוי סולם מכאן והלאה'}</h3><button type="button" class="btn ghost small" data-kc="x" aria-label="סגירה">✕</button></div>
+    <p class="muted" style="margin:0">מהשורה הזו ועד סוף השיר (או עד שינוי הסולם הבא) הדרגות נספרות לפי הסולם שתבחרו. בסולם מינורי הדרגות נספרות ביחס למז׳ור היחסי, כמו בשאר האפליקציה (Em → ביחס ל־G, כך ש־Em הוא 6m).</p>
+    <b>מז׳ור</b><div class="kc-grid">${row(false)}</div><b>מינור</b><div class="kc-grid">${row(true)}</div>
+    ${cur ? '<div class="row"><button type="button" class="btn ghost small" data-kc="del" style="color:#b91c1c">🗑 מחיקת שינוי הסולם</button></div>' : ''}`;
+  dl.onclick = e => {
+    if(e.target === dl) return dl.close();
+    const b = e.target.closest('.kc-b, [data-kc]'); if(!b) return;
+    if(b.dataset.kc === 'x') return dl.close();
+    if(b.dataset.kc === 'del'){ VE.model.splice(editLi, 1); dl.close(); return veCommit(); }
+    const pc0 = (+b.dataset.pc - n + 120) % 12, k = {pc:pc0, minor:!!b.dataset.mi}; k.name = spellForKey(k, 0)[pc0] + (k.minor ? 'm' : '');
+    const line = {t:'raw', text:keyChgLine(k), keychg:true, dirty:true};
+    if(editLi != null) VE.model[editLi] = line; else VE.model.splice(at, 0, line);
+    dl.close(); veCommit(); toast(`מכאן הסולם ${b.textContent}`);
+  };
+  dl.showModal();
+}
+document.addEventListener('click', e => { const b = e.target.closest('#ied-ve .ve-kcb'); if(b){ e.preventDefault(); veKeyDlg(null, +b.dataset.kc); } });
 /* העתקה: רק אקורדים, או מילים עם האקורדים מעליהן (a/b – מאיזו אות בשורה הראשונה ועד איזו בשורה האחרונה) */
 function veCopyText(from, to, mode, a, b){
   const M = VE.model || [], out = [], lab = n => VE.chipLabel ? VE.chipLabel(n) : n;
@@ -15064,8 +15213,9 @@ function veMselBubble(x, y){
       const b = e.target.closest('[data-ms]'); if(!b || !VE.msel) return;
       const [a, z] = VE.msel, k = b.dataset.ms;
       if(k === 'x') return veMselClear();
-      if(k === 'sec'){ el.innerHTML = (VE.dir === 'rtl' ? VE_QSEC_HE : VE_QSEC_EN).map(n => `<button type="button" class="vsel-b" data-ms="qs" data-v="${esc(n)}">${esc(n)}</button>`).join('') + '<button type="button" class="vsel-b" data-ms="x">✕</button>'; return; }
+      if(k === 'sec'){ el.innerHTML = (VE.dir === 'rtl' ? VE_QSEC_HE : VE_QSEC_EN).map(n => `<button type="button" class="vsel-b" data-ms="qs" data-v="${esc(n)}">${esc(n)}</button>`).join('') + '<button type="button" class="vsel-b" data-ms="qkey">🔑 שינוי סולם</button><button type="button" class="vsel-b" data-ms="x">✕</button>'; return; }
       if(k === 'qs') return veQuickSec(b.dataset.v, a);
+      if(k === 'qkey'){ veMselClear(); return veKeyDlg(a); }
       if(k === 'del'){ el.innerHTML = veDelMenu('ms'); return; }
       if(k === 'dall' || k === 'dwords' || k === 'dchords'){ veMselClear(); return veDelLines(a, z, k.slice(1)); }
       veMselClear();
@@ -15259,7 +15409,7 @@ function veLayout(lineEl){
   if(!tx || !ov || !m) return;
   if(VE.decor && VE.bcNotes) lineEl.classList.toggle('ve-hasnt', (VE.bcNotes.get(li) || []).some(n => n.data.text || n.data.tag));
   const cs = (m.chords || []).map((c, ci) => Object.assign({ci}, c)).sort((a, b) => a.pos - b.pos || a.ci - b.ci);
-  ov.innerHTML = cs.map(c => `<b class="ve-ch" data-li="${li}" data-ci="${c.ci}" dir="ltr" title="לחיצה לשינוי, גרירה להזזה">${esc(VE.chipLabel ? VE.chipLabel(c.name) : c.name)}</b>`).join('');
+  ov.innerHTML = cs.map(c => `<b class="ve-ch" data-li="${li}" data-ci="${c.ci}" dir="ltr" title="לחיצה לשינוי, גרירה להזזה">${esc(VE.chipLabel ? VE.chipLabel(c.name, li) : c.name)}</b>`).join('');
   if(!cs.length){ if(VE.decor) VE.decor(lineEl, li, m); return; }
   const base = lineEl.getBoundingClientRect(), rtl = VE.dir === 'rtl', len = tx.textContent.length;
   let lastRow = null, edge = null;
@@ -15711,7 +15861,7 @@ function wireVE(root){
     const rf = e.target.closest('[data-rfrom]'); if(rf) return veOpen(rf, {kind:'all', from:rf.dataset.rfrom, edit:false, cur:rf.dataset.rfrom});
     if(e.target.closest('[data-rx]')) return veRallToggle(false);
   });
-  root.addEventListener('click', e => { const q = e.target.closest('[data-qsec]'); if(q) return veQuickSec(q.dataset.qsec); const t = e.target.closest('[data-vt]'); if(t) vePlace(t.dataset.vt); });
+  root.addEventListener('click', e => { if(e.target.closest('[data-qkey]')) return veKeyDlg(); const q = e.target.closest('[data-qsec]'); if(q) return veQuickSec(q.dataset.qsec); const t = e.target.closest('[data-vt]'); if(t) vePlace(t.dataset.vt); });
   wrap.addEventListener('keydown', e => {
     if(!e.target.classList.contains('ve-rawin')) return;
     const i = e.target;
