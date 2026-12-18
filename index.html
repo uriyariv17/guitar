@@ -191,6 +191,17 @@ svg.fb{ min-width:780px; width:100%; height:auto; display:block; }
 .note-pill b{ font-family:'Secular One',Arial,sans-serif; font-weight:400; font-size:1.15rem; }
 .note-pill small{ color:var(--ink-2); }
 .note-pill.root{ background:color-mix(in srgb, var(--amber) 35%, var(--surface)); }
+.q-modes{ flex-wrap:wrap; }
+.q-set{ border:1px solid var(--line); border-radius:12px; padding:6px 12px 10px; background:var(--surface-2); }
+.q-set .ear-set b{ font-weight:800; }
+.fb-note.qnext circle{ fill:#fde68a; stroke:var(--amber); stroke-width:2; }
+.fb-note.qnext text{ fill:#78350f; font-weight:800; }
+.fb-note.done circle{ fill:var(--green); }
+.fb-note.done text{ fill:#fff; }
+.fb-note.chq circle{ fill:#7c3aed; } .fb-note.chq text{ fill:#fff; }
+.fb-note.chq.open circle{ fill:#fff; stroke:#7c3aed; stroke-width:2.5; } .fb-note.chq.open text{ fill:#7c3aed; font-weight:800; }
+.fb-note.mute circle{ fill:transparent; } .fb-note.mute text{ fill:#dc2626; font-size:18px; font-weight:900; }
+.fb-note.qpos circle{ fill:#7c3aed; }
 .quiz-answers{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; direction:ltr; }
 .quiz-answers button{ min-width:62px; display:grid; line-height:1.15; padding:6px 10px; }
 .quiz-answers small{ font-weight:400; color:var(--ink-2); font-size:.8rem; }
@@ -2345,9 +2356,11 @@ body.prog-sel-on .sheet .ch[data-c]{ cursor:crosshair; outline:1px dashed #8b5cf
       </div>
       <div class="panel stack">
         <div class="spread">
-          <div><h3>משחק: איזה תו זה?</h3><p class="muted">התו הצהוב מסומן על הצוואר. בחרו את השם שלו.</p></div>
-          <label class="row" style="gap:8px;font-weight:600"><input type="checkbox" id="q-nat" checked> רק תווים בלי דיאז</label>
+          <div><h3>משחק: מה על הצוואר?</h3><p class="muted" id="q-help">התו הצהוב מסומן על הצוואר. בחרו את השם שלו.</p></div>
+          <button type="button" class="btn small ghost" id="q-setb" aria-expanded="false">⚙︎ הגדרות</button>
         </div>
+        <div class="seg q-modes" id="q-mode" role="tablist" aria-label="סוג המשחק"><button data-v="note">🎯 תו אחד</button><button data-v="seq">🔢 כמה תווים ברצף</button><button data-v="chord">🎸 איזה אקורד?</button><button data-v="pos">🗺️ איזו פוזיציה?</button></div>
+        <div class="q-set" id="q-set" hidden></div>
         <div class="fb-wrap" id="q-board"></div>
         <div class="quiz-fb" id="q-fb" aria-live="polite"></div>
         <div class="quiz-answers" id="q-answers"></div>
@@ -3738,40 +3751,131 @@ function scalePositions(sc, root){
   return starts.map(f0 => buildPosition(iv, root, f0, blue));
 }
 
-/* משחק תווים */
-const QZ = {s:0, f:0, pc:0, score:0, total:0, streak:0, answered:false, tried:false};
+/* משחק "מה על הצוואר?": תו אחד, כמה תווים ברצף, זיהוי אקורד, זיהוי פוזיציה של סולם. ההגדרות נשמרות במכשיר */
 const NATURALS = [0,2,4,5,7,9,11];
+const QZ = {s:0, f:0, pc:0, score:0, total:0, streak:0, answered:false, tried:false};
+const QZ_ROOTS = ['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
+const QZ_CQ = [['maj', 'מז׳ור'], ['min', 'מינור'], ['7', '7'], ['M7', 'maj7'], ['m7', 'm7'], ['sus', 'sus/add9'], ['pow', '5 (פאוור)']];
+const QZ_SC = [['major', 'מז׳ור'], ['minor', 'מינור טבעי'], ['pmin', 'פנטטוני מינור'], ['pmaj', 'פנטטוני מז׳ור'], ['blues', 'בלוז'], ['dor', 'דורי'], ['mix', 'מיקסולידי'], ['hmin', 'מינור הרמוני']];
+const QS = Object.assign({mode:'note', nat:true, maxF:12, len:4, cq:['maj', 'min'], shape:'all', cnat:false, sc:['pmin', 'minor'], pos:[1, 2, 3, 4, 5], snat:true},
+  (() => { try{ return JSON.parse(localStorage.getItem('pritah.fq') || '{}'); }catch(e){ return {}; } })());
+const qzSave = () => { try{ localStorage.setItem('pritah.fq', JSON.stringify(QS)); }catch(e){} };
+const rnd = n => Math.floor(Math.random() * n), pick = a => a[rnd(a.length)];
+function qzRandNote(prev){
+  let s, f, pc, g = 0;
+  do{ s = rnd(6); f = rnd(QS.maxF + 1); pc = (OPEN[s] + f) % 12; g++; }
+  while(((QS.nat && !NATURALS.includes(pc)) || (prev && prev.some(x => x.s === s && x.f === f))) && g < 200);
+  return {s, f, pc};
+}
+function qzNoteBtns(){ const opts = QS.nat ? NATURALS : [...Array(12).keys()]; return opts.map(p => `<button class="btn" data-p="${p}"><b>${NOTES[p]}</b><small>${SOLFEGE[p]}</small></button>`).join(''); }
+function qzSetHTML(){
+  const ck = (k, v, l, arr) => `<label><input type="checkbox" data-qs="${k}" value="${v}" ${(arr || QS[k]).includes(v) ? 'checked' : ''}> ${l}</label>`;
+  const common = `<label><input type="checkbox" data-qs1="nat" ${QS.nat ? 'checked' : ''}> רק תווים בלי דיאז</label><label>עד סריג <select data-qn="maxF">${[3, 5, 7, 9, 12].map(v => `<option ${QS.maxF === v ? 'selected' : ''}>${v}</option>`).join('')}</select></label>`;
+  if(QS.mode === 'note') return `<div class="ear-set">${common}</div>`;
+  if(QS.mode === 'seq') return `<div class="ear-set">${common}<label>כמה תווים <select data-qn="len">${[2, 3, 4, 5, 6, 8].map(v => `<option ${QS.len === v ? 'selected' : ''}>${v}</option>`).join('')}</select></label></div>`;
+  if(QS.mode === 'chord') return `<div class="ear-set"><b>סוגי אקורדים:</b>${QZ_CQ.map(([v, l]) => ck('cq', v, l)).join('')}</div>
+    <div class="ear-set"><b>צורה:</b><div class="seg" data-qseg="shape">${[['all', 'הכול'], ['open', 'פתוחים'], ['barre', 'בארה']].map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${QS.shape === v}">${l}</button>`).join('')}</div><label><input type="checkbox" data-qs1="cnat" ${QS.cnat ? 'checked' : ''}> רק שורשים בלי דיאז/במול</label></div>`;
+  return `<div class="ear-set"><b>סולמות:</b>${QZ_SC.map(([v, l]) => ck('sc', v, l)).join('')}</div>
+    <div class="ear-set"><b>פוזיציות:</b>${[1, 2, 3, 4, 5].map(v => ck('pos', v, 'פוזיציה ' + v)).join('')}<label><input type="checkbox" data-qs1="snat" ${QS.snat ? 'checked' : ''}> רק טוניקות בלי דיאז</label></div>`;
+}
+function qzChordPool(){
+  const roots = QZ_ROOTS.filter(r => !QS.cnat || r.length === 1);
+  return CHORDS.filter(c => QS.cq.includes(c.c)).filter(c => { const r = c.n.match(/^[A-G][#b]?/)[0]; return roots.includes(r) || c.c === 'sus' || c.c === 'pow'; })
+    .filter(c => QZ_ROOTS.includes(c.n.match(/^[A-G][#b]?/)[0]))
+    .filter(c => QS.shape === 'all' || (QS.shape === 'barre' ? !!c.barre : !c.barre));
+}
 function newQuestion(){
-  const nat = $('#q-nat').checked;
-  let s, f, pc, guard = 0;
-  do{ s = Math.floor(Math.random() * 6); f = Math.floor(Math.random() * 13); pc = (OPEN[s] + f) % 12; guard++; }
-  while(((nat && !NATURALS.includes(pc)) || (s === QZ.s && f === QZ.f)) && guard < 100);
-  Object.assign(QZ, {s, f, pc, answered:false, tried:false});
-  $('#q-board').innerHTML = fretboardSVG({frets: 12, marks: [{s, f, text: '?', cls: 'quiz'}], label: 'תו לזיהוי'});
-  const opts = nat ? NATURALS : [...Array(12).keys()];
-  $('#q-answers').innerHTML = opts.map(p => `<button class="btn" data-p="${p}"><b>${NOTES[p]}</b><small>${SOLFEGE[p]}</small></button>`).join('');
+  const m = QS.mode, help = $('#q-help');
+  $$('#q-mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === m));
+  $('#q-set').innerHTML = qzSetHTML();
   $('#q-fb').textContent = '';
+  Object.assign(QZ, {answered:false, tried:false, wrong:0});
+  if(m === 'note' || m === 'seq'){
+    const n = m === 'seq' ? QS.len : 1, seq = [];
+    for(let i = 0; i < n; i++) seq.push(qzRandNote(seq.concat(m === 'note' && QZ.seq ? QZ.seq : [])));
+    Object.assign(QZ, {seq, idx:0, pc:seq[0].pc, s:seq[0].s, f:seq[0].f});
+    help.textContent = m === 'seq' ? `${n} תווים מסומנים במספרים. בחרו את השמות שלהם לפי הסדר, מ־1 עד ${n}.` : 'התו הצהוב מסומן על הצוואר. בחרו את השם שלו.';
+    qzDrawSeq();
+    $('#q-answers').innerHTML = qzNoteBtns();
+  } else if(m === 'chord'){
+    const pool = qzChordPool();
+    if(!pool.length){ help.textContent = 'בחרו בהגדרות לפחות סוג אקורד אחד.'; $('#q-board').innerHTML = ''; $('#q-answers').innerHTML = ''; return; }
+    let ch, g = 0; do{ ch = pick(pool); g++; } while(QZ.ch && ch.n === QZ.ch.n && pool.length > 1 && g < 20);
+    QZ.ch = ch;
+    const marks = []; ch.f.forEach((f, s) => { if(f < 0) marks.push({s, f:0, text:'×', cls:'mute'}); else marks.push({s, f, text:f === 0 ? 'O' : '●', cls:'quiz chq' + (f === 0 ? ' open' : '')}); });
+    const top = Math.max(...ch.f);
+    $('#q-board').innerHTML = fretboardSVG({frets:Math.max(12, top + 2), marks, band:ch.barre ? {from:ch.barre.fret, to:ch.barre.fret} : null, label:'אקורד לזיהוי'});
+    help.textContent = 'מסומנת על הצוואר צורה של אקורד (× מיתר שלא מנגנים, O מיתר פתוח). איזה אקורד זה?';
+    const root = ch.n.match(/^[A-G][#b]?/)[0], suf = ch.n.slice(root.length), opts = new Set([ch.n]);
+    const others = pool.filter(c => c.n !== ch.n), near = others.filter(c => c.n.startsWith(root) || c.n.slice(c.n.match(/^[A-G][#b]?/)[0].length) === suf);
+    [...near.sort(() => Math.random() - .5), ...others.sort(() => Math.random() - .5)].forEach(c => { if(opts.size < 6) opts.add(c.n); });
+    $('#q-answers').innerHTML = [...opts].sort(() => Math.random() - .5).map(n => `<button class="btn" data-c="${esc(n)}"><b>${esc(n)}</b></button>`).join('');
+  } else {
+    const scs = QS.sc.map(id => SCALES.find(x => x.id === id)).filter(Boolean);
+    if(!scs.length || !QS.pos.length){ help.textContent = 'בחרו בהגדרות לפחות סולם אחד ופוזיציה אחת.'; $('#q-board').innerHTML = ''; $('#q-answers').innerHTML = ''; return; }
+    let sc, root, ps, pn, g = 0;
+    do{ sc = pick(scs); root = QS.snat ? pick(NATURALS) : rnd(12); ps = scalePositions(sc, root); const ok = QS.pos.filter(n => n <= ps.length); pn = ok.length ? pick(ok) : 0; g++; }
+    while((!pn || (QZ.pq && QZ.pq.sc === sc.id && QZ.pq.root === root && QZ.pq.pn === pn)) && g < 50);
+    if(!pn){ help.textContent = 'לסולמות שבחרתם אין את הפוזיציות האלה.'; return; }
+    QZ.pq = {sc:sc.id, root, pn, n:ps.length, label:sc.label};
+    const pm = ps[pn - 1], minF = Math.min(...pm.map(x => x.f)), maxF = Math.max(...pm.map(x => x.f));
+    const marks = pm.map(x => { const iv = ((OPEN[x.s] + x.f) % 12 - root + 12) % 12; return {s:x.s, f:x.f, text:iv === 0 ? NOTES[root] : '', cls:(iv === 0 ? 'root' : 'qpos') + (x.blue ? ' hl' : '')}; });
+    $('#q-board').innerHTML = fretboardSVG({frets:Math.max(15, Math.min(20, maxF + 1)), marks, band:{from:minF, to:maxF}, label:'פוזיציה לזיהוי'});
+    help.innerHTML = `על הצוואר: <b>${esc(NOTES[root])} ${esc(sc.label)}</b>. התווים הצהובים הם הטוניקה. איזו פוזיציה זו?`;
+    $('#q-answers').innerHTML = Array.from({length:ps.length}, (_, i) => `<button class="btn" data-pn="${i + 1}"><b>פוזיציה ${i + 1}</b></button>`).join('');
+  }
   renderScore();
 }
-function renderScore(){ $('#q-score').textContent = QZ.total ? `${QZ.score} נכונות מתוך ${QZ.total}. רצף נוכחי: ${QZ.streak}` : 'מספר הסריג מופיע מתחת לצוואר. 0 הוא מיתר פתוח.'; }
+function qzDrawSeq(){
+  const n = QZ.seq.length;
+  const marks = QZ.seq.map((x, i) => ({s:x.s, f:x.f, text:n === 1 ? (i < QZ.idx ? NOTES[x.pc] : '?') : (i < QZ.idx ? NOTES[x.pc] : String(i + 1)), cls:i < QZ.idx ? 'done' : i === QZ.idx ? 'quiz' : 'qnext'}));
+  $('#q-board').innerHTML = fretboardSVG({frets:Math.max(12, QS.maxF), marks, label:'תווים לזיהוי'});
+}
+function renderScore(){ $('#q-score').textContent = QZ.total ? `${QZ.score} נכונות מתוך ${QZ.total}. רצף נוכחי: ${QZ.streak}` : QS.mode === 'pos' ? 'פוזיציה 1 מתחילה מהטוניקה על המיתר העבה.' : 'מספר הסריג מופיע מתחת לצוואר. 0 הוא מיתר פתוח.'; }
+function qzDone(ok, msg){
+  QZ.answered = true;
+  if(ok){ QZ.score++; QZ.streak++; } else QZ.streak = 0;
+  $('#q-fb').textContent = msg; renderScore();
+  setTimeout(newQuestion, QS.mode === 'note' ? 1100 : 1700);
+}
 function answer(btn){
   if(QZ.answered) return;
-  const p = Number(btn.dataset.p);
   if(!QZ.tried){ QZ.total++; QZ.tried = true; }
-  if(p === QZ.pc){
-    btn.classList.add('right');
-    QZ.answered = true;
-    if(!btn.dataset.wrongBefore && !$('#q-answers .wrong')){ QZ.score++; QZ.streak++; } else QZ.streak = 0;
-    $('#q-fb').textContent = `נכון! זה ${NOTES[QZ.pc]} (${SOLFEGE[QZ.pc]}).`;
-    pluck(midiFreq(OPEN[QZ.s] + QZ.f), 0, .35);
-    renderScore();
-    setTimeout(newQuestion, 1100);
-  } else {
-    btn.classList.add('wrong');
-    $('#q-fb').textContent = 'לא בדיוק. נסו שוב.';
-    QZ.streak = 0; renderScore();
+  const wrong = t => { btn.classList.add('wrong'); QZ.wrong++; QZ.streak = 0; $('#q-fb').textContent = t || 'לא בדיוק. נסו שוב.'; renderScore(); };
+  if(QS.mode === 'note' || QS.mode === 'seq'){
+    const p = Number(btn.dataset.p), cur = QZ.seq[QZ.idx];
+    if(p !== cur.pc) return wrong(QS.mode === 'seq' ? `תו ${QZ.idx + 1} הוא לא ${NOTES[p]}. נסו שוב.` : '');
+    pluck(midiFreq(OPEN[cur.s] + cur.f), 0, .35);
+    QZ.idx++; $$('#q-answers .wrong').forEach(b => b.classList.remove('wrong'));
+    if(QZ.idx < QZ.seq.length){ qzDrawSeq(); $('#q-fb').textContent = `✓ ${NOTES[p]}. עכשיו תו ${QZ.idx + 1}.`; return; }
+    qzDrawSeq(); btn.classList.add('right');
+    return qzDone(!QZ.wrong, QS.mode === 'seq' ? `נכון! ${QZ.seq.map(x => NOTES[x.pc]).join(' – ')}` : `נכון! זה ${NOTES[p]} (${SOLFEGE[p]}).`);
   }
+  if(QS.mode === 'chord'){
+    if(btn.dataset.c !== QZ.ch.n) return wrong();
+    btn.classList.add('right');
+    try{ const c = parseChord(QZ.ch.n); playChord({pc:NOTE_IDX[c.root], q:chordQuality(c.suf), name:QZ.ch.n}, ac().currentTime + .03); }catch(e){}
+    return qzDone(!QZ.wrong, `נכון! זה ${QZ.ch.n}${QZ.ch.barre ? ` (בארה בסריג ${QZ.ch.barre.fret})` : ''}.`);
+  }
+  const pn = Number(btn.dataset.pn);
+  if(pn !== QZ.pq.pn) return wrong();
+  btn.classList.add('right');
+  return qzDone(!QZ.wrong, `נכון! זו פוזיציה ${pn} של ${NOTES[QZ.pq.root]} ${QZ.pq.label}.`);
 }
+(function wireQz(){
+  document.addEventListener('click', e => {
+    const mb = e.target.closest('#q-mode button'); if(mb){ QS.mode = mb.dataset.v; qzSave(); QZ.score = QZ.total = QZ.streak = 0; QZ.seq = null; return newQuestion(); }
+    if(e.target.closest('#q-setb')){ const s = $('#q-set'), b = $('#q-setb'); s.hidden = !s.hidden; b.setAttribute('aria-expanded', !s.hidden); return; }
+    const sb = e.target.closest('#q-set [data-qseg] button'); if(sb){ QS[sb.closest('[data-qseg]').dataset.qseg] = sb.dataset.v; qzSave(); return newQuestion(); }
+  });
+  document.addEventListener('change', e => {
+    const t = e.target; if(!t.closest || !t.closest('#q-set')) return;
+    if(t.dataset.qs){ const k = t.dataset.qs, v = k === 'pos' ? Number(t.value) : t.value; QS[k] = t.checked ? [...new Set(QS[k].concat([v]))] : QS[k].filter(x => x !== v); }
+    else if(t.dataset.qs1) QS[t.dataset.qs1] = t.checked;
+    else if(t.dataset.qn) QS[t.dataset.qn] = Number(t.value);
+    qzSave(); newQuestion();
+  });
+})();
 
 /* ================== תיאוריה ================== */
 const TH = {root: 0, mode: 'major'};
@@ -16198,7 +16302,6 @@ function init(){
   $('#f-board').addEventListener('click', e => { const g = e.target.closest('.fb-note'); if(g) pluck(midiFreq(OPEN[Number(g.dataset.s)] + Number(g.dataset.f)), 0, .35); });
   renderFretboard();
   $('#q-answers').addEventListener('click', e => { const b = e.target.closest('button'); if(b) answer(b); });
-  $('#q-nat').addEventListener('change', newQuestion);
 
   // תיאוריה
   $('#th-mode').innerHTML = `<button data-v="major">מז׳ור</button><button data-v="minor">מינור</button>`;
