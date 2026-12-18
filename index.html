@@ -643,6 +643,9 @@ body.synk #v-youth .sk-who h2{ font-size:clamp(1.7rem, 4vw, 2.4rem); line-height
 .kc-b{ appearance:none; border:1px solid var(--line); background:var(--surface); border-radius:9px; padding:7px 0; font:800 .95rem 'Assistant',Arial,sans-serif; cursor:pointer; color:var(--ink); }
 .kc-b:hover{ border-color:#7c3aed; color:#6d28d9; }
 .kc-b.on{ background:#7c3aed; border-color:#7c3aed; color:#fff; }
+.kc-b{ display:grid; line-height:1.1; }
+.kc-b small{ font-weight:600; font-size:.7rem; opacity:.7; }
+.sheet .ln.keychg .kc-mv{ font-style:normal; font-weight:700; opacity:.85; margin-inline-start:4px; }
 
 /* 📶 רמות קושי */
 .ms-view{ margin:0 0 10px; }
@@ -4684,6 +4687,15 @@ function progOpenSong(sg){
 
 /* ===== מאגר הדרגות: כל הדרגות שמופיעות בשירים (מורה, פסנתר, VELVET), כל אחת פעם אחת ===== */
 const DGL = {full:false, q:'', src:{t:true, p:true, v:true}, open:null, showHidden:false};
+/* המרחק בין הסולם הקודם לסולם החדש, במילים: "↑ 2 טונים וחצי" (הכיוון הקצר יותר), ועוד הערה כשזה סולם יחסי או מקביל */
+function toneTxt(s){ const w = Math.floor(s / 2), half = s % 2; if(!w) return half ? 'חצי טון' : ''; const t = w === 1 ? 'טון' : w + ' טונים'; return half ? t + ' וחצי' : t; }
+function keyMoveTxt(prev, k){
+  if(!prev || !k) return '';
+  const d = ((k.pc - prev.pc) % 12 + 12) % 12, rel = prev.minor !== k.minor && ((prev.minor ? prev.pc + 3 : prev.pc + 9) % 12) === k.pc;
+  if(!d) return prev.minor === k.minor ? 'אותו סולם' : 'אותה טוניקה, ' + (k.minor ? 'במינור' : 'במז׳ור') + ' (סולם מקביל)';
+  const up = d <= 6, s = up ? d : 12 - d, main = (up ? '↑ ' : '↓ ') + toneTxt(s), alt = d === 6 ? '' : ` (או ${up ? '↓' : '↑'} ${toneTxt(12 - s)})`;
+  return main + alt + (rel ? ' · הסולם היחסי, אותם תווים' : '');
+}
 /* ===== שינוי סולם באמצע שיר: שורה בצורה {key: Em} – מכאן והלאה הדרגות נספרות לפי הסולם החדש ===== */
 const KEYCHG_RE = /^\s*\{\s*(?:key|סולם)\s*:\s*([A-G][#b]?)(m(?!aj))?\s*\}\s*$/i;
 function keyChgOf(line){ const m = KEYCHG_RE.exec(String(line || '')); if(!m) return null; const r = m[1][0].toUpperCase() + m[1].slice(1); return NOTE_IDX[r] == null ? null : {pc:NOTE_IDX[r], minor:!!m[2], name:r + (m[2] ? 'm' : '')}; }
@@ -8070,7 +8082,7 @@ document.addEventListener('click', e => {
 var VE_NOTE_RE = /^\s*\((?!\s*[A-G][#b]?[^)]{0,8}\)\s*$)[^()]{1,120}\)\s*$/;
 function renderSheetHTML(text, n, manualKey){
   text = normSpaces(text || '');
-  const key0 = detectKey(text, manualKey), used = []; let sp = spellForKey(key0, n);
+  const key0 = detectKey(text, manualKey), used = []; let sp = spellForKey(key0, n), prevKey = key0;
   DEG.ctx = DEG.on && key0 ? {pc:(key0.pc + (n || 0) + (key0.minor && DEG.rel ? 3 : 0) + 120) % 12, minor:key0.minor && !DEG.rel} : null;
   if(DEG.ctx) DEG.ctx.tl = String(sp[DEG.ctx.pc] || '')[0] || '';
   const use = name => { const p = parseChord(name); const k = p ? p.root + p.suf + (p.bass ? '/' + p.bass : '') : name; if(!used.includes(k)) used.push(k); };
@@ -8117,10 +8129,10 @@ function renderSheetHTML(text, n, manualKey){
   const rows = String(text || '').replace(/\r/g, '').split('\n').map((rawLine, li) => {
     const kc = keyChgOf(rawLine);
     if(kc){
-      const spk = spellForKey(kc, n), shown = spk[(kc.pc + (n || 0) + 120) % 12] + (kc.minor ? 'm' : '');
+      const spk = spellForKey(kc, n), shown = spk[(kc.pc + (n || 0) + 120) % 12] + (kc.minor ? 'm' : ''), mv = keyMoveTxt(prevKey, kc); prevKey = kc;
       sp = spk;
       if(DEG.on){ DEG.ctx = {pc:(kc.pc + (n || 0) + (kc.minor && DEG.rel ? 3 : 0) + 120) % 12, minor:kc.minor && !DEG.rel}; DEG.ctx.tl = String(sp[DEG.ctx.pc] || '')[0] || ''; }
-      return `<div class="ln keychg" data-l="${li}"><span>🔑 מכאן הסולם: <b dir="ltr">${esc(shown)}</b> <small>(${kc.minor ? 'מינור' : 'מז׳ור'})</small></span></div>`;
+      return `<div class="ln keychg" data-l="${li}"><span>🔑 מכאן הסולם: <b dir="ltr">${esc(shown)}</b> <small>(${kc.minor ? 'מינור' : 'מז׳ור'})</small>${mv ? ` <i class="kc-mv">${esc(mv)}</i>` : ''}</span></div>`;
     }
     return rowHTML(rawLine, li);
   });
@@ -14671,7 +14683,7 @@ function veRender(){
     if(VE.edLine === li) return `<div class="ve-edrow" data-li="${li}"><input class="ve-edin" dir="${VE.dir}" value="${esc(VE.edVal != null ? VE.edVal : (m.text || ''))}" placeholder="כתבו את השורה…" aria-label="מילים של השורה"><button type="button" class="btn small primary" data-le="ok" title="אישור (Enter)">✓</button><button type="button" class="btn small" data-le="add" title="שורה חדשה מתחת">+ שורה</button><button type="button" class="btn small ghost danger" data-le="del" title="מחיקת השורה">🗑</button><button type="button" class="btn small ghost" data-le="esc" title="ביטול (Esc)">✕</button></div>`;
     if(m.t === 'empty' || m.t === 'lyric') return `<div class="ve-line${(m.text || '') ? '' : ' ve-blank'}" data-li="${li}"><div class="ve-ovl" data-li="${li}"></div><div class="ve-txt" contenteditable="${VE.ce}" spellcheck="false" data-li="${li}" dir="${VE.dir}">${esc(m.text || '')}</div></div>`;
     if(m.t === 'tab') return `<figure class="ve-tab" data-li="${li}"><figcaption><input class="ve-tabt" data-tabt="${li}" value="${esc(m.title || '')}" placeholder="שם, למשל: סולו" aria-label="שם הטאב"><button type="button" class="btn small ghost" data-tabmv="-1" aria-label="למעלה">▲</button><button type="button" class="btn small ghost" data-tabmv="1" aria-label="למטה">▼</button><button type="button" class="btn small ghost danger" data-tabdel="${li}" title="מחיקת הטאב">🗑</button></figcaption><img src="${esc(m.url)}" alt="" data-tabview="1"></figure>`;
-    if(m.t === 'raw' && m.keychg){ const k = keyChgOf(m.text); return `<div class="ve-keychg" data-li="${li}"><button type="button" class="ve-kcb" data-kc="${li}" title="לחיצה לשינוי או מחיקה">🔑 מכאן הסולם: <b dir="ltr">${esc(VE.toShown && k ? veKeyShown(k) : (k ? k.name : ''))}</b> <small>${k && k.minor ? 'מינור' : 'מז׳ור'} · ✎</small></button></div>`; }
+    if(m.t === 'raw' && m.keychg){ const k = keyChgOf(m.text), mv = keyMoveTxt(veKeyPrev(li), k); return `<div class="ve-keychg" data-li="${li}"><button type="button" class="ve-kcb" data-kc="${li}" title="לחיצה לשינוי או מחיקה">🔑 מכאן הסולם: <b dir="ltr">${esc(VE.toShown && k ? veKeyShown(k) : (k ? k.name : ''))}</b> <small>${k && k.minor ? 'מינור' : 'מז׳ור'}${mv ? ' · ' + esc(mv) : ''} · ✎</small></button></div>`; }
     if(m.t === 'raw') return m.note ? `<div class="ve-raw ve-note"><button type="button" class="ve-nb" data-raw="${li}" title="לחיצה לשינוי או מחיקה">${esc(m.text.trim().slice(1, -1))}</button></div>` : `<div class="ve-raw"><button type="button" class="ve-nb link" data-raw="${li}" title="לחיצה למחיקה">${esc(m.text)}</button></div>`;
     if(m.t === 'sec') return `<div class="ve-sec" data-rawli="${li}" title="לחיצה ליד השם: עריכה כטקסט, Enter לשורה חדשה"><button type="button" class="ve-sb" data-sec="${li}" title="לחיצה לשינוי השם או מחיקה">${esc(veSecName(m.text))}</button></div>`;
     if(m.t === 'chords') return `<div class="ve-cline" data-li="${li}" data-rawli="${li}" title="לחיצה על מקום ריק בשורה: כתיבה חופשית, Enter לשורה חדשה">${m.toks.map((x, ti) => x.chord ? `<button type="button" class="ve-chip" data-li="${li}" data-ti="${ti}" data-tk="${ti}" dir="ltr">${esc(VE.chipLabel ? VE.chipLabel(x.name, li) : x.name)}</button>` : `<span class="ve-tok" data-tk="${ti}" data-li="${li}">${esc(x.name)}<button type="button" class="ve-tokx" data-tokdel="${ti}" data-li="${li}" title="מחיקת ${esc(x.name)}" aria-label="מחיקת ${esc(x.name)}">✕</button></span>`).join('')}<button type="button" class="ve-chip add" data-li="${li}" data-ti="new" aria-label="הוספת אקורד לשורה">+</button>${m.toks.some(x => x.chord) ? `<button type="button" class="ve-ldel" data-ldel="${li}" title="מחיקת כל השורה">🗑</button>` : `<button type="button" class="ve-chip ve-cdel" data-cdel="${li}" title="מחיקת השורה">🗑 מחיקת השורה</button>`}</div>`;
@@ -14727,6 +14739,11 @@ function bcLabCtx(){
     at[li] = cx; sps[li] = cs;
   });
   VE.lab = {n, sp, sp0, ctx, at, sps};
+}
+function veKeyPrev(li){
+  for(let i = li - 1; i >= 0; i--){ const m = VE.model[i]; if(m && m.t === 'raw' && m.keychg){ const k = keyChgOf(m.text); if(k) return k; } }
+  const ta = $('#ied-ta'); let txt = ta ? ta.value : ''; try{ txt = VE.model.filter(m => !(m.t === 'raw' && m.keychg)).map(m => veSerialize([m])).join('\n'); }catch(e){}
+  return detectKey(txt, typeof INL !== 'undefined' ? INL.key : '');
 }
 function veKeyShown(k){ const L = VE.lab, n = L ? L.n : 0; return spellForKey(k, n)[(k.pc + n + 120) % 12] + (k.minor ? 'm' : ''); }
 function bcShow(name, li){
@@ -15177,9 +15194,12 @@ function veKeyDlg(at, editLi){
   const cur = editLi != null ? keyChgOf(VE.model[editLi].text) : null, L = VE.lab, n = L ? L.n : 0;
   let dl = $('#dlg-keychg'); if(!dl){ dl = document.createElement('dialog'); dl.id = 'dlg-keychg'; dl.className = 'kc-dlg'; document.body.appendChild(dl); }
   const nm = (pc, mi) => spellForKey({pc, minor:mi}, n)[(pc + n + 120) % 12] + (mi ? 'm' : '');
-  const row = mi => Array.from({length:12}, (_, i) => { const pc = mi ? (i * 7 + 9) % 12 : (i * 7) % 12, on = cur && cur.pc === pc && cur.minor === mi; return `<button type="button" class="kc-b${on ? ' on' : ''}" data-pc="${pc}" data-mi="${mi ? 1 : ''}" dir="ltr">${esc(nm(pc, mi))}</button>`; }).join('');
+  const prevK = veKeyPrev(editLi != null ? editLi : at);
+  const mvS = (pc, mi) => { if(!prevK) return ''; const d = ((pc - prevK.pc) % 12 + 12) % 12; if(!d) return mi === prevK.minor ? '=' : '⇄'; return (d <= 6 ? '↑' : '↓') + (d <= 6 ? d : 12 - d) / 2; };
+  const row = mi => Array.from({length:12}, (_, i) => { const pc = mi ? (i * 7 + 9) % 12 : (i * 7) % 12, on = cur && cur.pc === pc && cur.minor === mi; return `<button type="button" class="kc-b${on ? ' on' : ''}" data-pc="${pc}" data-mi="${mi ? 1 : ''}" dir="ltr" title="${esc(keyMoveTxt(prevK, {pc, minor:mi}))}">${esc(nm(pc, mi))}<small>${esc(mvS(pc, mi))}</small></button>`; }).join('');
   dl.innerHTML = `<div class="ms-dh"><h3>🔑 ${cur ? 'שינוי הסולם בקטע' : 'שינוי סולם מכאן והלאה'}</h3><button type="button" class="btn ghost small" data-kc="x" aria-label="סגירה">✕</button></div>
     <p class="muted" style="margin:0">מהשורה הזו ועד סוף השיר (או עד שינוי הסולם הבא) הדרגות נספרות לפי הסולם שתבחרו. בסולם מינורי הדרגות נספרות ביחס למז׳ור היחסי, כמו בשאר האפליקציה (Em → ביחס ל־G, כך ש־Em הוא 6m).</p>
+    ${prevK ? `<p style="margin:0">הסולם עד כאן: <b dir="ltr">${esc(nm(prevK.pc, prevK.minor))}</b>. ליד כל סולם כתוב כמה עולים או יורדים.</p>` : ''}
     <b>מז׳ור</b><div class="kc-grid">${row(false)}</div><b>מינור</b><div class="kc-grid">${row(true)}</div>
     ${cur ? '<div class="row"><button type="button" class="btn ghost small" data-kc="del" style="color:#b91c1c">🗑 מחיקת שינוי הסולם</button></div>' : ''}`;
   dl.onclick = e => {
