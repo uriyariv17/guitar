@@ -26,17 +26,17 @@ button{ font:inherit; color:inherit; }
 .upd button{ border:0; background:rgba(255,255,255,.18); color:#fff; border-radius:999px; padding:2px 10px; font-weight:800; cursor:pointer; }
 /* החוברת */
 main{ max-width:900px; margin:0 auto; padding:14px 10px 140px; }
-#bk-root .bk{ --z:var(--zz); }
-#bk-root .bk-song, #bk-root .bk-cover{ background:var(--card); border-radius:16px; box-shadow:0 1px 3px rgba(0,0,0,.06), 0 6px 22px rgba(60,20,30,.06); padding:18px 18px 22px; margin:0 0 16px; break-before:auto !important; }
-#bk-root .bk-cover{ padding-top:26px; }
-#bk-root .bk-cover .bk-ic{ margin:12px 0 6px; }
-#bk-root .bk-toc{ max-width:none; margin:14px auto 6px; }
-#bk-root .bk-toc li{ cursor:pointer; }
-#bk-root .bk-toc li:hover b{ color:var(--wine); text-decoration:underline; }
-#bk-root .bk-sh{ position:relative; }
-#bk-root .sheet{ background:transparent; }
-#bk-root a{ color:inherit; }
-#bk-root .bk-song.bkcols .bk-full, #bk-root .bk-song.bkcols .bk-body{ column-count:1 !important; }
+main #bk-root .bk{ --z:var(--zz); }
+main #bk-root .bk-song, main #bk-root .bk-cover{ background:var(--card); border-radius:16px; box-shadow:0 1px 3px rgba(0,0,0,.06), 0 6px 22px rgba(60,20,30,.06); padding:18px 18px 22px; margin:0 0 16px; break-before:auto !important; }
+main #bk-root .bk-cover{ padding-top:26px; }
+main #bk-root .bk-cover .bk-ic{ margin:12px 0 6px; }
+main #bk-root .bk-toc{ max-width:none; margin:14px auto 6px; }
+main #bk-root .bk-toc li{ cursor:pointer; }
+main #bk-root .bk-toc li:hover b{ color:var(--wine); text-decoration:underline; }
+main #bk-root .bk-sh{ position:relative; }
+main #bk-root .sheet{ background:transparent; }
+main #bk-root a{ color:inherit; }
+main #bk-root .bk-song.bkcols .bk-full, main #bk-root .bk-song.bkcols .bk-body{ column-count:1 !important; }
 .tp{ display:inline-flex; align-items:center; gap:2px; border:1px solid var(--line); border-radius:999px; padding:2px; background:#faf8f7; font-size:max(13px, calc(9pt * var(--zz))); font-weight:800; white-space:nowrap; }
 .tp button{ border:0; background:none; width:30px; height:30px; border-radius:50%; cursor:pointer; font-weight:900; font-size:1.05em; color:var(--wine); }
 .tp button:hover{ background:#f1e6ea; }
@@ -44,47 +44,47 @@ main{ max-width:900px; margin:0 auto; padding:14px 10px 140px; }
 .tp span.on{ color:var(--wine); }
 .bk-sh .tp{ margin-inline-start:8px; }
 html, body{ overflow-x:hidden; }
-#bk-root .sheet .ln{ overflow-wrap:anywhere; }
-#bk-root .sheet .ln:not(.inl):not(.chords){ white-space:pre-wrap; }
-#bk-root .sheet .ln.chords.wrapok{ white-space:pre-wrap; }
-#bk-root .sheet .ln.inl.rf{ row-gap:.15em; }
-#bk-root .il .ch .nmk-l{ bottom:calc(100% + .05em) !important; }
-#bk-root .sheet .ln.inl.has-nmk{ padding-top:1.5em; }
-#bk-root .sheet .ln.inl.rf.has-nmk{ row-gap:1.4em; }
-#bk-root .sheet .wg{ display:inline-flex; align-items:flex-end; white-space:nowrap; }
-body.blind #bk-root .bk-cover .bk-brand{ letter-spacing:.12em; }
-#bk-root .sheet .il > span{ white-space:pre; }
-#bk-root .sheet .il .ch{ font-size:1em; margin-inline-end:.25em; }
-#bk-root .bk-sh{ flex-wrap:wrap; row-gap:6px; }
-#bk-root .bk-sh > div:not(.bk-chips){ flex:1 1 50%; min-width:0; }
-#bk-root .bk-sh h1{ overflow-wrap:anywhere; }
+main #bk-root .sheet .ln{ overflow-wrap:anywhere; }
+main #bk-root .sheet .ln:not(.inl):not(.chords){ white-space:pre-wrap; }
+main #bk-root .sheet .ln.chords.wrapok{ white-space:pre-wrap; }
+main #bk-root .sheet .ln.inl.rf{ row-gap:.15em; }
+main #bk-root .il .ch .nmk-l{ bottom:calc(100% + .05em) !important; }
+main #bk-root .sheet .ln.inl.has-nmk{ padding-top:1.5em; }
+main #bk-root .sheet .ln.inl.rf.has-nmk{ row-gap:1.4em; }
+main #bk-root .sheet .wg{ display:inline-flex; align-items:flex-end; white-space:nowrap; }
+body.blind main #bk-root .bk-cover .bk-brand{ letter-spacing:.12em; }
+main #bk-root .sheet .il > span{ white-space:pre; }
+main #bk-root .sheet .il .ch{ font-size:1em; margin-inline-end:.25em; }
+main #bk-root .bk-sh{ flex-wrap:wrap; row-gap:6px; }
+main #bk-root .bk-sh > div:not(.bk-chips){ flex:1 1 50%; min-width:0; }
+main #bk-root .bk-sh h1{ overflow-wrap:anywhere; }
 /* מצב "אני עיוור/ת": גדול, עבה, ניגודיות גבוהה */
 body.blind{ --zz:var(--bz, 1.9); --bg:#fff; }
-body.blind #bk-root .bk-song, body.blind #bk-root .bk-cover{ box-shadow:none; border:2px solid #000; border-radius:10px; padding:14px 12px; }
-body.blind #bk-root .sheet .ln{ color:#000; font-weight:700; line-height:1.45; }
-body.blind #bk-root .ch{ color:#0030c0 !important; font-weight:900 !important; }
-body.blind #bk-root .ln.chords{ color:#0030c0 !important; font-weight:900; }
-body.blind #bk-root .bk-sh h1{ color:#000; }
-body.blind #bk-root .ln.sec{ color:#000 !important; }
-body.blind #bk-root .nmk-t{ outline:2px solid #000; }
+body.blind main #bk-root .bk-song, body.blind main #bk-root .bk-cover{ box-shadow:none; border:2px solid #000; border-radius:10px; padding:14px 12px; }
+body.blind main #bk-root .sheet .ln{ color:#000; font-weight:700; line-height:1.45; }
+body.blind main #bk-root .ch{ color:#0030c0 !important; font-weight:900 !important; }
+body.blind main #bk-root .ln.chords{ color:#0030c0 !important; font-weight:900; }
+body.blind main #bk-root .bk-sh h1{ color:#000; }
+body.blind main #bk-root .ln.sec{ color:#000 !important; }
+body.blind main #bk-root .nmk-t{ outline:2px solid #000; }
 /* ערב / במה: רקע כהה */
 body.night{ --bg:#000; }
 body.night main{ filter:invert(1) hue-rotate(180deg); }
 body.night main img{ filter:invert(1) hue-rotate(180deg); }
 /* בלי אקורדים (לזמרים) / בלי הערות */
-body.nochords #bk-root .ln.chords{ display:none !important; }
-body.nochords #bk-root .il > .ch, body.nochords #bk-root .ln.inl .ch{ display:none !important; }
-body.nochords #bk-root .tp{ display:none; }
-body.nonotes #bk-root .nmk, body.nonotes #bk-root .bk-note{ display:none !important; }
-body.nonotes #bk-root .bk-mk{ background:none !important; }
-body.nonotes #bk-root .ln.has-nmk{ padding-top:0 !important; }
+body.nochords main #bk-root .ln.chords{ display:none !important; }
+body.nochords main #bk-root .il > .ch, body.nochords main #bk-root .ln.inl .ch{ display:none !important; }
+body.nochords main #bk-root .tp{ display:none; }
+body.nonotes main #bk-root .nmk, body.nonotes main #bk-root .bk-note{ display:none !important; }
+body.nonotes main #bk-root .bk-mk{ background:none !important; }
+body.nonotes main #bk-root .ln.has-nmk{ padding-top:0 !important; }
 /* רק אקורדים */
-body.chonly #bk-root .sheet .ln:not(.chords):not(.sec):not(.inl):not(.links):not(.sh-tab):not(.keychg){ display:none !important; }
-body.chonly #bk-root .sheet .il > span{ display:none !important; }
-body.chonly #bk-root .sheet .il .ch.noch{ display:none !important; }
-body.chonly #bk-root .sheet .wg{ gap:.4em; }
-body.chonly #bk-root .sheet .ln.inl{ gap:.2em .9em; }
-body.chonly #bk-root .sheet .ln.inl, body.chonly #bk-root .sheet .ln.chords{ margin-bottom:.3em; }
+body.chonly main #bk-root .sheet .ln:not(.chords):not(.sec):not(.inl):not(.links):not(.sh-tab):not(.keychg){ display:none !important; }
+body.chonly main #bk-root .sheet .il > span{ display:none !important; }
+body.chonly main #bk-root .sheet .il .ch.noch{ display:none !important; }
+body.chonly main #bk-root .sheet .wg{ gap:.4em; }
+body.chonly main #bk-root .sheet .ln.inl{ gap:.2em .9em; }
+body.chonly main #bk-root .sheet .ln.inl, body.chonly main #bk-root .sheet .ln.chords{ margin-bottom:.3em; }
 /* סרגל תחתון: גלילה אוטומטית ומעבר בין שירים */
 .dock{ position:fixed; z-index:20; inset:auto 0 0; display:flex; justify-content:center; pointer-events:none; padding:0 10px calc(12px + env(safe-area-inset-bottom, 0px)); }
 .dock-in{ pointer-events:auto; display:flex; align-items:center; gap:6px; background:rgba(26,10,16,.92); color:#fff; border-radius:999px; padding:6px; box-shadow:0 8px 30px rgba(0,0,0,.3); backdrop-filter:blur(8px); }
@@ -126,7 +126,18 @@ body.chonly #bk-root .sheet .ln.inl, body.chonly #bk-root .sheet .ln.chords{ mar
 .toast{ position:fixed; z-index:40; inset:auto 0 86px; margin:0 auto; width:max-content; max-width:90vw; background:#1a0a10; color:#fff; padding:10px 18px; border-radius:999px; font-weight:700; box-shadow:0 6px 20px rgba(0,0,0,.3); }
 .flash{ animation:fl 1.2s ease; }
 @keyframes fl{ 0%{ box-shadow:0 0 0 4px #e8559a; } 100%{ box-shadow:0 0 0 0 transparent; } }
-@media print{ .top, .dock, .sheetpanel, .scrim{ display:none !important; } main{ padding:0; } }
+@page{ size:A4; margin:15mm 14mm; }
+@media screen{ #bk-print{ display:none !important; } }
+@media print{
+  html, body{ background:#fff !important; overflow:visible !important; }
+  body > *:not(#bk-print){ display:none !important; }
+  #bk-print{ display:block !important; color:#000; }
+  #bk-print *{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  #bk-print .bk{ --z:1; }
+  #bk-print .bk-song{ break-before:page; }
+  #bk-print .bk > .bk-song:first-child{ break-before:auto; }
+}
+.tb.printb{ }
 </style>
 <style id="bkcss"></style>
 </head>
@@ -137,6 +148,7 @@ body.chonly #bk-root .sheet .ln.inl, body.chonly #bk-root .sheet .ln.chords{ mar
     <span class="now" id="now"></span>
     <button class="tb" id="bSongs" aria-label="רשימת השירים">☰ <span class="tl">שירים</span></button>
     <button class="tb blindb" id="bBlind" aria-pressed="false" title="אותיות ואקורדים גדולים במיוחד">👁️ <span class="tl">אני עיוור/ת</span></button>
+    <button class="tb" id="bPrint" aria-label="הדפסה או שמירה כ־PDF" title="הדפסה / PDF, בדיוק כמו החוברת המודפסת">🖨 <span class="tl">הדפסה</span></button>
     <button class="tb" id="bSet" aria-label="הגדרות תצוגה">⚙︎ <span class="tl">תצוגה</span></button>
   </div>
   <div class="upd" id="upd" hidden></div>
@@ -162,6 +174,7 @@ body.chonly #bk-root .sheet .ln.inl, body.chonly #bk-root .sheet .ln.chords{ mar
   <div class="opt"><div>🎸 רק אקורדים<small>בלי מילים, כל שיר קצר ונכנס במסך</small></div><input type="checkbox" class="sw" id="oChOnly"></div>
   <div class="opt"><div>💬 הערות<small>התגיות מעל האקורדים וההערות</small></div><input type="checkbox" class="sw" id="oNotes" checked></div>
   <div class="opt"><div>🔆 המסך לא נכבה<small>בזמן שהחוברת פתוחה</small></div><input type="checkbox" class="sw" id="oWake"></div>
+  <div class="opt"><div>🖨 הדפסה / שמירה כ־PDF<small>בדיוק כמו החוברת המודפסת (A4)</small></div><button class="tb" id="oPrint" style="background:var(--wine);border-color:var(--wine)">הדפסה</button></div>
   <div class="opt"><div>⛶ מסך מלא</div><button class="tb" id="oFull" style="background:var(--wine);border-color:var(--wine)">הפעלה</button></div>
 </section>
 
@@ -374,6 +387,20 @@ document.addEventListener('click', e => {
   if(nv) P.tp[sec.dataset.sid] = nv; else delete P.tp[sec.dataset.sid]; savePrefs(); applyTp(sec);
 });
 addEventListener('resize', () => applyPrefs());
+
+/* ---- הדפסה: עותק נקי של החוברת המקורית (בלי התאמות המסך), כך שההדפסה זהה לקובץ ה־PDF ---- */
+function buildPrint(){
+  if(!BOOK) return false;
+  let w = $('#bk-print'); if(w) w.remove();
+  w = document.createElement('div'); w.id = 'bk-print';
+  w.innerHTML = `<div id="bk-root">${BOOK.html}</div>`;
+  const bk = $('.bk', w); if(bk && P.chonly) bk.classList.add('chonly');
+  document.body.appendChild(w); return true;
+}
+function doPrint(){ closePanels(); if(SC.on) setScroll(false); if(!buildPrint()){ toast('החוברת עוד נטענת'); return; } setTimeout(() => window.print(), 60); }
+addEventListener('beforeprint', () => { if(!$('#bk-print')) buildPrint(); });
+addEventListener('afterprint', () => { const w = $('#bk-print'); if(w) w.remove(); });
+$('#bPrint').onclick = doPrint; $('#oPrint').onclick = doPrint;
 applyPrefs(); load();
 </script>
 </body>
