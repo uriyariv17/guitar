@@ -85,6 +85,20 @@ body.chonly main #bk-root .sheet .il .ch.noch{ display:none !important; }
 body.chonly main #bk-root .sheet .wg{ gap:.4em; }
 body.chonly main #bk-root .sheet .ln.inl{ gap:.2em .9em; }
 body.chonly main #bk-root .sheet .ln.inl, body.chonly main #bk-root .sheet .ln.chords{ margin-bottom:.3em; }
+
+.prc{ display:grid; gap:8px; }
+.prb{ appearance:none; display:grid; gap:2px; text-align:start; border:1px solid var(--line); background:#fff; border-radius:14px; padding:12px 14px; cursor:pointer; font-size:1.02rem; }
+.prb:hover{ border-color:var(--wine); background:#fbf3f6; }
+.prb small{ color:var(--muted); font-size:.85rem; }
+@media print{
+  #bk-print.pm-page .bk-song{ break-before:page; }
+  #bk-print.pm-page .bk > .bk-song:first-child{ break-before:auto; }
+  #bk-print.pm-fit .bk-song{ break-before:page; break-inside:avoid; }
+  #bk-print.pm-fit .bk > .bk-song:first-child{ break-before:auto; }
+  #bk-print.pm-flow .bk-song{ break-before:auto !important; }
+  #bk-print.pm-flow .bk-cover{ break-after:page; }
+}
+#bk-print.measuring{ display:block !important; position:fixed !important; top:0; left:-10000px; width:182mm; visibility:hidden; background:#fff; }
 /* סרגל תחתון: גלילה אוטומטית ומעבר בין שירים */
 .dock{ position:fixed; z-index:20; inset:auto 0 0; display:flex; justify-content:center; pointer-events:none; padding:0 10px calc(12px + env(safe-area-inset-bottom, 0px)); }
 .dock-in{ pointer-events:auto; display:flex; align-items:center; gap:6px; background:rgba(26,10,16,.92); color:#fff; border-radius:999px; padding:6px; box-shadow:0 8px 30px rgba(0,0,0,.3); backdrop-filter:blur(8px); }
@@ -134,8 +148,7 @@ body.chonly main #bk-root .sheet .ln.inl, body.chonly main #bk-root .sheet .ln.c
   #bk-print{ display:block !important; color:#000; }
   #bk-print *{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
   #bk-print .bk{ --z:1; }
-  #bk-print .bk-song{ break-before:page; }
-  #bk-print .bk > .bk-song:first-child{ break-before:auto; }
+
 }
 .tb.printb{ }
 </style>
@@ -166,6 +179,14 @@ body.chonly main #bk-root .sheet .ln.inl, body.chonly main #bk-root .sheet .ln.c
 
 <div class="scrim" id="scrim"></div>
 <section class="sheetpanel" id="pSongs" aria-label="רשימת השירים"><div class="grab"></div><div class="sp-h"><h3>השירים</h3><button class="x" data-close aria-label="סגירה">✕</button></div><ol class="toc" id="toc"></ol></section>
+<section class="sheetpanel" id="pPrint" aria-label="הדפסה"><div class="grab"></div><div class="sp-h"><h3>🖨 הדפסה / שמירה כ־PDF</h3><button class="x" data-close aria-label="סגירה">✕</button></div>
+  <div class="prc">
+    <button class="prb" data-pr="page"><b>📄 כל שיר בעמוד חדש</b><small>כל שיר מתחיל בעמוד משלו. שיר ארוך ממשיך לעמוד הבא.</small></button>
+    <button class="prb" data-pr="fit"><b>🗜 כל שיר נכנס בעמוד אחד</b><small>שיר ארוך מתחלק לשני טורים, ואם צריך גם מוקטן, כמו בחוברת שמורידים מהאפליקציה.</small></button>
+    <button class="prb" data-pr="flow"><b>📃 ברצף, בלי עמודים חדשים</b><small>הכי חסכוני בנייר.</small></button>
+  </div>
+  <p class="muted" style="margin:10px 2px 0;font-size:.85rem">בחלון ההדפסה אפשר לבחור מדפסת, או "שמירה כ־PDF". מומלץ לסמן שם "גרפיקות רקע" כדי שהצבעים יודפסו.</p>
+</section>
 <section class="sheetpanel" id="pSet" aria-label="הגדרות תצוגה"><div class="grab"></div><div class="sp-h"><h3>תצוגה</h3><button class="x" data-close aria-label="סגירה">✕</button></div>
   <div class="opt"><div>גודל אותיות<small>חל על כל החוברת</small></div><div class="size"><button id="zMinus" aria-label="קטן יותר">א−</button><b id="zVal">100%</b><button id="zPlus" aria-label="גדול יותר">א+</button></div></div>
   <div class="opt"><div>👁️ אני עיוור/ת<small>אותיות ואקורדים גדולים במיוחד, עבים ובניגודיות גבוהה</small></div><input type="checkbox" class="sw" id="oBlind"></div>
@@ -389,18 +410,52 @@ document.addEventListener('click', e => {
 addEventListener('resize', () => applyPrefs());
 
 /* ---- הדפסה: עותק נקי של החוברת המקורית (בלי התאמות המסך), כך שההדפסה זהה לקובץ ה־PDF ---- */
-function buildPrint(){
+function buildPrint(mode){
   if(!BOOK) return false;
+  mode = mode || 'page';
   let w = $('#bk-print'); if(w) w.remove();
-  w = document.createElement('div'); w.id = 'bk-print';
+  w = document.createElement('div'); w.id = 'bk-print'; w.className = 'pm-' + mode;
   w.innerHTML = `<div id="bk-root">${BOOK.html}</div>`;
   const bk = $('.bk', w); if(bk && P.chonly) bk.classList.add('chonly');
-  document.body.appendChild(w); return true;
+  document.body.appendChild(w);
+  if(mode === 'fit') fitSongs(w);
+  return true;
 }
-function doPrint(){ closePanels(); if(SC.on) setScroll(false); if(!buildPrint()){ toast('החוברת עוד נטענת'); return; } setTimeout(() => window.print(), 60); }
-addEventListener('beforeprint', () => { if(!$('#bk-print')) buildPrint(); });
-addEventListener('afterprint', () => { const w = $('#bk-print'); if(w) w.remove(); });
-$('#bPrint').onclick = doPrint; $('#oPrint').onclick = doPrint;
+/* כל שיר בעמוד אחד: אותו חישוב כמו בחוברת שמורידים מהאפליקציה (שני טורים, ואם צריך הקטנה) */
+const MINZ = .6;
+function fitSongs(w){
+  w.classList.add('measuring');
+  const probe = document.createElement('div'); probe.style.height = '267mm'; w.appendChild(probe);
+  const H = probe.getBoundingClientRect().height * .97; probe.remove();
+  let over = 0;
+  w.querySelectorAll('.bk-song').forEach(sec => {
+    sec.classList.remove('pg'); sec.style.removeProperty('--z');
+    const hOf = () => sec.getBoundingClientRect().height;
+    if(hOf() <= H) return;
+    sec.classList.add('bkfit'); if(hOf() <= H) return;
+    if(sec.querySelector('.bk-rep')){ sec.classList.add('bkdd'); if(hOf() <= H) return; }
+    const lns = [...sec.querySelectorAll('.sheet .ln, .bk-in, .bk-fx')];
+    const wideOK = () => lns.every(l => l.scrollWidth <= l.clientWidth + 1);
+    const fits = z => { sec.style.setProperty('--z', z.toFixed(3)); return hOf() <= H && wideOK(); };
+    const best = () => { if(fits(1)) return 1; if(!fits(MINZ)) return 0; let lo = MINZ, hi = 1; for(let k = 0; k < 7; k++){ const m = (lo + hi) / 2; if(fits(m)) lo = m; else hi = m; } return lo; };
+    sec.classList.add('bkcols'); const z2 = best();
+    sec.classList.remove('bkcols'); const z1 = best();
+    let z;
+    if(z2 || z1){ const two = z2 >= z1; sec.classList.toggle('bkcols', two); z = two ? z2 : z1; }
+    else { z = MINZ; sec.classList.add('bkcols'); sec.style.setProperty('--z', z); if(!wideOK()) sec.classList.remove('bkcols'); }
+    sec.style.setProperty('--z', z.toFixed(3));
+    if(hOf() > H || !wideOK()) over++;
+  });
+  w.classList.remove('measuring');
+  if(over) toast(over === 1 ? 'שיר אחד ארוך מדי גם בהקטנה, והוא ימשיך לעמוד שני.' : `${over} שירים ארוכים מדי גם בהקטנה, והם ימשיכו לעמוד שני.`);
+  return over;
+}
+let PRINTING = false;
+function doPrint(mode){ closePanels(); if(SC.on) setScroll(false); if(!buildPrint(mode)){ toast('החוברת עוד נטענת'); return; } PRINTING = true; setTimeout(() => window.print(), 80); }
+addEventListener('beforeprint', () => { if(!$('#bk-print')) buildPrint('page'); });
+addEventListener('afterprint', () => { PRINTING = false; const w = $('#bk-print'); if(w) w.remove(); });
+$('#pPrint').addEventListener('click', e => { const b = e.target.closest('[data-pr]'); if(b) doPrint(b.dataset.pr); });
+$('#bPrint').onclick = () => openPanel('#pPrint'); $('#oPrint').onclick = () => openPanel('#pPrint');
 applyPrefs(); load();
 </script>
 </body>
