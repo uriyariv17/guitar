@@ -5591,7 +5591,8 @@ function flowGuess(id){
   }
 }
 /* ===== 🎧 זיהוי והקראת דרגות משיר: קובץ מוזיקה (ניתוח מראש) או מיקרופון (בזמן אמת) ===== */
-const LS_ = Object.assign({speak:'deg', lead:true, rate:1.05, lang:'he', show:'deg', key:'', rel:'', sens:1}, (() => { try{ return JSON.parse(localStorage.getItem('pritah.listen') || '{}'); }catch(e){ return {}; } })());
+const LS_ = Object.assign({speak:'deg', lead:true, rate:1.25, lang:'he', show:'deg', key:'', rel:'', sens:1}, (() => { try{ return JSON.parse(localStorage.getItem('pritah.listen') || '{}'); }catch(e){ return {}; } })());
+LS_.sens = 1; /* המחוון הוסר */
 const LZ = {mode:'file', segs:[], key:null, url:'', name:'', dur:0, cur:-1, spoken:-1, raf:0, busy:false, mic:null};
 const lsSave = () => { try{ localStorage.setItem('pritah.listen', JSON.stringify({speak:LS_.speak, lead:LS_.lead, rate:LS_.rate, lang:LS_.lang, show:LS_.show, key:LS_.key, rel:LS_.rel, sens:LS_.sens})); }catch(e){} };
 const LZ_NOTE = ['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
@@ -5607,7 +5608,10 @@ function lzFFT(re, im){
   }
 }
 /* תבניות: מז׳ור, מינור (ושבע כמז׳ור/מינור עם צליל נוסף חלש) */
-const LZ_TPL = (() => { const out = []; for(let r = 0; r < 12; r++){ [[[0, 4, 7], ''], [[0, 3, 7], 'm']].forEach(([iv, q]) => { const t = new Float32Array(12); iv.forEach((x, j) => t[(r + x) % 12] = j === 0 ? 1 : j === 2 ? .8 : .9); out.push({r, q, t:lzUnit(lzCenter(t))}); }); } return out; })();
+const LZ_TPL = (() => { const out = [], OPT = (typeof LZ_OPT !== 'undefined' ? LZ_OPT : {}), ext = OPT.ext ?? true, only7 = OPT.only7 ?? true;
+  const TY = [[[0, 4, 7], '', ''], [[0, 3, 7], 'm', 'm']].concat(ext ? (only7 ? [[[0, 4, 7, 10], '7', '']] : [[[0, 4, 7, 10], '7', ''], [[0, 3, 7, 10], 'm7', 'm'], [[0, 4, 7, 11], 'maj7', '']]) : []);
+  for(let r = 0; r < 12; r++) TY.forEach(([iv, q, b]) => { const t = new Float32Array(12); iv.forEach((x, j) => t[(r + x) % 12] = j === 0 ? 1 : j === 1 ? .9 : j === 2 ? .8 : .7); out.push({r, q, b, x:q !== b, t:lzUnit(lzCenter(t))}); });
+  return out; })();
 function lzCenter(v){ const m = v.reduce((a, b) => a + b, 0) / v.length; return v.map(x => x - m); }
 function lzUnit(v){ let s = 0; for(const x of v) s += x * x; s = Math.sqrt(s) || 1; return v.map(x => x / s); }
 function lzKeyOf(sum){
@@ -5721,13 +5725,13 @@ function lzDecode(bc, key, opt){
   opt = opt || {};
   const S = LZ_TPL.length, NS = S + 1, T = bc.length, keyPcs = new Set();
   if(key){ const tonic = key.minor ? (key.pc + 3) % 12 : key.pc; [0, 2, 4, 5, 7, 9, 11].forEach(x => keyPcs.add((tonic + x) % 12)); }
-  const dia = LZ_TPL.map(Tp => { if(!key) return 0; const tonic = key.minor ? (key.pc + 3) % 12 : key.pc, d = (Tp.r - tonic + 12) % 12; const maj = [0, 5, 7], min = [2, 4, 9]; if(Tp.q === '' && maj.includes(d)) return 1; if(Tp.q === 'm' && min.includes(d)) return 1; if(key.minor && Tp.q === '' && d === 4) return .6; /* V מז׳ורי במינור */ return 0; });
-  const em = new Array(T);
+  const dia = LZ_TPL.map(Tp => { if(!key) return 0; const tonic = key.minor ? (key.pc + 3) % 12 : key.pc, d = (Tp.r - tonic + 12) % 12; const maj = [0, 5, 7], min = [2, 4, 9]; if(Tp.q === '7') return d === 7 ? 1 : key.minor && d === 4 ? .8 : 0; if(Tp.b === '' && maj.includes(d)) return 1; if(Tp.b === 'm' && min.includes(d)) return 1; if(key.minor && Tp.b === '' && d === 4) return .6; /* V מז׳ורי במינור */ return 0; });
+  const EXP = (typeof LZ_OPT !== 'undefined' && LZ_OPT.exp != null) ? LZ_OPT.exp : .08, em = new Array(T);
   for(let t = 0; t < T; t++){
     const x = bc[t], cn = lzUnit(lzCenter(Array.from(x.c))), bs = Array.from(x.bc), bsum = bs.reduce((a, v) => a + v, 0) || 1, row = new Float32Array(NS);
     for(let s = 0; s < S; s++){ const Tp = LZ_TPL[s].t; let v = 0; for(let i = 0; i < 12; i++) v += cn[i] * Tp[i];
-      const br = bs[LZ_TPL[s].r] / bsum, b3 = bs[(LZ_TPL[s].r + (LZ_TPL[s].q ? 3 : 4)) % 12] / bsum, b5 = bs[(LZ_TPL[s].r + 7) % 12] / bsum;
-      row[s] = v + .35 * br + .1 * (b3 + b5) + .07 * dia[s]; }
+      const br = bs[LZ_TPL[s].r] / bsum, b3 = bs[(LZ_TPL[s].r + (LZ_TPL[s].b ? 3 : 4)) % 12] / bsum, b5 = bs[(LZ_TPL[s].r + 7) % 12] / bsum;
+      row[s] = v + .35 * br + .1 * (b3 + b5) + .07 * dia[s] - (LZ_TPL[s].x ? EXP : 0); }
     row[S] = x.e < .06 ? 2 : -1;
     em[t] = row;
   }
@@ -5747,6 +5751,16 @@ function lzSegments(ft, bc, dec){
   for(let t = 0; t < bc.length; t++){
     const st = dec.path[t], l = segs[segs.length - 1];
     if(l && l.st === st){ l.t1 = bc[t].f1 * dt + off; l.b1 = t; } else segs.push({st, t0:t ? bc[t].f0 * dt + off : 0, t1:bc[t].f1 * dt + off, b0:t, b1:t});
+  }
+  /* חידוד גבולות: בודקים פריים־פריים סביב כל החלפה איפה האקורד החדש באמת מתחיל */
+  const fs = (f, st) => { if(st >= S) return 0; const c = new Array(12).fill(0); for(let j = Math.max(0, f - 1); j <= Math.min(ft.F - 1, f + 1); j++) for(let k = 0; k < 12; k++) c[k] += ft.chroma[j * 12 + k]; const cn = lzUnit(lzCenter(c)), T = LZ_TPL[st].t; let v = 0; for(let k = 0; k < 12; k++) v += cn[k] * T[k]; return v; };
+  for(let i = 1; i < segs.length; i++){
+    const A = segs[i - 1], B = segs[i]; if(A.st >= S || B.st >= S) continue;
+    const f0 = bc[B.b0].f0, w = Math.max(2, Math.floor(Math.min(bc[B.b0].f1 - bc[B.b0].f0, bc[B.b0 - 1].f1 - bc[B.b0 - 1].f0) * .75));
+    const lo = Math.max(bc[A.b0].f0 + 1, f0 - w), hi = Math.min(bc[B.b1].f1 - 1, f0 + w); if(hi <= lo) continue;
+    const dlt = []; for(let f = lo; f < hi; f++) dlt.push(fs(f, A.st) - fs(f, B.st));
+    let best = f0, bs = -1e9; for(let f = lo; f <= hi; f++){ let v = 0; for(let j = lo; j < f; j++) v += dlt[j - lo]; for(let j = f; j < hi; j++) v -= dlt[j - lo]; if(v > bs){ bs = v; best = f; } }
+    const t = best * dt + off - .07; if(t > A.t0 + .15 && t < B.t1 - .15){ A.t1 = t; B.t0 = t; }
   }
   segs.forEach(x => {
     const acc = new Float32Array(S); for(let t = x.b0; t <= x.b1; t++) for(let k = 0; k < S; k++) acc[k] += dec.em[t][k];
@@ -5771,7 +5785,7 @@ function lzKeyFromChords(path, bc){
   for(let pc = 0; pc < 12; pc++) for(const minor of [false, true]){
     const tonic = minor ? (pc + 3) % 12 : pc; let s = 0;
     for(let t = 0; t < path.length; t++){ const st = path[t]; if(st >= S) continue; const T = LZ_TPL[st], d = (T.r - tonic + 12) % 12;
-      const ok = (T.q === '' && [0, 5, 7].includes(d)) || (T.q === 'm' && [2, 4, 9].includes(d)); if(ok) s += 1; if(T.r === pc && T.q === (minor ? 'm' : '')) s += .35; if((t === 0 || t === path.length - 1) && T.r === pc) s += 2; }
+      const ok = (T.b === '' && [0, 5, 7].includes(d)) || (T.b === 'm' && [2, 4, 9].includes(d)); if(ok) s += 1; if(T.r === pc && T.b === (minor ? 'm' : '')) s += .35; if((t === 0 || t === path.length - 1) && T.r === pc) s += 2; }
     if(s > bs){ bs = s; best = {pc, minor}; }
   }
   return best;
@@ -5808,12 +5822,19 @@ function lzDeg(name){
   const keep = DEG.ctx; DEG.ctx = cx; try{ return degLabel(name).t; } finally { DEG.ctx = keep; }
 }
 const LZ_HE = {1:'אחת', 2:'שתיים', 3:'שלוש', 4:'ארבע', 5:'חמש', 6:'שש', 7:'שבע'}, LZ_EN = {1:'one', 2:'two', 3:'three', 4:'four', 5:'five', 6:'six', 7:'seven'};
+/* מה להקראה: רק המספר כשהאקורד הוא הדרגה הטבעית בסולם; סוג האקורד נאמר רק כשהוא שונה מהטבעי או מחוץ לסולם */
 function lzSayText(name){
   const d = lzDeg(name); if(!d) return '';
   const m = d.match(/^(\d)([b#]?)(.*)$/); if(!m) return d;
-  const he = LS_.lang === 'he', num = (he ? LZ_HE : LZ_EN)[m[1]] || m[1], acc = m[2] === 'b' ? (he ? ' במול' : ' flat') : m[2] === '#' ? (he ? ' דיאז' : ' sharp') : '';
-  const q = /^m(?!aj)/.test(m[3]) ? (he ? ' מינור' : ' minor') : /dim/.test(m[3]) ? (he ? ' מוקטן' : ' diminished') : '';
-  return num + acc + (LS_.speak === 'num' ? '' : q);
+  const he = LS_.lang === 'he', n = +m[1], num = (he ? LZ_HE : LZ_EN)[n] || m[1];
+  const acc = m[2] === 'b' ? (he ? ' במול' : ' flat') : m[2] === '#' ? (he ? ' דיאז' : ' sharp') : '';
+  const q = /^m(?!aj)/.test(m[3]) ? 'm' : /dim|°/.test(m[3]) ? 'dim' : '';
+  const k = lzKeyObj(), rel = LS_.rel ? LS_.rel !== '0' : DEG.rel, minorCtx = !!(k && k.minor && !rel);
+  const nat = (minorCtx ? {1:'m', 2:'dim', 3:'', 4:'m', 5:'m', 6:'', 7:''} : {1:'', 2:'m', 3:'m', 4:'', 5:'', 6:'m', 7:'dim'})[n];
+  const qw = q === 'm' ? (he ? ' מינור' : ' minor') : q === 'dim' ? (he ? ' מוקטן' : ' diminished') : (he ? ' מז׳ור' : ' major');
+  if(LS_.speak === 'num') return num + acc;
+  if(LS_.speak === 'full') return num + acc + (q ? qw : '');
+  return num + acc + (acc || q !== nat ? qw : '');
 }
 let LZ_VOICE = null;
 function lzVoice(){
@@ -5865,12 +5886,11 @@ function renderListen(){
     <p class="muted" style="margin:0">מעלים קובץ של שיר מהטלפון או מהמחשב. המערכת מזהה את האקורדים והסולם, ובזמן ההשמעה מראה ואומרת בקול איזו דרגה מתנגנת. אפשר גם להקשיב דרך המיקרופון (יוטיוב, נגינה חיה). הזיהוי אוטומטי ולא תמיד מדויק: אפשר לתקן כל אקורד בלחיצה.</p>
     <div class="seg lz-modes" role="tablist"><button type="button" data-lz="mode" data-v="file" aria-pressed="true">📁 קובץ מוזיקה</button><button type="button" data-lz="mode" data-v="mic" aria-pressed="false">🎤 מיקרופון</button></div>
     <div class="lz-opts">
-      <label>הקראה <select data-lzo="speak"><option value="deg">דרגה וסוג (שש מינור)</option><option value="num">רק המספר (שש)</option><option value="off">בלי הקראה</option></select></label>
+      <label>הקראה <select data-lzo="speak"><option value="deg">מספר, וסוג רק כשהוא חריג</option><option value="full">תמיד גם הסוג (שש מינור)</option><option value="num">רק המספר</option><option value="off">בלי הקראה</option></select></label>
       <label>שפה <select data-lzo="lang"><option value="he">עברית</option><option value="en">English</option></select></label>
       <label class="lz-fileonly"><input type="checkbox" data-lzo="lead"> להקדים (לומר רגע לפני ההחלפה)</label>
       <label>מהירות דיבור <input type="range" min=".7" max="1.6" step=".05" data-lzo="rate" style="width:90px"></label>
       <label>להציג <select data-lzo="show"><option value="deg">דרגות</option><option value="chord">אקורדים</option></select></label>
-      <label class="lz-fileonly">החלפות אקורד: פחות <input type="range" min=".4" max="2.5" step=".1" data-lzo="sens" style="width:90px"> יותר</label>
       <button type="button" class="btn small" data-lz="test">🔊 בדיקת הקראה</button>
       <label>סולם <select data-lzo="key">${keyOpts}</select></label>
       <label>שיר במינור <select data-lzo="rel"><option value="1">לפי המז׳ור היחסי (Em = 6m)</option><option value="0">מהטוניקה (Em = 1m)</option></select></label>
@@ -5892,7 +5912,7 @@ function renderListen(){
       <div class="lz-now"><div class="lz-big" id="lz-mbig">–</div><div class="lz-sub"><b id="lz-mchord" dir="ltr"></b><span id="lz-mkey"></span></div></div>
     </div>`;
   box.querySelector('[data-lzo="speak"]').value = LS_.speak; box.querySelector('[data-lzo="lang"]').value = LS_.lang; box.querySelector('[data-lzo="lead"]').checked = LS_.lead;
-  box.querySelector('[data-lzo="rate"]').value = LS_.rate; box.querySelector('[data-lzo="sens"]').value = LS_.sens; box.querySelector('[data-lzo="show"]').value = LS_.show; box.querySelector('[data-lzo="key"]').value = LS_.key; box.querySelector('[data-lzo="rel"]').value = LS_.rel || (DEG.rel ? '1' : '0');
+  box.querySelector('[data-lzo="rate"]').value = LS_.rate; box.querySelector('[data-lzo="show"]').value = LS_.show; box.querySelector('[data-lzo="key"]').value = LS_.key; box.querySelector('[data-lzo="rel"]').value = LS_.rel || (DEG.rel ? '1' : '0');
   lzVoiceWarn();
 }
 function lzRenderTL(){
