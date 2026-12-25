@@ -587,6 +587,19 @@ body.synk #v-youth .sk-who h2{ font-size:clamp(1.7rem, 4vw, 2.4rem); line-height
 .ms-dh{ display:flex; justify-content:space-between; align-items:center; } .ms-dh h3{ margin:0; }
 .ms-dlg h4{ margin:14px 0 6px; }
 .lz-dlg{ width:min(760px, 96vw); }
+.kk-bar{ position:fixed; z-index:60; inset-inline:8px; bottom:calc(8px + env(safe-area-inset-bottom)); display:flex; align-items:center; gap:6px; padding:8px 10px; border-radius:18px; background:var(--surface, #fff); border:1px solid var(--line); box-shadow:0 8px 30px rgba(0,0,0,.18); max-width:760px; margin-inline:auto; }
+.kk-bar[hidden]{ display:none; }
+.kk-b{ border:0; background:var(--surface-2); border-radius:12px; min-width:38px; height:38px; font-size:1.05rem; cursor:pointer; }
+.kk-b[aria-pressed="true"]{ background:var(--blue); color:var(--blue-ink); }
+.kk-main{ min-width:46px; height:46px; font-size:1.3rem; background:var(--blue); color:var(--blue-ink); }
+.kk-deg{ min-width:58px; text-align:center; font-size:1.7rem; font-weight:800; color:var(--blue); }
+.kk-mid{ flex:1; min-width:60px; display:grid; gap:2px; font-size:.75rem; color:var(--ink-2); }
+.kk-mid input{ width:100%; }
+body.kk-mode main{ padding-bottom:90px; }
+body.kk-mode #dg-back{ display:none !important; }
+#sh-body .kk-line{ background:color-mix(in srgb, var(--blue) 9%, transparent); border-radius:8px; transition:background .2s; }
+#sh-body b.ch.kk-on{ background:var(--blue); color:var(--blue-ink) !important; border-radius:6px; padding:0 3px; box-shadow:0 0 0 3px color-mix(in srgb, var(--blue) 30%, transparent); }
+#sh-body b.ch.kk-pin{ outline:3px solid #f0a500; }
 .lz-set summary{ cursor:pointer; font-weight:600; padding:4px 0; }
 .lz-set[open] summary{ margin-bottom:8px; }
 .lz-dlg .lz-drop[hidden]{ display:none; }
@@ -2791,6 +2804,16 @@ body.prog-sel-on .sheet .ch[data-c]{ cursor:crosshair; outline:1px dashed #8b5cf
   </form>
 </dialog>
 
+<div id="kk-bar" class="kk-bar" hidden>
+  <button type="button" class="kk-b kk-main" data-kk="pp" id="kk-pp" aria-label="ניגון או עצירה">▶</button>
+  <div class="kk-deg" id="kk-deg" dir="ltr">–</div>
+  <div class="kk-mid"><input type="range" id="kk-pos" min="0" max="1" step=".1" value="0" aria-label="מיקום בשיר" dir="ltr"><span id="kk-time" dir="ltr">0:00</span></div>
+  <button type="button" class="kk-b" data-kk="back" title="5 שניות אחורה">⏪</button>
+  <button type="button" class="kk-b" data-kk="fix" id="kk-fix" aria-pressed="false" title="תיקון סנכרון: לוחצים על אקורד בדף ברגע שהוא מתנגן">✋</button>
+  <button type="button" class="kk-b" data-kk="save" id="kk-save" hidden title="שמירת הסנכרון בשיר">💾</button>
+  <button type="button" class="kk-b" data-kk="set" title="הגדרות, הקלטה ותיקון אקורדים">⚙️</button>
+  <button type="button" class="kk-b" data-kk="close" title="סגירה">✕</button>
+</div>
 <dialog id="dlg-lz" class="wide lz-dlg">
   <div class="spread"><h3 id="lz-title">🎧 הקראת דרגות</h3><button type="button" class="btn ghost small" data-lzclose>✕ סגירה</button></div>
   <div id="th-listen" class="stack"></div>
@@ -5914,7 +5937,7 @@ function renderListen(){
         <audio id="lz-audio" controls preload="auto" style="width:100%"></audio>
         <div class="lz-now"><div class="lz-big" id="lz-big">–</div><div class="lz-sub"><b id="lz-chord" dir="ltr"></b><span id="lz-next"></span><span id="lz-keyl"></span></div></div>
         <div class="lz-tl" id="lz-tl" dir="ltr"></div>
-        <div class="row lz-acts"><button type="button" class="btn small" data-lz="copy">📋 העתקת האקורדים</button><button type="button" class="btn small primary" data-lz="savesong" hidden>💾 שמירת התיקונים בשיר</button><span class="muted" style="font-size:.85rem">לחיצה על משבצת מקפיצה לשם. ✎ לתיקון אקורד.</span></div>
+        <div class="row lz-acts"><button type="button" class="btn small" data-lz="copy">📋 העתקת האקורדים</button><button type="button" class="btn small primary" data-lz="kk" hidden>📜 נגינה על דף השיר</button><button type="button" class="btn small primary" data-lz="savesong" hidden>💾 שמירת התיקונים בשיר</button><span class="muted" style="font-size:.85rem">לחיצה על משבצת מקפיצה לשם. ✎ לתיקון אקורד.</span></div>
       </div>
     </div>
     <div id="lz-mic" hidden>
@@ -5946,6 +5969,7 @@ function lzTick(){
   const nx = LZ.segs.slice(Math.max(0, i + 1)).find(x => x.name && (!LZ.segs[i] || x.name !== LZ.segs[i].name));
   $('#lz-next').textContent = nx ? `הבא: ${lzLabel(nx.name)} בעוד ${(nx.t0 - t).toFixed(1)} שנ׳` : '';
   const hd = $('#lz-head'); if(hd) hd.style.left = (t * 46).toFixed(1) + 'px';
+  if(KK.on) kkTick(t);
   LZ.raf = requestAnimationFrame(lzTick);
 }
 async function lzLoad(file){
@@ -5963,7 +5987,7 @@ async function lzLoad(file){
     if(!LZ.raf) LZ.raf = requestAnimationFrame(lzTick);
     if(LZ.song && LZ.song.edit){
       msg.textContent += ' שומר את ההקלטה בגוגל דרייב…';
-      try{ await lzUploadToSong(file); msg.textContent = `✓ ${file.name}: נשמר בשיר. ${n} אקורדים זוהו, אפשר לתקן כל אחד ב־✎.`; }
+      try{ await lzUploadToSong(file); $('#th-listen [data-lz="kk"]').hidden = false; msg.textContent = `✓ ${file.name}: נשמר בשיר. ${n} אקורדים זוהו, אפשר לתקן כל אחד ב־✎.`; }
       catch(e){ msg.textContent = 'הזיהוי עבד, אבל השמירה בדרייב נכשלה: ' + (e.message || '') + ' אפשר לנסות שוב.'; }
     }
   }catch(e){ msg.textContent = 'לא הצלחתי לפתוח את הקובץ. נסו קובץ MP3 או M4A אחר.'; }
@@ -5997,9 +6021,10 @@ function lzReset(){
   Object.assign(LZ, {segs:[], key:null, bc:null, ft:null, cur:-1, spoken:-1, edited:false, dur:0, keySel:''});
   if($('#lz-player')) $('#lz-player').hidden = true;
 }
-async function openLz(song){
+async function openLz(song, silent){
   song = (song && song.id && findSong(song.id)) || song;
   renderListen();
+  if(KK.on && !silent) kkStop();
   lzReset();
   const edit = canEditLib(song);
   LZ.song = {id:song.id, name:song.name, lz:song.lz, edit};
@@ -6017,7 +6042,8 @@ async function openLz(song){
   $('#lz-droptitle').textContent = has ? 'החלפת ההקלטה של השיר' : 'העלאת הקלטה לשיר';
   $('#lz-msg').textContent = 'הקובץ יישמר בתיקייה "פריטה - הקלטות" בגוגל דרייב.';
   if(!has && !edit) $('#th-listen [data-lz="mode"][data-v="mic"]').click(); else $('#th-listen [data-lz="mode"][data-v="file"]').click();
-  dlg.showModal();
+  $('#th-listen [data-lz="kk"]').hidden = !has;
+  if(!silent) dlg.showModal();
   if(has) await lzLoadStored(song.lz);
 }
 async function lzLoadStored(lz){
@@ -6079,12 +6105,134 @@ async function lzMic(btn){
   LZ.mic = {stop:() => { clearInterval(iv); stream.getTracks().forEach(t => t.stop()); try{ srcN.disconnect(); }catch(e){} LZ.mic = null; btn.textContent = '🎤 התחלת הקשבה'; btn.classList.add('primary'); }};
   btn.textContent = '⏹ עצירה'; btn.classList.remove('primary');
 }
+/* ===== סנכרון ההקלטה עם דף השיר (כמו בקריוקי) ===== */
+const KK = {on:false, song:'', els:[], base:[], times:[], anchors:{}, cur:-1, fix:false, dirty:false, shift:0, line:null};
+function kkSimp(name){
+  const c = parseChord(name); if(!c) return null;
+  const r = NOTE_IDX[c.root]; if(r == null) return null;
+  return {r, q:chordQuality(c.suf), b:c.bass ? NOTE_IDX[c.bass] : null};
+}
+function kkScore(s, a, sh){
+  if(!s || !a) return -1;
+  const ar = (a.r + sh) % 12;
+  if(ar === s.r) return a.q === s.q ? 2 : 1;
+  if(s.b != null && s.b === ar) return .8; /* הבס של האקורד בדף הוא מה שנשמע */
+  if(s.q === '' && a.q === 'm' && ar === (s.r + 9) % 12) return .3; /* C ↔ Am */
+  if(s.q === 'm' && a.q === '' && ar === (s.r + 3) % 12) return .3;
+  return -1;
+}
+/* יישור שתי רשימות: אקורדים בדף מול אקורדים ששמעו בהקלטה. מחזיר זמן לכל אקורד בדף */
+function kkAlign(S, A, sh){
+  const n = S.length, m = A.length, NEG = -1e9, SKA = -.7, SKS = -1.2;
+  const D = Array.from({length:n + 1}, () => new Float64Array(m + 1).fill(NEG)), B = Array.from({length:n + 1}, () => new Int8Array(m + 1));
+  for(let j = 0; j <= m; j++){ D[0][j] = j * SKA * .5; B[0][j] = 2; } /* דילוג על פתיחה בלי אקורדים בדף זול */
+  for(let i = 1; i <= n; i++){ D[i][0] = D[i - 1][0] + SKS; B[i][0] = 3; }
+  for(let i = 1; i <= n; i++) for(let j = 1; j <= m; j++){
+    const sc = kkScore(S[i - 1], A[j - 1], sh);
+    let best = D[i - 1][j - 1] + sc, bk = 1;                              /* התאמה */
+    const same = i > 1 && S[i - 2] && S[i - 1] && S[i - 2].r === S[i - 1].r && S[i - 2].q === S[i - 1].q;
+    const st = D[i - 1][j] + (same ? .4 : sc > 0 ? sc - 1.6 : NEG);        /* עוד אקורד מהדף בתוך אותו קטע */
+    if(st > best){ best = st; bk = 4; }
+    const sa = D[i][j - 1] + SKA; if(sa > best){ best = sa; bk = 2; }      /* קטע בהקלטה שאין בדף */
+    const ss = D[i - 1][j] + SKS; if(ss > best){ best = ss; bk = 3; }      /* אקורד בדף שלא זוהה */
+    D[i][j] = best; B[i][j] = bk;
+  }
+  let j = 0; for(let k = 1; k <= m; k++) if(D[n][k] > D[n][j]) j = k;
+  const score = D[n][j], seg = new Int32Array(n).fill(-1), kind = new Int8Array(n);
+  let i = n; while(i > 0){ const bk = B[i][j]; if(bk === 1){ seg[i - 1] = j - 1; kind[i - 1] = 1; i--; j--; } else if(bk === 4){ seg[i - 1] = j - 1; kind[i - 1] = 4; i--; } else if(bk === 2) j--; else { i--; } if(j < 0) break; }
+  return {score, seg, kind};
+}
+function kkCompute(){
+  const S = KK.els.map(e => kkSimp(e.dataset.c));
+  const A = []; LZ.segs.forEach(x => { if(!x.name) return; const l = A[A.length - 1]; if(l && l.name === x.name){ l.t1 = x.t1; return; } const p = kkSimp(x.name); if(p) A.push(Object.assign(p, {name:x.name, t0:x.t0, t1:x.t1})); });
+  if(!S.length || !A.length){ KK.base = []; KK.times = []; return; }
+  /* הדף יכול להיות בסולם אחר מההקלטה (קאפו, הזזת טונים): בודקים את כל 12 ההזזות */
+  let best = null; for(let sh = 0; sh < 12; sh++){ const r = kkAlign(S, A, sh); if(!best || r.score > best.score){ best = r; best.sh = sh; } }
+  const n = S.length, t = new Array(n).fill(null);
+  for(let i = 0; i < n; i++) if(best.seg[i] >= 0 && best.kind[i] === 1) t[i] = A[best.seg[i]].t0;
+  /* כמה אקורדים מהדף באותו קטע: מחלקים את הקטע ביניהם */
+  for(let i = 0; i < n; i++){ if(best.kind[i] !== 1) continue; let k = i + 1; while(k < n && best.kind[k] === 4 && best.seg[k] === best.seg[i]) k++; const cnt = k - i; if(cnt > 1){ const a = A[best.seg[i]]; for(let q = 1; q < cnt; q++) t[i + q] = a.t0 + (a.t1 - a.t0) * q / cnt; } }
+  /* אקורדים שלא זוהו: באמצע, בין השכנים */
+  const end = LZ.dur || (A.length ? A[A.length - 1].t1 : 0);
+  for(let i = 0; i < n; i++){ if(t[i] != null) continue; let a = i - 1; while(a >= 0 && t[a] == null) a--; let b = i + 1; while(b < n && t[b] == null) b++; const ta = a >= 0 ? t[a] : 0, tb = b < n ? t[b] : end; for(let q = a + 1; q < b; q++) t[q] = ta + (tb - ta) * (q - a) / (b - a); i = b - 1; }
+  KK.base = t; KK.shift = best.sh; kkApplyAnchors();
+}
+function kkApplyAnchors(){
+  const t = KK.base.slice(), ids = Object.keys(KK.anchors).map(Number).filter(i => i < t.length && KK.els[i] && KK.anchors[i].c === KK.els[i].dataset.c).sort((a, b) => a - b);
+  ids.forEach((a, k) => { const d = KK.anchors[a].t - KK.base[a], z = k + 1 < ids.length ? ids[k + 1] : t.length; for(let i = a; i < z; i++) t[i] = KK.base[i] + d; });
+  /* אקורדים שלפני נקודה שסומנה ידנית לא יכולים לבוא אחריה */
+  ids.forEach((a, k) => { const lo = k ? ids[k - 1] : -1; for(let i = a - 1; i > lo; i--) if(t[i] > t[i + 1] - .05) t[i] = Math.max(0, t[i + 1] - .05); });
+  for(let i = 1; i < t.length; i++) if(t[i] < t[i - 1]) t[i] = t[i - 1];
+  KK.times = t;
+}
+function kkMap(){
+  KK.els = $$('#sh-body b.ch[data-c]').filter(e => !e.classList.contains('noch'));
+  KK.cur = -1; KK.line = null; kkCompute();
+}
+function kkTick(t){
+  if(!KK.on || !KK.times.length) return;
+  let i = -1; for(let k = 0; k < KK.times.length; k++){ if(KK.times[k] <= t + .05) i = k; else break; }
+  if(i !== KK.cur){
+    if(KK.els[KK.cur]) KK.els[KK.cur].classList.remove('kk-on');
+    KK.cur = i; const el = KK.els[i];
+    if(el){ el.classList.add('kk-on'); const ln = el.closest('.ln') || el.parentElement;
+      if(ln !== KK.line){ $$('#sh-body .kk-line').forEach(x => x.classList.remove('kk-line')); ln.classList.add('kk-line'); KK.line = ln;
+        const nx = ln.nextElementSibling; if(nx && !nx.querySelector('b.ch[data-c]:not(.noch)') && nx.textContent.trim()) nx.classList.add('kk-line');
+        const r = ln.getBoundingClientRect(), bar = $('#kk-bar').getBoundingClientRect().height || 0; if(r.top < innerHeight * .18 || r.bottom > innerHeight - bar - 40) ln.scrollIntoView({block:'center', behavior:'smooth'}); } }
+  }
+  const s = LZ.segs[LZ.cur];
+  $('#kk-deg').textContent = s && s.name ? lzLabel(s.name) : '–';
+  const a = $('#lz-audio'); $('#kk-pp').textContent = a.paused ? '▶' : '⏸';
+  const pos = $('#kk-pos'); if(!KK.drag && a.duration){ pos.max = a.duration; pos.value = t; }
+  $('#kk-time').textContent = fmtSec(t).replace(/\.\d$/, '');
+}
+async function kkStart(song){
+  song = findSong(song.id) || song;
+  if(!(LZ.song && LZ.song.id === song.id && LZ.segs.length)){ await openLz(song, true); }
+  KK.on = true; KK.song = song.id; KK.fix = false; KK.dirty = false;
+  KK.anchors = Object.assign({}, (song.lz && song.lz.anchors) || {});
+  $('#kk-bar').hidden = false; $('#kk-fix').setAttribute('aria-pressed', 'false'); $('#kk-save').hidden = true;
+  document.body.classList.add('kk-mode');
+  kkMap();
+  if(!LZ.raf) LZ.raf = requestAnimationFrame(lzTick);
+}
+function kkStop(){
+  if(!KK.on) return; KK.on = false;
+  const a = $('#lz-audio'); if(a) a.pause();
+  $$('#sh-body .kk-on, #sh-body .kk-line').forEach(e => e.classList.remove('kk-on', 'kk-line'));
+  $('#kk-bar').hidden = true; document.body.classList.remove('kk-mode');
+}
+(function wireKK(){
+  /* לחיצה על אקורד בדף: קופצת אליו. במצב "תיקון": מסמנת שהאקורד הזה מתנגן עכשיו */
+  document.addEventListener('click', e => {
+    if(!KK.on) return;
+    const ch = e.target.closest('#sh-body b.ch[data-c]'); if(!ch) return;
+    const i = KK.els.indexOf(ch); if(i < 0) return;
+    e.preventDefault(); e.stopPropagation();
+    const a = $('#lz-audio');
+    if(KK.fix){ KK.anchors[i] = {t:Math.max(0, a.currentTime - .15), c:ch.dataset.c}; kkApplyAnchors(); KK.cur = -1; KK.dirty = true; if(LZ.song && LZ.song.edit) $('#kk-save').hidden = false; ch.classList.add('kk-pin'); setTimeout(() => ch.classList.remove('kk-pin'), 500); return; }
+    if(KK.times[i] != null){ a.currentTime = Math.max(0, KK.times[i] - .05); LZ.spoken = -1; if(a.paused) a.play().catch(() => {}); }
+  }, true);
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-kk]'); if(!b) return;
+    const a = $('#lz-audio'), k = b.dataset.kk;
+    if(k === 'pp'){ lzUnlockSpeech(); if(a.paused) a.play().catch(() => {}); else a.pause(); }
+    if(k === 'back'){ a.currentTime = Math.max(0, a.currentTime - 5); LZ.spoken = -1; }
+    if(k === 'fix'){ KK.fix = !KK.fix; b.setAttribute('aria-pressed', KK.fix); toast(KK.fix ? 'מצב תיקון: בזמן הניגון לוחצים על האקורד בדף ברגע שהוא מתנגן.' : 'מצב תיקון כבוי'); }
+    if(k === 'save'){ lzSaveToSong({anchors:KK.anchors}).then(() => { KK.dirty = false; b.hidden = true; toast('הסנכרון נשמר בשיר'); }).catch(() => {}); }
+    if(k === 'reset'){ KK.anchors = {}; kkApplyAnchors(); KK.cur = -1; KK.dirty = true; if(LZ.song && LZ.song.edit) $('#kk-save').hidden = false; }
+    if(k === 'set'){ $('#dlg-lz').showModal(); }
+    if(k === 'close'){ if(KK.dirty && LZ.song && LZ.song.edit && confirm('לשמור את תיקוני הסנכרון בשיר?')) lzSaveToSong({anchors:KK.anchors}).catch(() => {}); kkStop(); }
+  });
+  document.addEventListener('input', e => { if(e.target.id === 'kk-pos'){ KK.drag = true; $('#kk-time').textContent = fmtSec(+e.target.value).replace(/\.\d$/, ''); } });
+  document.addEventListener('change', e => { if(e.target.id === 'kk-pos'){ $('#lz-audio').currentTime = +e.target.value; LZ.spoken = -1; KK.drag = false; } });
+})();
 (function wireListen(){
   document.addEventListener('click', e => {
-    if(e.target.closest('#sh-lz') && SG.song) return openLz(SG.song);
+    if(e.target.closest('#sh-lz') && SG.song){ const sg = findSong(SG.song.id) || SG.song; return sg.lz && sg.lz.segs && sg.lz.segs.length ? kkStart(sg) : openLz(sg); }
     if(e.target.closest('[data-lzclose]')) $('#dlg-lz').close();
   });
-  document.addEventListener('close', e => { if(e.target.id === 'dlg-lz'){ const a = $('#lz-audio'); if(a) a.pause(); if(LZ.mic) LZ.mic.stop(); if(typeof speechSynthesis !== 'undefined') speechSynthesis.cancel(); } }, true);
+  document.addEventListener('close', e => { if(e.target.id === 'dlg-lz'){ const a = $('#lz-audio'); if(a && !KK.on) a.pause(); if(LZ.mic) LZ.mic.stop(); if(typeof speechSynthesis !== 'undefined') speechSynthesis.cancel(); } }, true);
   document.addEventListener('click', e => {
     if(!e.target.closest('#th-listen')) return;
     const b = e.target.closest('[data-lz]'); const seg = e.target.closest('.lz-seg');
@@ -6096,6 +6244,7 @@ async function lzMic(btn){
     if(a === 'mic') return lzMic(b);
     if(a === 'test') return lzSpeakTest();
     if(a === 'copy'){ const t = lzSheet(); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('האקורדים הועתקו'), () => prompt('העתיקו:', t)); return; }
+    if(a === 'kk'){ const sg = LZ.song && findSong(LZ.song.id); $('#dlg-lz').close(); if(sg){ if(KK.on){ kkMap(); const au = $('#lz-audio'); if(au.paused) au.play().catch(() => {}); } else kkStart(sg); } return; }
     if(a === 'savesong'){ lzSaveToSong().then(() => { b.hidden = true; toast('התיקונים נשמרו בשיר'); }).catch(() => {}); return; }
   });
   document.addEventListener('change', e => {
@@ -8741,6 +8890,7 @@ function renderSheet(){ const pk = inlPark(); try{ return renderSheet0(); } fina
 function renderSheet0(){
   inlHome();
   const s = SG.song, part = $('#sh-part');
+  if(KK.on && (!s || s.id !== KK.song)) kkStop();
   const editing = s && inlineOn('lib', s.id), hasSheet = s && s.sheet && s.sheet.trim();
   if(!s || (!hasSheet && !canEditLib(s))){ part.hidden = true; return; }
   part.hidden = false;
@@ -8768,6 +8918,7 @@ function renderSheet0(){
   sheetMark(body, s);
   $('#sh-degbox').innerHTML = degBtnHTML();
   $('#sh-lz').hidden = !(s.lz && s.lz.segs) && !canEditLib(s);
+  if(KK.on && KK.song === s.id) kkMap();
   $('#sh-nhint').hidden = !(snMe() && s.id);
   $('#sh-nhint').textContent = T.data ? 'לחיצה על שורה בשיר, או על שם של חלק, מוסיפה הערה לפניה. אפשר לבחור אם רק אתה רואה אותה, כל התלמידים שיש להם את השיר, או תלמידים מסוימים.' : 'לחיצה על שורה בשיר מוסיפה לך הערה לפניה. אפשר לבחור אם היא רק שלך או שגם המורה רואה אותה.';
   $('#tr-key').textContent = keyLabel(detectKey(s.sheet, s.key), SH.shift) || '–';
