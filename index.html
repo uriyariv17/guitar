@@ -5591,9 +5591,9 @@ function flowGuess(id){
   }
 }
 /* ===== 🎧 זיהוי והקראת דרגות משיר: קובץ מוזיקה (ניתוח מראש) או מיקרופון (בזמן אמת) ===== */
-const LS_ = Object.assign({speak:'deg', lead:true, rate:1.05, lang:'he', show:'deg', key:'', rel:''}, (() => { try{ return JSON.parse(localStorage.getItem('pritah.listen') || '{}'); }catch(e){ return {}; } })());
+const LS_ = Object.assign({speak:'deg', lead:true, rate:1.05, lang:'he', show:'deg', key:'', rel:'', sens:1}, (() => { try{ return JSON.parse(localStorage.getItem('pritah.listen') || '{}'); }catch(e){ return {}; } })());
 const LZ = {mode:'file', segs:[], key:null, url:'', name:'', dur:0, cur:-1, spoken:-1, raf:0, busy:false, mic:null};
-const lsSave = () => { try{ localStorage.setItem('pritah.listen', JSON.stringify({speak:LS_.speak, lead:LS_.lead, rate:LS_.rate, lang:LS_.lang, show:LS_.show, key:LS_.key, rel:LS_.rel})); }catch(e){} };
+const lsSave = () => { try{ localStorage.setItem('pritah.listen', JSON.stringify({speak:LS_.speak, lead:LS_.lead, rate:LS_.rate, lang:LS_.lang, show:LS_.show, key:LS_.key, rel:LS_.rel, sens:LS_.sens})); }catch(e){} };
 const LZ_NOTE = ['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
 /* --- ליבת הניתוח: ספקטרום, כוונון, פעמות, ויטרבי --- */
 function lzFFT(re, im){
@@ -5642,19 +5642,36 @@ async function lzFeatures(mono, SR, onProg){
   /* מיפוי כל ערוץ תדר לצליל, עם משקל לפי הקרבה למרכז חצי הטון */
   const pc = new Int8Array(K), wt = new Float32Array(K), bass = new Uint8Array(K);
   for(let k = 0; k < K; k++){ const fr = (k + kLo) * SR / N, m = 69 + 12 * Math.log2(fr / 440) - tune, r = Math.round(m), dv = Math.abs(m - r); pc[k] = ((r % 12) + 12) % 12; wt[k] = Math.max(0, 1 - dv * 1.6) * (fr < 1000 ? 1 : 1000 / fr); bass[k] = fr < 200 ? 1 : fr < 300 ? 2 : 0; }
-  const chroma = new Float32Array(F * 12), bchroma = new Float32Array(F * 12), onset = new Float32Array(F), prevL = new Float32Array(K);
+  /* ספקטרום בחצאי טונים (MIDI 28–96), הפרדה הרמונית מתופים (חציון בזמן מול חציון בתדר), והורדת צלילים עיליים */
+  const P0 = 28, NP = 69, chroma = new Float32Array(F * 12), bchroma = new Float32Array(F * 12), onset = new Float32Array(F), prevL = new Float32Array(K);
+  const kOf = new Int32Array(NP + 1); for(let p = 0; p <= NP; p++){ const fr = 440 * Math.pow(2, (P0 + p - .5 + tune - 69) / 12); kOf[p] = Math.max(0, Math.min(K, Math.round(fr * N / SR) - kLo)); }
+  const semi = new Float32Array(F * NP);
   for(let f = 0; f < F; f++){
     let flux = 0;
-    for(let k = 0; k < K; k++){
-      const m = mags[f * K + k], L = Math.log1p(100 * m); const d = L - prevL[k]; if(d > 0) flux += d; prevL[k] = L;
-      if(k < 3 || k > K - 4) continue;
-      /* רק שיאים שבולטים מעל הסביבה: מוריד תופים ורעש */
-      let loc = 0; for(let j = -3; j <= 3; j++) loc += mags[f * K + k + j]; loc /= 7;
-      if(m < mags[f * K + k - 1] || m < mags[f * K + k + 1] || m < loc * 1.4) continue;
-      const v = Math.log1p(40 * m) * wt[k];
-      if(bass[k] === 1) bchroma[f * 12 + pc[k]] += v; else if(bass[k] === 2){ bchroma[f * 12 + pc[k]] += v * .5; chroma[f * 12 + pc[k]] += v * .5; } else chroma[f * 12 + pc[k]] += v;
-    }
+    for(let k = 0; k < K; k++){ const L = Math.log1p(100 * mags[f * K + k]), d = L - prevL[k]; if(d > 0) flux += d; prevL[k] = L; }
     onset[f] = flux;
+    for(let p = 0; p < NP; p++){ let m = 0; const a = kOf[p], z = Math.max(a + 1, kOf[p + 1]); for(let k = a; k < z; k++){ const v = mags[f * K + k]; if(v > m) m = v; } semi[f * NP + p] = m; }
+  }
+  const OPT = (typeof LZ_OPT !== 'undefined' ? LZ_OPT : {});
+  const HW = OPT.hw ?? 8, med = (arr) => { arr.sort((x, y) => x - y); return arr[arr.length >> 1]; }, tmp = [];
+  const harm = new Float32Array(F * NP);
+  if(HW){
+    for(let p = 0; p < NP; p++){ if(onProg && p % 8 === 0){ onProg(.7 + .28 * p / NP); await new Promise(r => setTimeout(r)); } for(let f = 0; f < F; f++){
+      tmp.length = 0; for(let j = Math.max(0, f - HW); j <= Math.min(F - 1, f + HW); j++) tmp.push(semi[j * NP + p]);
+      const h = med(tmp); tmp.length = 0; for(let j = Math.max(0, p - 4); j <= Math.min(NP - 1, p + 4); j++) tmp.push(semi[f * NP + j]);
+      const pr = med(tmp), x = semi[f * NP + p]; harm[f * NP + p] = x * (h * h) / (h * h + pr * pr + 1e-12);
+    } }
+  } else harm.set(semi);
+  const HS = [[12, .5], [19, .35], [24, .25], [28, .2], [31, .15]], SUB = OPT.sub ?? 0;
+  const row = new Float32Array(NP);
+  for(let f = 0; f < F; f++){
+    for(let p = 0; p < NP; p++) row[p] = harm[f * NP + p];
+    if(SUB) for(let p = 0; p < NP; p++){ const v = row[p]; if(v <= 0) continue; for(const [d, w] of HS){ const q = p + d; if(q < NP) row[q] = Math.max(0, row[q] - SUB * w * v); } }
+    for(let p = 0; p < NP; p++){
+      const v = Math.log1p(40 * row[p]), m = P0 + p, c = m % 12;
+      if(m < 52) bchroma[f * 12 + c] += v * (m < 48 ? 1 : .5);
+      if(m >= 48) chroma[f * 12 + c] += v * (m > 84 ? .5 : 1);
+    }
   }
   return {F, H, SR, chroma, bchroma, onset, rms, tune};
 }
@@ -5687,7 +5704,10 @@ function lzBeats(ft){
 }
 /* שלב 3: כרומה לכל פעמה, וזיהוי האקורדים (ויטרבי עם העדפה לאקורדים מהסולם) */
 function lzBeatChroma(ft, bt){
-  const {chroma, bchroma, rms, F} = ft, b = bt.beats.slice(); if(!b.length || b[0] > 0) b.unshift(0); b.push(F);
+  const {chroma, bchroma, rms, F} = ft, b0 = bt.beats.slice(); if(!b0.length || b0[0] > 0) b0.unshift(0); b0.push(F);
+  /* בקצב איטי (או כשזוהה חצי מהקצב) מחלקים כל פעמה לשתיים, כדי לתפוס החלפות מהירות */
+  const OPT = (typeof LZ_OPT !== 'undefined' ? LZ_OPT : {}), split = OPT.split ?? true;
+  const b = []; for(let i = 0; i < b0.length - 1; i++){ b.push(b0[i]); if(split){ const m = Math.round((b0[i] + b0[i + 1]) / 2); if(m > b0[i] && m < b0[i + 1]) b.push(m); } } b.push(F);
   let rmx = 0; for(let f = 0; f < F; f++) rmx = Math.max(rmx, rms[f]);
   const out = [];
   for(let i = 0; i < b.length - 1; i++){
@@ -5711,7 +5731,7 @@ function lzDecode(bc, key, opt){
     row[S] = x.e < .06 ? 2 : -1;
     em[t] = row;
   }
-  const PEN = opt.pen ?? .32, back = [], prev = Float32Array.from(em[0]);
+  const PEN = (opt.pen ?? (typeof LZ_OPT !== 'undefined' ? LZ_OPT.pen : undefined) ?? .22) * (opt.scale || 1), back = [], prev = Float32Array.from(em[0]);
   for(let t = 1; t < T; t++){
     let bi = 0; for(let s = 1; s < NS; s++) if(prev[s] > prev[bi]) bi = s;
     const cur = new Float32Array(NS), bk = new Int16Array(NS);
@@ -5778,7 +5798,7 @@ async function lzAnalyze(file, onProg){
   const SR = 22050, len = Math.ceil(dec.duration * SR);
   const off = new OfflineAudioContext(1, len, SR), src = off.createBufferSource(); src.buffer = dec; src.connect(off.destination); src.start();
   const mono = (await off.startRendering()).getChannelData(0);
-  return lzAnalyzeMono(mono, SR, onProg);
+  return lzAnalyzeMono(mono, SR, onProg, {scale:1 / (LS_.sens || 1)});
 }
 /* --- דרגה ומילים להקראה --- */
 function lzKeyObj(){ if(LS_.key){ const m = LS_.key.match(/^(\d+)(m?)$/); return {pc:+m[1], minor:!!m[2]}; } return LZ.key; }
@@ -5808,11 +5828,33 @@ if(typeof speechSynthesis !== 'undefined') speechSynthesis.addEventListener && s
 let LZ_UNLOCKED = false;
 function lzUnlockSpeech(){ if(LZ_UNLOCKED || typeof speechSynthesis === 'undefined') return; LZ_UNLOCKED = true; try{ const u = new SpeechSynthesisUtterance(' '); u.volume = 0; u.lang = LS_.lang === 'he' ? 'he-IL' : 'en-US'; speechSynthesis.speak(u); }catch(e){} }
 document.addEventListener('pointerdown', e => { if(e.target.closest && e.target.closest('#th-listen')) lzUnlockSpeech(); }, true);
-function lzSpeak(text){
-  if(!text || LS_.speak === 'off' || typeof speechSynthesis === 'undefined') return;
+let LZ_UTT = null, LZ_SPK = {ok:false, tries:0};
+function lzUtter(text){
   const u = new SpeechSynthesisUtterance(text), v = LZ_VOICE || lzVoice();
   u.lang = LS_.lang === 'he' ? 'he-IL' : 'en-US'; if(v) u.voice = v; u.rate = LS_.rate; u.volume = 1;
-  speechSynthesis.cancel(); speechSynthesis.speak(u);
+  u.onstart = () => { LZ_SPK.ok = true; lzSpkState(''); };
+  u.onerror = e => { if(e.error !== 'interrupted' && e.error !== 'canceled') lzSpkState('ההקראה נכשלה (' + e.error + ').'); };
+  LZ_UTT = u; /* שומרים הפניה: בחלק מהדפדפנים הקריאה נעלמת באמצע אם אין */
+  return u;
+}
+function lzSpkState(t){ const el = $('#lz-spkst'); if(el){ el.textContent = t; el.hidden = !t; } }
+function lzSpeak(text){
+  if(!text || LS_.speak === 'off' || typeof speechSynthesis === 'undefined') return;
+  const u = lzUtter(text);
+  /* בספארי: ביטול ומיד אחריו הקראה גורם לכך שההקראה החדשה נבלעת. לכן מחכים רגע אחרי ביטול */
+  if(speechSynthesis.speaking || speechSynthesis.pending){ speechSynthesis.cancel(); setTimeout(() => speechSynthesis.speak(u), 80); }
+  else speechSynthesis.speak(u);
+  if(speechSynthesis.paused) speechSynthesis.resume();
+}
+/* בדיקת הקראה: מדברים ישר מתוך הלחיצה, ואומרים אם לא נשמע כלום */
+function lzSpeakTest(){
+  if(typeof speechSynthesis === 'undefined'){ lzSpkState('הדפדפן הזה לא תומך בהקראה.'); return; }
+  LZ_UNLOCKED = true; LZ_SPK.ok = false;
+  try{ speechSynthesis.cancel(); }catch(e){}
+  const u = lzUtter(lzSayText('Am') || (LS_.lang === 'he' ? 'שש מינור' : 'six minor'));
+  speechSynthesis.speak(u);
+  lzSpkState('מקריא…');
+  setTimeout(() => { if(!LZ_SPK.ok) lzSpkState('לא התחילה הקראה. באייפון: לבדוק שהמתג הצדדי לא על "שקט" ושהווליום למעלה. אפשר גם לנסות שפה English, או להוריד קול עברי ב"הגדרות ← נגישות ← תוכן מוקרא ← קולות".'); }, 1800);
 }
 /* --- תצוגה --- */
 function lzLabel(name){ if(!name) return '–'; return LS_.show === 'chord' ? name : lzDeg(name) || name; }
@@ -5828,9 +5870,12 @@ function renderListen(){
       <label class="lz-fileonly"><input type="checkbox" data-lzo="lead"> להקדים (לומר רגע לפני ההחלפה)</label>
       <label>מהירות דיבור <input type="range" min=".7" max="1.6" step=".05" data-lzo="rate" style="width:90px"></label>
       <label>להציג <select data-lzo="show"><option value="deg">דרגות</option><option value="chord">אקורדים</option></select></label>
+      <label class="lz-fileonly">החלפות אקורד: פחות <input type="range" min=".4" max="2.5" step=".1" data-lzo="sens" style="width:90px"> יותר</label>
+      <button type="button" class="btn small" data-lz="test">🔊 בדיקת הקראה</button>
       <label>סולם <select data-lzo="key">${keyOpts}</select></label>
       <label>שיר במינור <select data-lzo="rel"><option value="1">לפי המז׳ור היחסי (Em = 6m)</option><option value="0">מהטוניקה (Em = 1m)</option></select></label>
     </div>
+    <p class="hint" id="lz-spkst" hidden></p>
     <p class="hint" id="lz-voicewarn" hidden>לא נמצא במכשיר קול בעברית להקראה. אפשר לבחור English, או להוסיף קול עברי בהגדרות הדיבור של המכשיר.</p>
     <div id="lz-file">
       <label class="msn-drop lz-drop"><input type="file" id="lz-in" accept="audio/*,.mp3,.m4a,.wav,.aac,.ogg,.flac" hidden><span class="msn-ic">🎵</span><b>בחירת קובץ שיר</b><small class="muted" id="lz-msg">MP3, M4A, WAV… הקובץ נשאר במכשיר שלך ולא עולה לשום מקום.</small></label>
@@ -5847,7 +5892,7 @@ function renderListen(){
       <div class="lz-now"><div class="lz-big" id="lz-mbig">–</div><div class="lz-sub"><b id="lz-mchord" dir="ltr"></b><span id="lz-mkey"></span></div></div>
     </div>`;
   box.querySelector('[data-lzo="speak"]').value = LS_.speak; box.querySelector('[data-lzo="lang"]').value = LS_.lang; box.querySelector('[data-lzo="lead"]').checked = LS_.lead;
-  box.querySelector('[data-lzo="rate"]').value = LS_.rate; box.querySelector('[data-lzo="show"]').value = LS_.show; box.querySelector('[data-lzo="key"]').value = LS_.key; box.querySelector('[data-lzo="rel"]').value = LS_.rel || (DEG.rel ? '1' : '0');
+  box.querySelector('[data-lzo="rate"]').value = LS_.rate; box.querySelector('[data-lzo="sens"]').value = LS_.sens; box.querySelector('[data-lzo="show"]').value = LS_.show; box.querySelector('[data-lzo="key"]').value = LS_.key; box.querySelector('[data-lzo="rel"]').value = LS_.rel || (DEG.rel ? '1' : '0');
   lzVoiceWarn();
 }
 function lzRenderTL(){
@@ -5878,6 +5923,7 @@ async function lzLoad(file){
   try{
     const r = await lzAnalyze(file, p => { msg.textContent = `מנתח את השיר… ${Math.round(p * 100)}%`; });
     Object.assign(LZ, r, {name:file.name.replace(/\.[^.]+$/, ''), cur:-1, spoken:-1, edited:false});
+    if(LS_.key) LZ.segs = lzSegments(LZ.ft, LZ.bc, lzDecode(LZ.bc, lzKeyObj(), {scale:1 / (LS_.sens || 1)}));
     if(LZ.url) URL.revokeObjectURL(LZ.url); LZ.url = URL.createObjectURL(file);
     const a = $('#lz-audio'); a.src = LZ.url; $('#lz-player').hidden = false;
     const n = r.segs.filter(x => x.name).length;
@@ -5937,6 +5983,7 @@ async function lzMic(btn){
     const a = b.dataset.lz;
     if(a === 'mode'){ LZ.mode = b.dataset.v; $$('#th-listen [data-lz="mode"]').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#lz-file').hidden = LZ.mode !== 'file'; $('#lz-mic').hidden = LZ.mode !== 'mic'; $$('#th-listen .lz-fileonly').forEach(x => x.hidden = LZ.mode !== 'file'); if(LZ.mode !== 'mic' && LZ.mic) LZ.mic.stop(); const au = $('#lz-audio'); if(LZ.mode === 'mic' && au) au.pause(); return; }
     if(a === 'mic') return lzMic(b);
+    if(a === 'test') return lzSpeakTest();
     if(a === 'copy'){ const t = lzSheet(); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('האקורדים הועתקו'), () => prompt('העתיקו:', t)); return; }
     if(a === 'save'){
       if(!T.data){ toast('צריך להיות מחובר כמורה כדי לשמור שיר.'); return; }
@@ -5953,8 +6000,8 @@ async function lzMic(btn){
     const k = t.dataset && t.dataset.lzo; if(!k || !t.closest('#th-listen')) return;
     LS_[k] = t.type === 'checkbox' ? t.checked : t.type === 'range' ? Number(t.value) : t.value; lsSave();
     if(k === 'lang') lzVoiceWarn();
-    if(k === 'key' && LZ.bc && !LZ.edited){ const d = lzDecode(LZ.bc, lzKeyObj()); LZ.segs = lzSegments(LZ.ft, LZ.bc, d); }
-    if(k === 'show' || k === 'key' || k === 'rel'){ LZ.cur = -1; LZ.spoken = -1; lzRenderTL(); }
+    if((k === 'key' || k === 'sens') && LZ.bc){ if(LZ.edited && !confirm('לזהות מחדש? התיקונים הידניים יימחקו.')) return; LZ.edited = false; const d = lzDecode(LZ.bc, lzKeyObj(), {scale:1 / (LS_.sens || 1)}); LZ.segs = lzSegments(LZ.ft, LZ.bc, d); }
+    if(k === 'show' || k === 'key' || k === 'rel' || k === 'sens'){ LZ.cur = -1; LZ.spoken = -1; lzRenderTL(); }
     if(k === 'speak' || k === 'lang' || k === 'rate'){ const s = LZ.segs.find(x => x.name); if(s && LS_.speak !== 'off') lzSpeak(lzSayText(s.name)); }
   });
   document.addEventListener('play', e => { if(e.target.id === 'lz-audio'){ lzUnlockSpeech(); if(!LZ.raf) LZ.raf = requestAnimationFrame(lzTick); } }, true);
