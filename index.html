@@ -653,6 +653,15 @@ body.synk #v-youth .sk-who h2{ font-size:clamp(1.7rem, 4vw, 2.4rem); line-height
 .pfx-row{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; font-size:.85rem; color:#d1d1d6; }
 .pfx-row select{ background:#0f0f10; color:#eee; border:1px solid #000; border-radius:6px; padding:4px 6px; max-width:200px; }
 .pfx-row .pfx-s{ min-width:220px; }
+.pfx-onrow{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.pfx-power{ border:1px solid #000; border-radius:10px; padding:9px 16px; font:inherit; font-weight:700; cursor:pointer; background:linear-gradient(#ff6a2b, #e0480f); color:#fff; }
+.pfx-power.on{ background:linear-gradient(#2f6b3a, #1f4d28); }
+.pfx-meter{ width:90px; height:8px; border-radius:4px; background:#0d0f0d; overflow:hidden; border:1px solid #000; }
+.pfx-meter i{ display:block; height:100%; width:0; background:linear-gradient(90deg, #ff8a3d, #ff5a1f); transition:width .06s; }
+[data-pfxbyp][aria-pressed="true"]{ background:#ff5a1f; color:#fff; }
+.pfx-pc.off{ opacity:.4; }
+.pfx-warn{ margin:0; padding:8px 10px; border-radius:8px; background:#3a1d10; color:#ffcfb2; font-size:.8rem; }
+.pfx-warn b{ color:#fff; }
 .pfx-on{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:.88rem; color:#f2f2f2; }
 .pfx-on input{ width:18px; height:18px; accent-color:#ff5a1f; }
 .pfx-types{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:5px; }
@@ -8624,16 +8633,21 @@ async function pcStart(){
   n.hi.connect(n.pre); n.pre.connect(n.cv); n.cv.connect(n.wet); n.wet.connect(n.out);
   n.hi.connect(n.dl); n.dl.connect(n.dfb); n.dfb.connect(n.dl); n.dl.connect(n.dmix); n.dmix.connect(n.out); n.dmix.connect(n.pre);
   n.out.connect(ctx.destination);
+  n.an = ctx.createAnalyser(); n.an.fftSize = 1024; n.src.connect(n.an);
+  const buf = new Float32Array(n.an.fftSize); let seen = false;
+  const tick = () => { if(!PCFX.n || PCFX.n !== n) return; n.an.getFloatTimeDomainData(buf); let m = 0; for(const v of buf) m = Math.max(m, Math.abs(v)); const el = $('#pfx-lvl'); if(el) el.style.width = Math.min(100, Math.round(Math.sqrt(m) * 140)) + '%';
+    if(m > .02 && !seen){ seen = true; const sg = $('#pfx-sig'); if(sg) sg.textContent = '✓ הצליל מהפסנתר מגיע למחשב.'; } requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
   pcIRUpdate(true); pcParams(); pfxRender();
 }
 function pcStop(){ if(PCFX.stream) PCFX.stream.getTracks().forEach(t => t.stop()); if(PCFX.ctx) PCFX.ctx.close(); PCFX.stream = PCFX.ctx = PCFX.n = null; }
 function pcIRUpdate(now){ clearTimeout(PCFX.irT); PCFX.irT = setTimeout(() => { if(PCFX.n) PCFX.n.cv.buffer = pcIR(PCFX.ctx, PNO.pc.type, PNO.pc.decay, PNO.pc.damp); }, now ? 0 : 250); }
 function pcParams(){
   const n = PCFX.n, P = PNO.pc; if(!n) return; const t = PCFX.ctx.currentTime;
-  n.in.gain.setTargetAtTime(P.gain, t, .02); n.dry.gain.setTargetAtTime(1 - P.mix * .6, t, .02); n.wet.gain.setTargetAtTime(P.mix * 1.4, t, .02);
+  const byp = !!PCFX.byp; n.in.gain.setTargetAtTime(P.gain, t, .02); n.dry.gain.setTargetAtTime(byp ? 1 : 1 - P.mix * .6, t, .02); n.wet.gain.setTargetAtTime(byp ? 0 : P.mix * 1.6, t, .02);
   n.pre.delayTime.setTargetAtTime(P.pre / 1000, t, .02);
-  n.dl.delayTime.setTargetAtTime(Math.max(.01, P.dly / 1000), t, .05); n.dfb.gain.setTargetAtTime(P.dly ? P.dfb : 0, t, .02); n.dmix.gain.setTargetAtTime(P.dly ? P.dmix : 0, t, .02);
-  n.lo.gain.setTargetAtTime(P.lo, t, .02); n.mid.gain.setTargetAtTime(P.mid, t, .02); n.hi.gain.setTargetAtTime(P.hi, t, .02);
+  n.dl.delayTime.setTargetAtTime(Math.max(.01, P.dly / 1000), t, .05); n.dfb.gain.setTargetAtTime(P.dly && !byp ? P.dfb : 0, t, .02); n.dmix.gain.setTargetAtTime(P.dly && !byp ? P.dmix : 0, t, .02);
+  n.lo.gain.setTargetAtTime(byp ? 0 : P.lo, t, .02); n.mid.gain.setTargetAtTime(byp ? 0 : P.mid, t, .02); n.hi.gain.setTargetAtTime(byp ? 0 : P.hi, t, .02);
 }
 function pcLatency(){ const c = PCFX.ctx; if(!c) return ''; const ms = Math.round(((c.baseLatency || 0) + (c.outputLatency || 0)) * 1000); return ms ? `עיכוב: כ־${ms} אלפיות שנייה` : ''; }
 const pfxSlider = (grp, k, he, en, min, max, step, v, unit) => `<label class="pfx-s"><span><b>${he}</b>${en ? `<small dir="ltr">${en}</small>` : ''}</span><input type="range" data-pfx="${grp}:${k}" min="${min}" max="${max}" step="${step}" value="${v}" dir="ltr"><output dir="ltr">${unit ? unit(v) : v}</output></label>`;
@@ -8647,14 +8661,18 @@ function pfxRender(){
       <label>סוג כורוס <select data-pfx="m:cht">${GM2_CH.map(([v, nm]) => `<option value="${v}"${F.cht === v ? ' selected' : ''}>${nm}</option>`).join('')}</select></label></div>
     <p class="pno-hint">חלק מהצלילים לא מגיבים לכל הפרמטרים. סוגי הריוורב והכורוס הם לפי תקן GM2 ועדיין לא נבדקו על FP-40.</p></section>
   <section class="pfx-sec"><h4>במחשב <small>8 סוגי ריוורב, דיליי ואקולייזר</small></h4>
-    <label class="pfx-on"><input type="checkbox" data-pfx="p:on"${P.on ? ' checked' : ''}> הפעלה: הצליל של הפסנתר עובר דרך המחשב ${P.on ? `<span class="pno-hint">${pcLatency()}</span>` : ''}</label>
+    <div class="pfx-onrow"><button type="button" class="pfx-power${P.on ? ' on' : ''}" data-pfxpow>${P.on ? '⏻ פועל' : '▶ הפעלת האפקטים של המחשב'}</button>
+      ${P.on ? `<span class="pfx-meter" title="הצליל שמגיע מהפסנתר"><i id="pfx-lvl"></i></span><button type="button" class="pno-sm" data-pfxbyp aria-pressed="${!!PCFX.byp}">${PCFX.byp ? 'בלי אפקטים (לחצו להשוואה)' : 'השוואה: בלי אפקטים'}</button><span class="pno-hint">${pcLatency()}</span>` : '<span class="pno-hint">כבוי: הלחצנים למטה לא משנים את הצליל עד שמפעילים.</span>'}</div>
+    ${P.on ? '<p class="pno-hint" id="pfx-sig">מנגנים: אם הפס הכתום לא זז, בוחרים למטה ב"קלט" את הפסנתר.</p>' : ''}
     ${P.on ? `<div class="pfx-row"><label>קלט <select data-pfx="p:in">${PCFX.ins.map(d => `<option value="${esc(d.deviceId)}"${d.deviceId === PCFX.inId ? ' selected' : ''}>${esc(d.label || 'כניסה')}</option>`).join('')}</select></label>
       ${PCFX.ctx && PCFX.ctx.setSinkId ? `<label>פלט <select data-pfx="p:out"><option value="">ברירת המחדל</option>${PCFX.outs.map(d => `<option value="${esc(d.deviceId)}"${d.deviceId === PCFX.outId ? ' selected' : ''}>${esc(d.label || 'יציאה')}</option>`).join('')}</select></label>` : ''}</div>` : ''}
+    <div class="pfx-pc${P.on ? '' : ' off'}">
     <div class="pfx-types">${Object.entries(PC_TYPES).map(([k, t]) => `<button type="button" data-pfxtype="${k}" aria-pressed="${P.type === k}"><b dir="ltr">${t[0]}</b><small>${t[1]}</small></button>`).join('')}</div>
     <div class="pfx-grid">${pfxSlider('p', 'mix', 'כמות', 'Mix', 0, 1, .01, P.mix, PC_FMT.mix)}${pfxSlider('p', 'decay', 'אורך', 'Decay', .2, 12, .1, P.decay, PC_FMT.decay)}${pfxSlider('p', 'pre', 'השהיה מוקדמת', 'Pre-delay', 0, 200, 1, P.pre, PC_FMT.pre)}${pfxSlider('p', 'damp', 'גוון', 'Tone', 1500, 14000, 100, P.damp, PC_FMT.damp)}</div>
     <h5>דיליי</h5><div class="pfx-grid">${pfxSlider('p', 'dly', 'זמן', 'Time', 0, 1200, 10, P.dly, PC_FMT.dly)}${pfxSlider('p', 'dfb', 'חזרות', 'Feedback', 0, .9, .01, P.dfb, PC_FMT.dfb)}${pfxSlider('p', 'dmix', 'כמות', 'Mix', 0, 1, .01, P.dmix, PC_FMT.dmix)}</div>
     <h5>אקולייזר</h5><div class="pfx-grid">${pfxSlider('p', 'lo', 'בס', 'Low', -12, 12, 1, P.lo, PC_FMT.lo)}${pfxSlider('p', 'mid', 'אמצע', 'Mid', -12, 12, 1, P.mid, PC_FMT.mid)}${pfxSlider('p', 'hi', 'גבוהים', 'High', -12, 12, 1, P.hi, PC_FMT.hi)}${pfxSlider('p', 'gain', 'עוצמה', 'Level', 0, 2, .01, P.gain, PC_FMT.gain)}</div>
-    <p class="pno-hint">כדי לשמוע רק את הצליל המעובד: על הפסנתר <b>Function + C3</b> משתיק את הרמקולים שלו (חזרה: Function + C#3), ומאזינים מהרמקולים או מהאוזניות של המחשב. העיבוד מוסיף עיכוב קטן, שמורגש יותר בנגינה מהירה.</p></section>`;
+    </div>
+    <p class="pfx-warn">⚠️ חשוב: אם הצליל ממשיך לצאת גם מהרמקולים של הפסנתר, הריוורב כמעט לא נשמע. על הפסנתר <b>Function + C3</b> משתיק את הרמקולים שלו (חזרה: Function + C#3). מאזינים מהרמקולים או מהאוזניות של <b>המחשב</b>, ובוחרים ב"פלט" אותם ולא את הפסנתר.</p></section>`;
 }
 /* --- פריסטים --- */
 const pnoPresets = () => { try{ return JSON.parse(localStorage.getItem('pritah.pnoPresets') || '[]'); }catch(e){ return []; } };
@@ -8692,7 +8710,10 @@ function pnoPresetRender(){
   });
   document.addEventListener('click', e => {
     const tb = e.target.closest('[data-pnotab]'); if(tb){ PNO.tab = tb.dataset.pnotab; pnoTabs(); return; }
-    const ty = e.target.closest('[data-pfxtype]'); if(ty){ const t = PC_TYPES[ty.dataset.pfxtype]; Object.assign(PNO.pc, {type:ty.dataset.pfxtype, decay:t[2], pre:t[3], damp:t[4]}); pcIRUpdate(true); pcParams(); pfxRender(); return; }
+    if(e.target.closest('[data-pfxpow]')){ (async () => { PNO.pc.on = !PNO.pc.on; if(PNO.pc.on) await pcStart(); else { pcStop(); pfxRender(); } })(); return; }
+    if(e.target.closest('[data-pfxbyp]')){ PCFX.byp = !PCFX.byp; pcParams(); pfxRender(); return; }
+    const ty = e.target.closest('[data-pfxtype]'); if(ty && !PNO.pc.on){ const t = PC_TYPES[ty.dataset.pfxtype]; Object.assign(PNO.pc, {type:ty.dataset.pfxtype, decay:t[2], pre:t[3], damp:t[4], on:true}); pcStart(); return; }
+    if(ty){ const t = PC_TYPES[ty.dataset.pfxtype]; Object.assign(PNO.pc, {type:ty.dataset.pfxtype, decay:t[2], pre:t[3], damp:t[4]}); pcIRUpdate(true); pcParams(); pfxRender(); return; }
     const pr = e.target.closest('[data-pnopre]'); if(!pr) return;
     const L = pnoPresets(), i = Number(pr.dataset.i);
     if(pr.dataset.pnopre === 'new'){ const t = pnoTone(PNO.tone), name = (prompt('שם הפריסט:', (t ? t.name : '') + (PNO.tr ? ` ${PNO.tr > 0 ? '+' : ''}${PNO.tr}` : '')) || '').trim(); if(!name) return; L.push(Object.assign({name}, pnoSnap())); pnoPresetsSave(L); pnoPresetRender(); toast('הפריסט נשמר'); }
