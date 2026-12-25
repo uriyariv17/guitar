@@ -8619,6 +8619,16 @@ async function pcStart(){
     PCFX.stream = await navigator.mediaDevices.getUserMedia({audio:{deviceId:PCFX.inId ? {exact:PCFX.inId} : undefined, echoCancellation:false, noiseSuppression:false, autoGainControl:false, channelCount:2, latency:0}});
   }catch(e){ pnoMsg('אין גישה לצליל מהפסנתר. צריך לאשר בדפדפן גישה ל"מיקרופון" (זה הפסנתר דרך USB, לא מיקרופון אמיתי).'); P.on = false; pfxRender(); return; }
   await pcDevices();
+  /* בפעם הראשונה הדפדפן לא מגלה את שמות ההתקנים, ולכן נפתח המיקרופון של המחשב. עכשיו כשהשמות ידועים, עוברים לפסנתר */
+  const cur = PCFX.stream.getAudioTracks()[0], curId = cur && cur.getSettings ? cur.getSettings().deviceId : '';
+  const piano = PCFX.ins.find(d => /roland|fp-?40|digital piano/i.test(d.label));
+  if(!PCFX.inId && piano) PCFX.inId = piano.deviceId;
+  if(PCFX.inId && curId !== PCFX.inId){
+    PCFX.stream.getTracks().forEach(t => t.stop());
+    try{ PCFX.stream = await navigator.mediaDevices.getUserMedia({audio:{deviceId:{exact:PCFX.inId}, echoCancellation:false, noiseSuppression:false, autoGainControl:false, channelCount:2, latency:0}}); }
+    catch(e){ pnoMsg('לא הצלחתי לפתוח את הצליל מהפסנתר.'); P.on = false; pfxRender(); return; }
+  }
+  if(!piano && !PCFX.inId){ PCFX.stream.getTracks().forEach(t => t.stop()); PCFX.stream = null; pnoMsg('לא מצאתי את הצליל של הפסנתר במחשב (USB Audio). בודקים שהכבל מחובר לשקע USB Mobile/PC, ובוחרים את הפסנתר ב"קלט".'); P.on = false; pfxRender(); return; }
   const ctx = PCFX.ctx = new AudioContext({latencyHint:'interactive'});
   if(PCFX.outId && ctx.setSinkId) try{ await ctx.setSinkId(PCFX.outId); }catch(e){}
   const n = PCFX.n = {};
