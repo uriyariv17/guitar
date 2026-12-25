@@ -586,6 +586,10 @@ body.synk #v-youth .sk-who h2{ font-size:clamp(1.7rem, 4vw, 2.4rem); line-height
 .ms-dlg::backdrop{ background:rgba(0,0,0,.4); }
 .ms-dh{ display:flex; justify-content:space-between; align-items:center; } .ms-dh h3{ margin:0; }
 .ms-dlg h4{ margin:14px 0 6px; }
+.lz-dlg{ width:min(760px, 96vw); }
+.lz-set summary{ cursor:pointer; font-weight:600; padding:4px 0; }
+.lz-set[open] summary{ margin-bottom:8px; }
+.lz-dlg .lz-drop[hidden]{ display:none; }
 .lz-modes{ align-self:flex-start; }
 .lz-opts{ display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; font-size:.9rem; }
 .lz-opts label{ display:flex; gap:6px; align-items:center; }
@@ -2432,7 +2436,6 @@ body.prog-sel-on .sheet .ch[data-c]{ cursor:crosshair; outline:1px dashed #8b5cf
       </div>
       <div class="panel stack" id="th-progs"></div>
       <div class="panel stack" id="th-flow"></div>
-      <div class="panel stack" id="th-listen"></div>
       <div class="panel stack" id="th-feel"></div>
       <div class="panel stack" id="th-degs"></div>
       <div class="info-grid">
@@ -2527,7 +2530,7 @@ body.prog-sel-on .sheet .ch[data-c]{ cursor:crosshair; outline:1px dashed #8b5cf
                 </div>
                 <button class="btn ghost small" id="tr-reset">חזרה למקור</button>
                 <div class="seg" aria-label="גודל טקסט"><button id="shf-down" aria-label="הקטנת טקסט">א−</button><button id="shf-up" aria-label="הגדלת טקסט">א+</button></div><button class="btn small as-start" data-as="start" type="button">גלילה אוטומטית</button><span id="sh-degbox"></span>
-                <button class="btn small" id="sh-cols" type="button" aria-pressed="false">שני טורים</button>
+                <button class="btn small" id="sh-lz" type="button" hidden>🎧 דרגות בקול</button><button class="btn small" id="sh-cols" type="button" aria-pressed="false">שני טורים</button>
                 <button class="btn small" data-fs="sheet" type="button" title="מסך מלא">⛶ מסך מלא</button><button class="btn small" data-print="1" type="button">הדפסה</button>
                 <button class="btn small primary" id="sh-edit" type="button" hidden>עריכה</button>
               </div>
@@ -2788,6 +2791,10 @@ body.prog-sel-on .sheet .ch[data-c]{ cursor:crosshair; outline:1px dashed #8b5cf
   </form>
 </dialog>
 
+<dialog id="dlg-lz" class="wide lz-dlg">
+  <div class="spread"><h3 id="lz-title">🎧 הקראת דרגות</h3><button type="button" class="btn ghost small" data-lzclose>✕ סגירה</button></div>
+  <div id="th-listen" class="stack"></div>
+</dialog>
 <dialog id="dlg-song" class="wide">
   <form id="fso">
     <h3 id="fso-title">שיר חדש</h3>
@@ -5594,7 +5601,7 @@ function flowGuess(id){
 const LS_ = Object.assign({speak:'deg', lead:true, rate:1.25, lang:'he', show:'deg', key:'', rel:'', sens:1}, (() => { try{ return JSON.parse(localStorage.getItem('pritah.listen') || '{}'); }catch(e){ return {}; } })());
 LS_.sens = 1; /* המחוון הוסר */
 const LZ = {mode:'file', segs:[], key:null, url:'', name:'', dur:0, cur:-1, spoken:-1, raf:0, busy:false, mic:null};
-const lsSave = () => { try{ localStorage.setItem('pritah.listen', JSON.stringify({speak:LS_.speak, lead:LS_.lead, rate:LS_.rate, lang:LS_.lang, show:LS_.show, key:LS_.key, rel:LS_.rel, sens:LS_.sens})); }catch(e){} };
+const lsSave = () => { try{ localStorage.setItem('pritah.listen', JSON.stringify({speak:LS_.speak, lead:LS_.lead, rate:LS_.rate, lang:LS_.lang, show:LS_.show, rel:LS_.rel, sens:LS_.sens})); }catch(e){} };
 const LZ_NOTE = ['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
 /* --- ליבת הניתוח: ספקטרום, כוונון, פעמות, ויטרבי --- */
 function lzFFT(re, im){
@@ -5726,12 +5733,12 @@ function lzDecode(bc, key, opt){
   const S = LZ_TPL.length, NS = S + 1, T = bc.length, keyPcs = new Set();
   if(key){ const tonic = key.minor ? (key.pc + 3) % 12 : key.pc; [0, 2, 4, 5, 7, 9, 11].forEach(x => keyPcs.add((tonic + x) % 12)); }
   const dia = LZ_TPL.map(Tp => { if(!key) return 0; const tonic = key.minor ? (key.pc + 3) % 12 : key.pc, d = (Tp.r - tonic + 12) % 12; const maj = [0, 5, 7], min = [2, 4, 9]; if(Tp.q === '7') return d === 7 ? 1 : key.minor && d === 4 ? .8 : 0; if(Tp.b === '' && maj.includes(d)) return 1; if(Tp.b === 'm' && min.includes(d)) return 1; if(key.minor && Tp.b === '' && d === 4) return .6; /* V מז׳ורי במינור */ return 0; });
-  const EXP = (typeof LZ_OPT !== 'undefined' && LZ_OPT.exp != null) ? LZ_OPT.exp : .08, em = new Array(T);
+  const BW = (typeof LZ_OPT !== 'undefined' && LZ_OPT.bw != null) ? LZ_OPT.bw : 1.3, EXP = (typeof LZ_OPT !== 'undefined' && LZ_OPT.exp != null) ? LZ_OPT.exp : .08, em = new Array(T);
   for(let t = 0; t < T; t++){
     const x = bc[t], cn = lzUnit(lzCenter(Array.from(x.c))), bs = Array.from(x.bc), bsum = bs.reduce((a, v) => a + v, 0) || 1, row = new Float32Array(NS);
     for(let s = 0; s < S; s++){ const Tp = LZ_TPL[s].t; let v = 0; for(let i = 0; i < 12; i++) v += cn[i] * Tp[i];
       const br = bs[LZ_TPL[s].r] / bsum, b3 = bs[(LZ_TPL[s].r + (LZ_TPL[s].b ? 3 : 4)) % 12] / bsum, b5 = bs[(LZ_TPL[s].r + 7) % 12] / bsum;
-      row[s] = v + .35 * br + .1 * (b3 + b5) + .07 * dia[s] - (LZ_TPL[s].x ? EXP : 0); }
+      row[s] = v + BW * br + .1 * (b3 + b5) + .07 * dia[s] - (LZ_TPL[s].x ? EXP : 0); }
     row[S] = x.e < .06 ? 2 : -1;
     em[t] = row;
   }
@@ -5815,7 +5822,9 @@ async function lzAnalyze(file, onProg){
   return lzAnalyzeMono(mono, SR, onProg, {scale:1 / (LS_.sens || 1)});
 }
 /* --- דרגה ומילים להקראה --- */
-function lzKeyObj(){ if(LS_.key){ const m = LS_.key.match(/^(\d+)(m?)$/); return {pc:+m[1], minor:!!m[2]}; } return LZ.key; }
+function lzKeyObj(){ if(LZ.keySel){ const m = LZ.keySel.match(/^(\d+)(m?)$/); return {pc:+m[1], minor:!!m[2]}; } return LZ.songKey || LZ.key; }
+const lzFixedKey = () => !!(LZ.keySel || LZ.songKey);
+const lzKeySrc = () => LZ.keySel ? '' : LZ.songKey ? ' (לפי השיר)' : ' (זוהה)';
 function lzDeg(name){
   const k = lzKeyObj(); if(!name || !k) return '';
   const rel = LS_.rel ? LS_.rel !== '0' : DEG.rel, cx = {pc:(k.pc + (k.minor && rel ? 3 : 0)) % 12, minor:k.minor && !rel}; cx.tl = String(spellForKey(k, 0)[cx.pc] || '')[0] || '';
@@ -5881,10 +5890,10 @@ function lzSpeakTest(){
 function lzLabel(name){ if(!name) return '–'; return LS_.show === 'chord' ? name : lzDeg(name) || name; }
 function renderListen(){
   const box = $('#th-listen'); if(!box || box.dataset.built) return; box.dataset.built = '1';
-  const keyOpts = `<option value="">אוטומטי</option>` + LZ_NOTE.map((n, i) => `<option value="${i}">${n} מז׳ור</option>`).join('') + LZ_NOTE.map((n, i) => `<option value="${i}m">${n}m מינור</option>`).join('');
-  box.innerHTML = `<div class="spread"><h3>🎧 זיהוי והקראת דרגות משיר</h3></div>
-    <p class="muted" style="margin:0">מעלים קובץ של שיר מהטלפון או מהמחשב. המערכת מזהה את האקורדים והסולם, ובזמן ההשמעה מראה ואומרת בקול איזו דרגה מתנגנת. אפשר גם להקשיב דרך המיקרופון (יוטיוב, נגינה חיה). הזיהוי אוטומטי ולא תמיד מדויק: אפשר לתקן כל אקורד בלחיצה.</p>
+  const keyOpts = `<option value="" id="lz-keyauto">אוטומטי</option>` + LZ_NOTE.map((n, i) => `<option value="${i}">${n} מז׳ור</option>`).join('') + LZ_NOTE.map((n, i) => `<option value="${i}m">${n}m מינור</option>`).join('');
+  box.innerHTML = `<p class="muted" style="margin:0" id="lz-intro">מעלים קובץ של שיר מהטלפון או מהמחשב. המערכת מזהה את האקורדים והסולם, ובזמן ההשמעה מראה ואומרת בקול איזו דרגה מתנגנת. אפשר גם להקשיב דרך המיקרופון (יוטיוב, נגינה חיה). הזיהוי אוטומטי ולא תמיד מדויק: אפשר לתקן כל אקורד בלחיצה.</p>
     <div class="seg lz-modes" role="tablist"><button type="button" data-lz="mode" data-v="file" aria-pressed="true">📁 קובץ מוזיקה</button><button type="button" data-lz="mode" data-v="mic" aria-pressed="false">🎤 מיקרופון</button></div>
+    <details class="lz-set"><summary>⚙️ הגדרות הקראה וסולם</summary>
     <div class="lz-opts">
       <label>הקראה <select data-lzo="speak"><option value="deg">מספר, וסוג רק כשהוא חריג</option><option value="full">תמיד גם הסוג (שש מינור)</option><option value="num">רק המספר</option><option value="off">בלי הקראה</option></select></label>
       <label>שפה <select data-lzo="lang"><option value="he">עברית</option><option value="en">English</option></select></label>
@@ -5897,13 +5906,15 @@ function renderListen(){
     </div>
     <p class="hint" id="lz-spkst" hidden></p>
     <p class="hint" id="lz-voicewarn" hidden>לא נמצא במכשיר קול בעברית להקראה. אפשר לבחור English, או להוסיף קול עברי בהגדרות הדיבור של המכשיר.</p>
+    </details>
     <div id="lz-file">
-      <label class="msn-drop lz-drop"><input type="file" id="lz-in" accept="audio/*,.mp3,.m4a,.wav,.aac,.ogg,.flac" hidden><span class="msn-ic">🎵</span><b>בחירת קובץ שיר</b><small class="muted" id="lz-msg">MP3, M4A, WAV… הקובץ נשאר במכשיר שלך ולא עולה לשום מקום.</small></label>
+      <label class="msn-drop lz-drop"><input type="file" id="lz-in" accept="audio/*,.mp3,.m4a,.wav,.aac,.ogg,.flac" hidden><span class="msn-ic">🎵</span><b id="lz-droptitle">בחירת קובץ שיר</b><small class="muted" id="lz-msg">MP3, M4A, WAV… הקובץ נשאר במכשיר שלך ולא עולה לשום מקום.</small></label>
       <div id="lz-player" hidden>
+        <p class="hint" id="lz-st" hidden></p>
         <audio id="lz-audio" controls preload="auto" style="width:100%"></audio>
         <div class="lz-now"><div class="lz-big" id="lz-big">–</div><div class="lz-sub"><b id="lz-chord" dir="ltr"></b><span id="lz-next"></span><span id="lz-keyl"></span></div></div>
         <div class="lz-tl" id="lz-tl" dir="ltr"></div>
-        <div class="row lz-acts"><button type="button" class="btn small" data-lz="copy">📋 העתקת האקורדים</button>${'<button type="button" class="btn small" data-lz="save">💾 שמירה כשיר באפליקציה</button>'}<span class="muted" style="font-size:.85rem">לחיצה על משבצת מקפיצה לשם. ✎ לתיקון אקורד.</span></div>
+        <div class="row lz-acts"><button type="button" class="btn small" data-lz="copy">📋 העתקת האקורדים</button><button type="button" class="btn small primary" data-lz="savesong" hidden>💾 שמירת התיקונים בשיר</button><span class="muted" style="font-size:.85rem">לחיצה על משבצת מקפיצה לשם. ✎ לתיקון אקורד.</span></div>
       </div>
     </div>
     <div id="lz-mic" hidden>
@@ -5912,14 +5923,14 @@ function renderListen(){
       <div class="lz-now"><div class="lz-big" id="lz-mbig">–</div><div class="lz-sub"><b id="lz-mchord" dir="ltr"></b><span id="lz-mkey"></span></div></div>
     </div>`;
   box.querySelector('[data-lzo="speak"]').value = LS_.speak; box.querySelector('[data-lzo="lang"]').value = LS_.lang; box.querySelector('[data-lzo="lead"]').checked = LS_.lead;
-  box.querySelector('[data-lzo="rate"]').value = LS_.rate; box.querySelector('[data-lzo="show"]').value = LS_.show; box.querySelector('[data-lzo="key"]').value = LS_.key; box.querySelector('[data-lzo="rel"]').value = LS_.rel || (DEG.rel ? '1' : '0');
+  box.querySelector('[data-lzo="rate"]').value = LS_.rate; box.querySelector('[data-lzo="show"]').value = LS_.show;  box.querySelector('[data-lzo="rel"]').value = LS_.rel || (DEG.rel ? '1' : '0');
   lzVoiceWarn();
 }
 function lzRenderTL(){
   const tl = $('#lz-tl'); if(!tl) return;
   const pps = 46;
   tl.innerHTML = `<div class="lz-track" style="width:${Math.ceil(LZ.dur * pps)}px">` + LZ.segs.map((x, i) => `<button type="button" class="lz-seg${x.name ? '' : ' nc'}${i === LZ.cur ? ' on' : ''}" data-i="${i}" style="left:${(x.t0 * pps).toFixed(1)}px;width:${Math.max(18, (x.t1 - x.t0) * pps - 2).toFixed(1)}px" title="${esc(x.name || 'בלי אקורד')} · ${x.t0.toFixed(1)} שנ׳"><b>${esc(lzLabel(x.name))}</b>${LS_.show === 'deg' && x.name ? `<small>${esc(x.name)}</small>` : ''}<i data-lz="edit" data-i="${i}">✎</i></button>`).join('') + '<span class="lz-head" id="lz-head"></span></div>';
-  const k = lzKeyObj(); $('#lz-keyl').textContent = k ? `סולם ${LZ_NOTE[k.pc]}${k.minor ? 'm' : ''}${LS_.key ? '' : ' (זוהה)'}` : '';
+  const k = lzKeyObj(); $('#lz-keyl').textContent = k ? `סולם ${LZ_NOTE[k.pc]}${k.minor ? 'm' : ''}${lzKeySrc()}` : '';
 }
 function lzTick(){
   const a = $('#lz-audio'); if(!a || !LZ.segs.length){ LZ.raf = 0; return; }
@@ -5943,15 +5954,89 @@ async function lzLoad(file){
   try{
     const r = await lzAnalyze(file, p => { msg.textContent = `מנתח את השיר… ${Math.round(p * 100)}%`; });
     Object.assign(LZ, r, {name:file.name.replace(/\.[^.]+$/, ''), cur:-1, spoken:-1, edited:false});
-    if(LS_.key) LZ.segs = lzSegments(LZ.ft, LZ.bc, lzDecode(LZ.bc, lzKeyObj(), {scale:1 / (LS_.sens || 1)}));
+    if(lzFixedKey()) LZ.segs = lzSegments(LZ.ft, LZ.bc, lzDecode(LZ.bc, lzKeyObj(), {scale:1 / (LS_.sens || 1)}));
     if(LZ.url) URL.revokeObjectURL(LZ.url); LZ.url = URL.createObjectURL(file);
     const a = $('#lz-audio'); a.src = LZ.url; $('#lz-player').hidden = false;
     const n = r.segs.filter(x => x.name).length;
     msg.textContent = `✓ ${file.name}: זוהו ${n} אקורדים לאורך השיר (בערך ${Math.round(r.bpm)} BPM). לוחצים ▶ כדי לשמוע.`;
     lzRenderTL(); $('#lz-big').textContent = '–';
     if(!LZ.raf) LZ.raf = requestAnimationFrame(lzTick);
+    if(LZ.song && LZ.song.edit){
+      msg.textContent += ' שומר את ההקלטה בגוגל דרייב…';
+      try{ await lzUploadToSong(file); msg.textContent = `✓ ${file.name}: נשמר בשיר. ${n} אקורדים זוהו, אפשר לתקן כל אחד ב־✎.`; }
+      catch(e){ msg.textContent = 'הזיהוי עבד, אבל השמירה בדרייב נכשלה: ' + (e.message || '') + ' אפשר לנסות שוב.'; }
+    }
   }catch(e){ msg.textContent = 'לא הצלחתי לפתוח את הקובץ. נסו קובץ MP3 או M4A אחר.'; }
   LZ.busy = false;
+}
+/* ===== בתוך שיר: הקלטה שנשמרת בדרייב, והזיהוי נשמר עם השיר ===== */
+const lzIDB = (() => { let p = null; const db = () => p || (p = new Promise((res, rej) => { try{ const r = indexedDB.open('pritah-audio', 1); r.onupgradeneeded = () => r.result.createObjectStore('a'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }catch(e){ rej(e); } }));
+  return {
+    get:k => db().then(d => new Promise(res => { const q = d.transaction('a').objectStore('a').get(k); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); })).catch(() => null),
+    put:(k, v) => db().then(d => new Promise(res => { const t = d.transaction('a', 'readwrite'); t.objectStore('a').put(v, k); t.oncomplete = res; t.onerror = res; })).catch(() => {})
+  }; })();
+const lzB64 = file => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = () => rej(r.error); r.readAsDataURL(file); });
+function lzPack(){ const k = lzKeyObj(); return {segs:LZ.segs.filter(x => x.t1 > x.t0).map(x => [+x.t0.toFixed(2), +x.t1.toFixed(2), x.name || '']), key:k ? [k.pc, k.minor ? 1 : 0] : null, bpm:Math.round(LZ.bpm || 0), dur:+(LZ.dur || 0).toFixed(1)}; }
+async function lzSaveToSong(extra){
+  const it = LIB.items.find(i => i.id === LZ.song.id && i.kind === 'song'); if(!it) throw new Error('השיר לא נמצא.');
+  const lz = Object.assign({}, it.data.lz || {}, lzPack(), extra || {}, {at:new Date().toISOString()});
+  await saveItems([{id:it.id, kind:'song', data:Object.assign({}, it.data, {lz})}]);
+  LZ.song.lz = lz; LZ.edited = false; try{ renderSheet(); }catch(e){}
+}
+async function lzUploadToSong(file){
+  if(file.size > 25 * 1024 * 1024) throw new Error('הקובץ גדול מ־25MB.');
+  const data = await lzB64(file), mime = file.type || 'audio/mpeg';
+  const r = await tCall('teacherAudioUpload', {mime, name:(LZ.song.name || 'שיר') + ' - ' + file.name, data, oldId:(LZ.song.lz && LZ.song.lz.fileId) || ''});
+  await lzIDB.put(r.fileId, file);
+  await lzSaveToSong({fileId:r.fileId, fname:file.name, mime});
+}
+function lzReset(){
+  const a = $('#lz-audio'); if(a){ a.pause(); a.removeAttribute('src'); a.load(); }
+  if(LZ.mic) LZ.mic.stop();
+  if(typeof speechSynthesis !== 'undefined') speechSynthesis.cancel();
+  Object.assign(LZ, {segs:[], key:null, bc:null, ft:null, cur:-1, spoken:-1, edited:false, dur:0, keySel:''});
+  if($('#lz-player')) $('#lz-player').hidden = true;
+}
+async function openLz(song){
+  song = (song && song.id && findSong(song.id)) || song;
+  renderListen();
+  lzReset();
+  const edit = canEditLib(song);
+  LZ.song = {id:song.id, name:song.name, lz:song.lz, edit};
+  LZ.songKey = (() => { try{ const k = detectKey(song.sheet, song.key); return k ? {pc:k.pc, minor:!!k.minor} : null; }catch(e){ return null; } })();
+  const dlg = $('#dlg-lz');
+  $('#lz-title').textContent = '🎧 ' + (song.name || 'הקראת דרגות');
+  $('#lz-keyauto').textContent = LZ.songKey ? `לפי השיר (${LZ_NOTE[LZ.songKey.pc]}${LZ.songKey.minor ? 'm' : ''})` : 'אוטומטי';
+  $('#th-listen [data-lzo="key"]').value = '';
+  $('#th-listen [data-lz="savesong"]').hidden = true;
+  const has = !!(song.lz && song.lz.segs && song.lz.segs.length);
+  $('#lz-intro').textContent = has ? 'לוחצים ▶. המערכת מראה ואומרת בקול את הדרגה שמתנגנת. ✎ על משבצת מתקן אקורד.'
+    : edit ? 'מעלים הקלטה של השיר (MP3, M4A…). המערכת מזהה את האקורדים לפי הסולם של השיר, שומרת את ההקלטה בגוגל דרייב, ומאז היא זמינה בשיר בכל פעם.'
+    : 'עוד לא הועלתה הקלטה לשיר הזה. אפשר להקשיב דרך המיקרופון.';
+  $('#th-listen .lz-drop').hidden = !edit;
+  $('#lz-droptitle').textContent = has ? 'החלפת ההקלטה של השיר' : 'העלאת הקלטה לשיר';
+  $('#lz-msg').textContent = 'הקובץ יישמר בתיקייה "פריטה - הקלטות" בגוגל דרייב.';
+  if(!has && !edit) $('#th-listen [data-lz="mode"][data-v="mic"]').click(); else $('#th-listen [data-lz="mode"][data-v="file"]').click();
+  dlg.showModal();
+  if(has) await lzLoadStored(song.lz);
+}
+async function lzLoadStored(lz){
+  LZ.segs = lz.segs.map(([t0, t1, name]) => ({t0, t1, name, st:-1, alts:[]}));
+  LZ.key = lz.key ? {pc:lz.key[0], minor:!!lz.key[1]} : null; LZ.bpm = lz.bpm || 0; LZ.dur = lz.dur || (LZ.segs.length ? LZ.segs[LZ.segs.length - 1].t1 : 0);
+  if(lz.key && !LZ.songKey) LZ.songKey = LZ.key;
+  $('#lz-player').hidden = false; lzRenderTL(); $('#lz-big').textContent = '–';
+  if(!LZ.raf) LZ.raf = requestAnimationFrame(lzTick);
+  const a = $('#lz-audio'), st = $('#lz-st'); st.hidden = false; st.textContent = 'טוען את ההקלטה…';
+  try{
+    let blob = lz.fileId ? await lzIDB.get(lz.fileId) : null;
+    if(!blob){
+      const r = await api('publicAudio', {id:lz.fileId});
+      const bin = atob(r.data), u = new Uint8Array(bin.length); for(let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+      blob = new Blob([u], {type:r.mime || lz.mime || 'audio/mpeg'}); lzIDB.put(lz.fileId, blob);
+    }
+    if(LZ.url) URL.revokeObjectURL(LZ.url); LZ.url = URL.createObjectURL(blob); a.src = LZ.url;
+    st.hidden = true;
+  }catch(e){ st.textContent = 'לא הצלחתי לטעון את ההקלטה: ' + (e.message || '') ; }
 }
 function lzSheet(){
   /* האקורדים כטקסט: 4 בכל שורה, בלי לחזור על אותו אקורד ברצף */
@@ -5963,12 +6048,13 @@ function lzEdit(i, el){
   const x = LZ.segs[i]; if(!x) return;
   let pop = $('#lz-pop'); if(pop) pop.remove();
   pop = document.createElement('div'); pop.id = 'lz-pop'; pop.className = 'lz-pop';
-  const alts = (x.alts || []).map(k => LZ_NOTE[LZ_TPL[k].r] + LZ_TPL[k].q);
+  let alts = (x.alts || []).map(k => LZ_NOTE[LZ_TPL[k].r] + LZ_TPL[k].q);
+  if(!alts.length){ const k = lzKeyObj(); if(k){ const t = k.minor ? (k.pc + 3) % 12 : k.pc; alts = [[0, ''], [2, 'm'], [4, 'm'], [5, ''], [7, ''], [9, 'm']].map(([d, q]) => LZ_NOTE[(t + d) % 12] + q); } }
   pop.innerHTML = `<b>תיקון האקורד</b><div class="lz-alts">${[...new Set(alts)].map(n => `<button type="button" data-set="${esc(n)}" dir="ltr">${esc(n)} <small>${esc(lzDeg(n))}</small></button>`).join('')}<button type="button" data-set="">בלי אקורד</button></div>
     <label style="display:flex;gap:6px;align-items:center">אחר: <input id="lz-other" dir="ltr" placeholder="למשל F#m" style="width:90px"><button type="button" class="btn small" data-set="__other">✓</button></label>`;
-  document.body.appendChild(pop);
-  const r = el.getBoundingClientRect(); pop.style.top = (scrollY + r.bottom + 6) + 'px'; pop.style.left = Math.max(8, Math.min(innerWidth - 260, r.left)) + 'px';
-  pop.onclick = e => { const b = e.target.closest('[data-set]'); if(!b) return; let v = b.dataset.set; if(v === '__other'){ v = $('#lz-other').value.trim(); if(v && !parseChord(v)){ toast('לא זיהיתי את האקורד'); return; } } x.name = v; x.st = -1; LZ.edited = true; pop.remove(); LZ.cur = -1; lzRenderTL(); };
+  ($('#dlg-lz').open ? $('#dlg-lz') : document.body).appendChild(pop);
+  const r = el.getBoundingClientRect(); pop.style.position = 'fixed'; pop.style.top = Math.min(innerHeight - 200, r.bottom + 6) + 'px'; pop.style.left = Math.max(8, Math.min(innerWidth - 260, r.left)) + 'px';
+  pop.onclick = e => { const b = e.target.closest('[data-set]'); if(!b) return; let v = b.dataset.set; if(v === '__other'){ v = $('#lz-other').value.trim(); if(v && !parseChord(v)){ toast('לא זיהיתי את האקורד'); return; } } x.name = v; x.st = -1; LZ.edited = true; if(LZ.song && LZ.song.edit) $('#th-listen [data-lz="savesong"]').hidden = false; pop.remove(); LZ.cur = -1; lzRenderTL(); };
   setTimeout(() => document.addEventListener('pointerdown', function h(e){ if(!pop.contains(e.target)){ pop.remove(); document.removeEventListener('pointerdown', h); } }), 0);
 }
 /* --- מיקרופון: כרומה כל רבע שנייה, מציגים רק כשהאקורד יציב --- */
@@ -5986,14 +6072,19 @@ async function lzMic(btn){
     const sc = lzScores(c, b); let bi = 0; sc.forEach((v, i) => { if(v > sc[bi]) bi = i; });
     const name = sc[bi] > .55 ? LZ_NOTE[LZ_TPL[bi].r] + LZ_TPL[bi].q : '';
     if(name === last) stable++; else { last = name; stable = 1; }
-    if(!LS_.key && keySum.reduce((a, v) => a + v, 0) > 20) LZ.key = lzKeyOf(keySum);
+    if(!lzFixedKey() && keySum.reduce((a, v) => a + v, 0) > 20) LZ.key = lzKeyOf(keySum);
     if(stable === 2 && name && name !== shown){ shown = name; $('#lz-mbig').textContent = lzLabel(name); $('#lz-mchord').textContent = LS_.show === 'deg' ? name : lzDeg(name); $('#lz-mbig').classList.remove('pop'); void $('#lz-mbig').offsetWidth; $('#lz-mbig').classList.add('pop'); lzSpeak(lzSayText(name)); }
-    const k = lzKeyObj(); $('#lz-mkey').textContent = k ? `סולם ${LZ_NOTE[k.pc]}${k.minor ? 'm' : ''}${LS_.key ? '' : ' (מזוהה תוך כדי)'}` : 'מזהה סולם…';
+    const k = lzKeyObj(); $('#lz-mkey').textContent = k ? `סולם ${LZ_NOTE[k.pc]}${k.minor ? 'm' : ''}${LZ.keySel ? '' : LZ.songKey ? ' (לפי השיר)' : ' (מזוהה תוך כדי)'}` : 'מזהה סולם…';
   }, 250);
   LZ.mic = {stop:() => { clearInterval(iv); stream.getTracks().forEach(t => t.stop()); try{ srcN.disconnect(); }catch(e){} LZ.mic = null; btn.textContent = '🎤 התחלת הקשבה'; btn.classList.add('primary'); }};
   btn.textContent = '⏹ עצירה'; btn.classList.remove('primary');
 }
 (function wireListen(){
+  document.addEventListener('click', e => {
+    if(e.target.closest('#sh-lz') && SG.song) return openLz(SG.song);
+    if(e.target.closest('[data-lzclose]')) $('#dlg-lz').close();
+  });
+  document.addEventListener('close', e => { if(e.target.id === 'dlg-lz'){ const a = $('#lz-audio'); if(a) a.pause(); if(LZ.mic) LZ.mic.stop(); if(typeof speechSynthesis !== 'undefined') speechSynthesis.cancel(); } }, true);
   document.addEventListener('click', e => {
     if(!e.target.closest('#th-listen')) return;
     const b = e.target.closest('[data-lz]'); const seg = e.target.closest('.lz-seg');
@@ -6005,20 +6096,13 @@ async function lzMic(btn){
     if(a === 'mic') return lzMic(b);
     if(a === 'test') return lzSpeakTest();
     if(a === 'copy'){ const t = lzSheet(); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('האקורדים הועתקו'), () => prompt('העתיקו:', t)); return; }
-    if(a === 'save'){
-      if(!T.data){ toast('צריך להיות מחובר כמורה כדי לשמור שיר.'); return; }
-      const k = lzKeyObj(); msNewDialog();
-      $('#msn-name').value = LZ.name || ''; $('#msn-sheet').value = lzSheet();
-      if(k){ const ks = $('#msn-key'), v = (k.minor ? 'min' : 'maj') + k.pc; if([...ks.options].some(o => o.value === v)) ks.value = v; }
-      try{ msNewKeyHint(); }catch(err){}
-      return;
-    }
+    if(a === 'savesong'){ lzSaveToSong().then(() => { b.hidden = true; toast('התיקונים נשמרו בשיר'); }).catch(() => {}); return; }
   });
   document.addEventListener('change', e => {
     const t = e.target;
     if(t.id === 'lz-in'){ const f = t.files[0]; t.value = ''; if(f) lzLoad(f); return; }
     const k = t.dataset && t.dataset.lzo; if(!k || !t.closest('#th-listen')) return;
-    LS_[k] = t.type === 'checkbox' ? t.checked : t.type === 'range' ? Number(t.value) : t.value; lsSave();
+    if(k === 'key') LZ.keySel = t.value; else LS_[k] = t.type === 'checkbox' ? t.checked : t.type === 'range' ? Number(t.value) : t.value; lsSave();
     if(k === 'lang') lzVoiceWarn();
     if((k === 'key' || k === 'sens') && LZ.bc){ if(LZ.edited && !confirm('לזהות מחדש? התיקונים הידניים יימחקו.')) return; LZ.edited = false; const d = lzDecode(LZ.bc, lzKeyObj(), {scale:1 / (LS_.sens || 1)}); LZ.segs = lzSegments(LZ.ft, LZ.bc, d); }
     if(k === 'show' || k === 'key' || k === 'rel' || k === 'sens'){ LZ.cur = -1; LZ.spoken = -1; lzRenderTL(); }
@@ -6260,6 +6344,15 @@ function serverHandle(req, store, teacherPassword){
 
   const nMember = m => ({id:String(m.id), name:String(m.name || ''), role:String(m.role || ''), pin:String(m.pin || ''), createdAt:String(m.createdAt || '')});
   const nBand = r => { let d = {}; try{ d = typeof r.data === 'string' ? JSON.parse(r.data || '{}') : (r.data || {}); }catch(e){} return {id:String(r.id), kind:String(r.kind), data:d, authorId:String(r.authorId || ''), updatedAt:String(r.updatedAt || '')}; };
+  /* הקלטה של שיר (לזיהוי והקראת דרגות): קריאה לפי מזהה הקובץ, רק מתוך התיקייה של האפליקציה */
+  if(a === 'publicAudio'){
+    const id = String(req.id || '');
+    if(!id) throw new Error('חסר מזהה קובץ.');
+    if(typeof DriveApp === 'undefined'){ const m = (typeof DEMO_AUDIO_ !== 'undefined' && DEMO_AUDIO_[id]); if(!m) throw new Error('ההקלטה לא נמצאה.'); return m; }
+    const f = DriveApp.getFileById(id), ps = f.getParents(); let ok = false; while(ps.hasNext()) if(ps.next().getName() === 'פריטה - הקלטות') ok = true;
+    if(!ok) throw new Error('ההקלטה לא נמצאה.');
+    return {mime:f.getMimeType(), name:f.getName(), data:Utilities.base64Encode(f.getBlob().getBytes())};
+  }
   if(a === 'publicContent') return {items:store.all('Content').map(nContent).filter(c => ['song','pvoice','pgrid','psong','plink','proll','landing','snote','prog'].indexOf(c.kind) < 0)};
   if(a === 'publicApplyForm' || a === 'publicApplySubmit'){
     const f = store.all('Band').map(nBand).find(x => x.kind === 'form');
@@ -6727,6 +6820,20 @@ function serverHandle(req, store, teacherPassword){
     if(a === 'teacherLoad'){
       return {students:store.all('Students').map(nStudent), tasks:store.all('Tasks').map(nTask), logs:store.all('Logs').map(nLog), members:store.all('Members').map(nMember), lessons:store.all('Lessons').map(nLesson), settings:settingsObj(), recs:store.all('Recs').map(nRec).filter(r => r.scope === 'student'), songs:store.all('Content').map(nContent).filter(c => c.kind === 'song'), pvoices:store.all('Content').map(nContent).filter(c => ['pvoice','pgrid','psong','plink','proll'].indexOf(c.kind) >= 0), snotes:store.all('Content').map(nContent).filter(c => c.kind === 'snote'), progs:store.all('Content').map(nContent).filter(c => c.kind === 'prog'), youthStaff:store.all('YouthPeople').map(nPerson).filter(x => x.staff)};
     }
+    if(a === 'teacherAudioUpload'){
+      const mime = String(req.mime || 'audio/mpeg').toLowerCase(), data = String(req.data || ''), name = String(req.name || 'song').slice(0, 100);
+      if(!/^audio\/|^video\/mp4/.test(mime)) throw new Error('אפשר להעלות רק קובץ שמע.');
+      if(!data) throw new Error('הקובץ ריק.');
+      if(data.length > 34000000) throw new Error('הקובץ גדול מדי (עד 25MB).');
+      if(typeof DriveApp === 'undefined'){
+        const id = 'demo' + newId(); if(typeof DEMO_AUDIO_ !== 'undefined') DEMO_AUDIO_[id] = {mime, name, data};
+        return {fileId:id};
+      }
+      let folder = DriveApp.getRootFolder(); const it = folder.getFoldersByName('פריטה - הקלטות'); folder = it.hasNext() ? it.next() : folder.createFolder('פריטה - הקלטות');
+      const file = folder.createFile(Utilities.newBlob(Utilities.base64Decode(data), mime, name));
+      if(req.oldId){ try{ const o = DriveApp.getFileById(String(req.oldId)); const ps = o.getParents(); while(ps.hasNext()) if(ps.next().getName() === 'פריטה - הקלטות'){ o.setTrashed(true); break; } }catch(err){} }
+      return {fileId:file.getId()};
+    }
     if(a === 'teacherSaveSettings'){
       const KEYS = ['teacherEmail','notifyDone','notifyPractice','remindHour','remindDays','siteUrl'], inp = req.settings || {}, rows = store.all('Settings');
       KEYS.forEach(k => { if(inp[k] === undefined) return; const v = String(inp[k]).slice(0, 300), r = rows.find(x => String(x.key) === k); if(r){ r.value = v; store.update('Settings', r); } else store.insert('Settings', {key:k, value:v}); });
@@ -6997,6 +7104,7 @@ function serverHandle(req, store, teacherPassword){
 }
 
 /* מצב הדגמה: מאגר בדפדפן */
+const DEMO_AUDIO_ = {}; /* הקלטות במצב הדגמה: רק בזיכרון */
 const LocalDB = (() => {
   const KEY = 'pritah.db.v1';
   let db = null;
@@ -8103,7 +8211,7 @@ async function deleteShape(){
 
 /* ================== שירים מ־YouTube ================== */
 const SG = {player:null, ready:false, song:null, orig:0, target:0, rate:1, sync:store.get('pritah.songSync') === '1', loop:{a:null, b:null, on:false}, poll:null, alignPending:false, taps:[], loading:null};
-function songModel(d){ return {tags:songTags(d), pianoId:d.pianoId || '', youthIds:d.youthIds || [], tonic:d.tonic, fromBand:d.fromBand || '', id:d.id || '', name:d.name || '', artist:d.artist || '', url:d.url || '', bpm:Number(d.bpm) || 0, note:d.note || '', sheet:d.sheet || '', dir:d.dir || '', key:d.key || '', shape:d.shape || '', mode:d.mode || 'maj', genreId:d.genreId || '', files:Array.isArray(d.files) ? d.files : [], loops:(d.loops || []).map(l => ({name:String(l.name || ''), a:Number(l.a) || 0, b:Number(l.b) || 0}))}; }
+function songModel(d){ return {tags:songTags(d), pianoId:d.pianoId || '', youthIds:d.youthIds || [], tonic:d.tonic, fromBand:d.fromBand || '', id:d.id || '', name:d.name || '', artist:d.artist || '', url:d.url || '', bpm:Number(d.bpm) || 0, note:d.note || '', sheet:d.sheet || '', dir:d.dir || '', key:d.key || '', shape:d.shape || '', mode:d.mode || 'maj', genreId:d.genreId || '', files:Array.isArray(d.files) ? d.files : [], loops:(d.loops || []).map(l => ({name:String(l.name || ''), a:Number(l.a) || 0, b:Number(l.b) || 0})), lz:d.lz || null}; }
 function allSongs(){ return libOf('song').map(i => songModel(Object.assign({}, i.data, {id:i.id}))); }
 // מה שמוצג בלשונית "שירים": תלמיד מחובר רואה רק את השירים שלו, גם אם במכשיר מחובר גם המורה
 function viewSongs(){ if(S.student){ const ids = new Set((S.songs || []).map(i => i.id)); return allSongs().filter(x => ids.has(x.id)); } return T.data ? guitarSongs() : []; }
@@ -8659,6 +8767,7 @@ function renderSheet0(){
   snApply('#sh-body', s.id, s.sheet, renderSheet);
   sheetMark(body, s);
   $('#sh-degbox').innerHTML = degBtnHTML();
+  $('#sh-lz').hidden = !(s.lz && s.lz.segs) && !canEditLib(s);
   $('#sh-nhint').hidden = !(snMe() && s.id);
   $('#sh-nhint').textContent = T.data ? 'לחיצה על שורה בשיר, או על שם של חלק, מוסיפה הערה לפניה. אפשר לבחור אם רק אתה רואה אותה, כל התלמידים שיש להם את השיר, או תלמידים מסוימים.' : 'לחיצה על שורה בשיר מוסיפה לך הערה לפניה. אפשר לבחור אם היא רק שלך או שגם המורה רואה אותה.';
   $('#tr-key').textContent = keyLabel(detectKey(s.sheet, s.key), SH.shift) || '–';
@@ -16711,7 +16820,7 @@ function showView(v){
   if(!VIEWS.includes(v)) v = 'home';
   document.body.classList.toggle('synk', v === 'youth');
   if(v !== 'songs' && v !== 'piano' && v !== 'velvet' && v !== 'youth'){ const db = $('#dg-back'); if(db) db.hidden = true; }
-  if(v === 'theory'){ try{ renderFlow(); }catch(e){} try{ renderListen(); }catch(e){} }
+  if(v === 'theory'){ try{ renderFlow(); }catch(e){} }
   if(v === 'home') renderHomeState();
   if(v === 'fretboard') fbTab(FBT.tab);
   if(v === 'piano'){ if(T.data && typeof loadPianoSamples === 'function') loadPianoSamples(); renderPiano(); }
