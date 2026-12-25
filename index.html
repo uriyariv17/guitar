@@ -5872,15 +5872,18 @@ let LZ_VOICE = null;
 /* השפה שבאמת מקריאים בה: אם ביקשו עברית ובמכשיר אין קול עברי (כמו בכרום במחשב), עוברים לאנגלית במקום לשתוק */
 function lzLang(){
   if(LS_.lang !== 'he' || typeof speechSynthesis === 'undefined') return LS_.lang;
-  const vs = speechSynthesis.getVoices(); return vs.length && !vs.some(v => /^he|^iw/i.test(v.lang)) ? 'en' : 'he';
+  const vs = speechSynthesis.getVoices();
+  if(!vs.length) return /iPhone|iPad|Macintosh/.test(navigator.userAgent) ? 'he' : 'en'; /* במחשב רשימה ריקה = אין קולות זמינים (למשל בדפדפן Brave) */
+  return vs.some(v => /^he|^iw/i.test(v.lang)) ? 'he' : 'en';
 }
+const lzIsBrave = () => !!(navigator.brave && navigator.brave.isBrave);
 function lzVoice(){
   const vs = speechSynthesis.getVoices(), want = lzLang() === 'he' ? /^he|^iw/i : /^en/i;
   LZ_VOICE = vs.find(v => want.test(v.lang) && /google|natural|premium/i.test(v.name)) || vs.find(v => want.test(v.lang)) || null;
   return LZ_VOICE;
 }
 /* אזהרה רק כשהמכשיר כבר מסר את רשימת הקולות ואין בה עברית (באייפון הרשימה מגיעה באיחור) */
-function lzVoiceWarn(){ const el = $('#lz-voicewarn'); if(!el) return; if(typeof speechSynthesis === 'undefined'){ el.hidden = false; return; } const vs = speechSynthesis.getVoices(); lzVoice(); el.hidden = !vs.length || LS_.lang !== 'he' || vs.some(v => /^he|^iw/i.test(v.lang)); }
+function lzVoiceWarn(){ const el = $('#lz-voicewarn'); if(!el) return; if(lzIsBrave()){ el.textContent = 'בדפדפן Brave ההקראה בקול בדרך כלל חסומה. כדי לשמוע: לוחצים על סמל האריה ליד שורת הכתובת ומכבים את ההגנה לאתר הזה, או פותחים את האתר ב־Chrome או Edge.'; el.hidden = false; return; } if(typeof speechSynthesis === 'undefined'){ el.hidden = false; return; } const vs = speechSynthesis.getVoices(); lzVoice(); el.hidden = !vs.length || LS_.lang !== 'he' || vs.some(v => /^he|^iw/i.test(v.lang)); }
 if(typeof speechSynthesis !== 'undefined') speechSynthesis.addEventListener && speechSynthesis.addEventListener('voiceschanged', lzVoiceWarn);
 /* באייפון ההקראה נפתחת רק אחרי שמדברים פעם אחת מתוך לחיצה של המשתמש */
 let LZ_UNLOCKED = false;
@@ -5912,7 +5915,7 @@ function lzSpeakTest(){
   const u = lzUtter(lzSayText('Am') || (lzLang() === 'he' ? 'שש מינור' : 'six minor'));
   speechSynthesis.speak(u);
   lzSpkState('מקריא…');
-  setTimeout(() => { if(!LZ_SPK.ok) lzSpkState('לא התחילה הקראה. באייפון: לבדוק שהמתג הצדדי לא על "שקט" ושהווליום למעלה. אפשר גם לנסות שפה English, או להוריד קול עברי ב"הגדרות ← נגישות ← תוכן מוקרא ← קולות".'); }, 1800);
+  setTimeout(() => { if(!LZ_SPK.ok && lzIsBrave()) lzSpkState('בדפדפן Brave ההגנה מפני מעקב חוסמת את ההקראה. לוחצים על סמל האריה ליד שורת הכתובת, ומכבים את ההגנה לאתר הזה. או פותחים את האתר ב־Chrome או Edge (ב־Edge יש גם קול עברי).'); else if(!LZ_SPK.ok) lzSpkState('לא התחילה הקראה. באייפון: לבדוק שהמתג הצדדי לא על "שקט" ושהווליום למעלה. אפשר גם לנסות שפה English, או להוריד קול עברי ב"הגדרות ← נגישות ← תוכן מוקרא ← קולות".'); }, 1800);
 }
 /* --- תצוגה --- */
 function lzLabel(name){ if(!name) return '–'; return LS_.show === 'chord' ? name : lzDeg(name) || name; }
