@@ -8573,7 +8573,7 @@ const GM2_RV = [[-1, 'של הפסנתר'], [0, 'Small Room'], [1, 'Medium Room']
 const GM2_CH = [[-1, 'של הפסנתר'], [0, 'Chorus 1'], [1, 'Chorus 2'], [2, 'Chorus 3'], [3, 'Chorus 4'], [4, 'FB Chorus'], [5, 'Flanger']];
 const PC_TYPES = {room:['Room', 'חדר', .7, 4, 9000], studio:['Studio', 'אולפן', 1.1, 8, 8000], hall:['Concert Hall', 'אולם קונצרטים', 2.4, 22, 6500], bighall:['Large Hall', 'אולם גדול', 3.8, 32, 5500], church:['Cathedral', 'קתדרלה', 7, 45, 3600], plate:['Plate', 'פלייט', 2, 0, 11000], spring:['Spring', 'ספרינג', 1.6, 0, 5200], ambient:['Ambient', 'אמביינט', 9, 60, 2600]};
 const PFX_DEF = () => ({rv:40, ch:0, br:64, rs:64, at:64, rl:64, vol:100, rvt:-1, rvtime:64, cht:-1});
-const PC_DEF = () => ({on:false, type:'hall', decay:2.4, pre:22, damp:6500, mix:.28, dly:0, dfb:.3, dmix:0, lo:0, mid:0, hi:0, gain:1});
+const PC_DEF = () => ({on:false, type:'hall', decay:2.4, pre:22, damp:6500, mix:.28, dly:0, dfb:.3, dmix:0, lo:0, mid:0, hi:0, gain:1, route:'pno'});
 PNO.fx = PFX_DEF(); PNO.pc = PC_DEF(); PNO.tab = 'tones';
 const PCFX = {ctx:null, stream:null, n:null, ins:[], outs:[], inId:'', outId:'', irT:0};
 function pnoSysex(b){ if(!PNO.out || !PNO.acc || !PNO.acc.sysexEnabled) return false; pnoSend(b); return true; }
@@ -8630,6 +8630,8 @@ async function pcStart(){
   }
   if(!piano && !PCFX.inId){ PCFX.stream.getTracks().forEach(t => t.stop()); PCFX.stream = null; pnoMsg('לא מצאתי את הצליל של הפסנתר במחשב (USB Audio). בודקים שהכבל מחובר לשקע USB Mobile/PC, ובוחרים את הפסנתר ב"קלט".'); P.on = false; pfxRender(); return; }
   const ctx = PCFX.ctx = new AudioContext({latencyHint:'interactive'});
+  /* "מהרמקולים של הפסנתר": שולחים חזרה לפסנתר רק את הריוורב, כי הצליל הנקי כבר יוצא ממנו */
+  if(P.route === 'pno' && !PCFX.outId){ const po = PCFX.outs.find(d => /roland|fp-?40|digital piano/i.test(d.label)); if(po) PCFX.outId = po.deviceId; }
   if(PCFX.outId && ctx.setSinkId) try{ await ctx.setSinkId(PCFX.outId); }catch(e){}
   const n = PCFX.n = {};
   n.src = ctx.createMediaStreamSource(PCFX.stream);
@@ -8642,7 +8644,8 @@ async function pcStart(){
   n.hi.connect(n.dry); n.dry.connect(n.out);
   n.hi.connect(n.pre); n.pre.connect(n.cv); n.cv.connect(n.wet); n.wet.connect(n.out);
   n.hi.connect(n.dl); n.dl.connect(n.dfb); n.dfb.connect(n.dl); n.dl.connect(n.dmix); n.dmix.connect(n.out); n.dmix.connect(n.pre);
-  n.out.connect(ctx.destination);
+  n.lim = ctx.createDynamicsCompressor(); n.lim.threshold.value = -6; n.lim.ratio.value = 20; n.lim.attack.value = .002; n.lim.release.value = .1;
+  n.out.connect(n.lim); n.lim.connect(ctx.destination);
   n.an = ctx.createAnalyser(); n.an.fftSize = 1024; n.src.connect(n.an);
   const buf = new Float32Array(n.an.fftSize); let seen = false;
   const tick = () => { if(!PCFX.n || PCFX.n !== n) return; n.an.getFloatTimeDomainData(buf); let m = 0; for(const v of buf) m = Math.max(m, Math.abs(v)); const el = $('#pfx-lvl'); if(el) el.style.width = Math.min(100, Math.round(Math.sqrt(m) * 140)) + '%';
@@ -8654,7 +8657,7 @@ function pcStop(){ if(PCFX.stream) PCFX.stream.getTracks().forEach(t => t.stop()
 function pcIRUpdate(now){ clearTimeout(PCFX.irT); PCFX.irT = setTimeout(() => { if(PCFX.n) PCFX.n.cv.buffer = pcIR(PCFX.ctx, PNO.pc.type, PNO.pc.decay, PNO.pc.damp); }, now ? 0 : 250); }
 function pcParams(){
   const n = PCFX.n, P = PNO.pc; if(!n) return; const t = PCFX.ctx.currentTime;
-  const byp = !!PCFX.byp; n.in.gain.setTargetAtTime(P.gain, t, .02); n.dry.gain.setTargetAtTime(byp ? 1 : 1 - P.mix * .6, t, .02); n.wet.gain.setTargetAtTime(byp ? 0 : P.mix * 1.6, t, .02);
+  const byp = !!PCFX.byp; n.in.gain.setTargetAtTime(P.gain, t, .02); const wetOnly = P.route === 'pno'; n.dry.gain.setTargetAtTime(wetOnly ? 0 : byp ? 1 : 1 - P.mix * .6, t, .02); n.wet.gain.setTargetAtTime(byp ? 0 : P.mix * (wetOnly ? 2 : 1.6), t, .02);
   n.pre.delayTime.setTargetAtTime(P.pre / 1000, t, .02);
   n.dl.delayTime.setTargetAtTime(Math.max(.01, P.dly / 1000), t, .05); n.dfb.gain.setTargetAtTime(P.dly && !byp ? P.dfb : 0, t, .02); n.dmix.gain.setTargetAtTime(P.dly && !byp ? P.dmix : 0, t, .02);
   n.lo.gain.setTargetAtTime(byp ? 0 : P.lo, t, .02); n.mid.gain.setTargetAtTime(byp ? 0 : P.mid, t, .02); n.hi.gain.setTargetAtTime(byp ? 0 : P.hi, t, .02);
@@ -8673,6 +8676,8 @@ function pfxRender(){
   <section class="pfx-sec"><h4>במחשב <small>8 סוגי ריוורב, דיליי ואקולייזר</small></h4>
     <div class="pfx-onrow"><button type="button" class="pfx-power${P.on ? ' on' : ''}" data-pfxpow>${P.on ? '⏻ פועל' : '▶ הפעלת האפקטים של המחשב'}</button>
       ${P.on ? `<span class="pfx-meter" title="הצליל שמגיע מהפסנתר"><i id="pfx-lvl"></i></span><button type="button" class="pno-sm" data-pfxbyp aria-pressed="${!!PCFX.byp}">${PCFX.byp ? 'בלי אפקטים (לחצו להשוואה)' : 'השוואה: בלי אפקטים'}</button><span class="pno-hint">${pcLatency()}</span>` : '<span class="pno-hint">כבוי: הלחצנים למטה לא משנים את הצליל עד שמפעילים.</span>'}</div>
+    <div class="pfx-row"><span>איך שומעים:</span><div class="pno-seg"><button type="button" data-pfxroute="pno" aria-pressed="${P.route === 'pno'}">מהרמקולים של הפסנתר</button><button type="button" data-pfxroute="pc" aria-pressed="${P.route === 'pc'}">מהמחשב / אוזניות במחשב</button></div></div>
+    <p class="pno-hint">${P.route === 'pno' ? 'המחשב מחזיר לפסנתר <b>רק את הריוורב</b>, והצליל הנקי נשאר של הפסנתר, בלי עיכוב. ב"פלט" צריך להיות הפסנתר. הרמקולים של הפסנתר דולקים (אם השתקת: Function + C#3).' : 'כל הצליל יוצא מהמחשב. משתיקים את הרמקולים של הפסנתר: <b>Function + C3</b>, אחרת שומעים כל תו פעמיים.'}</p>
     ${P.on ? '<p class="pno-hint" id="pfx-sig">מנגנים: אם הפס הכתום לא זז, בוחרים למטה ב"קלט" את הפסנתר.</p>' : ''}
     ${P.on ? `<div class="pfx-row"><label>קלט <select data-pfx="p:in">${PCFX.ins.map(d => `<option value="${esc(d.deviceId)}"${d.deviceId === PCFX.inId ? ' selected' : ''}>${esc(d.label || 'כניסה')}</option>`).join('')}</select></label>
       ${PCFX.ctx && PCFX.ctx.setSinkId ? `<label>פלט <select data-pfx="p:out"><option value="">ברירת המחדל</option>${PCFX.outs.map(d => `<option value="${esc(d.deviceId)}"${d.deviceId === PCFX.outId ? ' selected' : ''}>${esc(d.label || 'יציאה')}</option>`).join('')}</select></label>` : ''}</div>` : ''}
@@ -8682,7 +8687,7 @@ function pfxRender(){
     <h5>דיליי</h5><div class="pfx-grid">${pfxSlider('p', 'dly', 'זמן', 'Time', 0, 1200, 10, P.dly, PC_FMT.dly)}${pfxSlider('p', 'dfb', 'חזרות', 'Feedback', 0, .9, .01, P.dfb, PC_FMT.dfb)}${pfxSlider('p', 'dmix', 'כמות', 'Mix', 0, 1, .01, P.dmix, PC_FMT.dmix)}</div>
     <h5>אקולייזר</h5><div class="pfx-grid">${pfxSlider('p', 'lo', 'בס', 'Low', -12, 12, 1, P.lo, PC_FMT.lo)}${pfxSlider('p', 'mid', 'אמצע', 'Mid', -12, 12, 1, P.mid, PC_FMT.mid)}${pfxSlider('p', 'hi', 'גבוהים', 'High', -12, 12, 1, P.hi, PC_FMT.hi)}${pfxSlider('p', 'gain', 'עוצמה', 'Level', 0, 2, .01, P.gain, PC_FMT.gain)}</div>
     </div>
-    <p class="pfx-warn">⚠️ חשוב: אם הצליל ממשיך לצאת גם מהרמקולים של הפסנתר, הריוורב כמעט לא נשמע. על הפסנתר <b>Function + C3</b> משתיק את הרמקולים שלו (חזרה: Function + C#3). מאזינים מהרמקולים או מהאוזניות של <b>המחשב</b>, ובוחרים ב"פלט" אותם ולא את הפסנתר.</p></section>`;
+    <p class="pfx-warn" hidden> משתיק את הרמקולים שלו (חזרה: Function + C#3). מאזינים מהרמקולים או מהאוזניות של <b>המחשב</b>, ובוחרים ב"פלט" אותם ולא את הפסנתר.</p></section>`;
 }
 /* --- פריסטים --- */
 const pnoPresets = () => { try{ return JSON.parse(localStorage.getItem('pritah.pnoPresets') || '[]'); }catch(e){ return []; } };
@@ -8721,6 +8726,7 @@ function pnoPresetRender(){
   document.addEventListener('click', e => {
     const tb = e.target.closest('[data-pnotab]'); if(tb){ PNO.tab = tb.dataset.pnotab; pnoTabs(); return; }
     if(e.target.closest('[data-pfxpow]')){ (async () => { PNO.pc.on = !PNO.pc.on; if(PNO.pc.on) await pcStart(); else { pcStop(); pfxRender(); } })(); return; }
+    const rt = e.target.closest('[data-pfxroute]'); if(rt){ (async () => { PNO.pc.route = rt.dataset.pfxroute; const po = PCFX.outs.find(d => /roland|fp-?40|digital piano/i.test(d.label)); PCFX.outId = PNO.pc.route === 'pno' ? (po ? po.deviceId : PCFX.outId) : (PCFX.outId && po && PCFX.outId === po.deviceId ? '' : PCFX.outId); if(PCFX.ctx && PCFX.ctx.setSinkId) try{ await PCFX.ctx.setSinkId(PCFX.outId || ''); }catch(err){} pcParams(); pfxRender(); })(); return; }
     if(e.target.closest('[data-pfxbyp]')){ PCFX.byp = !PCFX.byp; pcParams(); pfxRender(); return; }
     const ty = e.target.closest('[data-pfxtype]'); if(ty && !PNO.pc.on){ const t = PC_TYPES[ty.dataset.pfxtype]; Object.assign(PNO.pc, {type:ty.dataset.pfxtype, decay:t[2], pre:t[3], damp:t[4], on:true}); pcStart(); return; }
     if(ty){ const t = PC_TYPES[ty.dataset.pfxtype]; Object.assign(PNO.pc, {type:ty.dataset.pfxtype, decay:t[2], pre:t[3], damp:t[4]}); pcIRUpdate(true); pcParams(); pfxRender(); return; }
