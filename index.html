@@ -600,9 +600,11 @@ body.synk #v-youth .sk-who h2{ font-size:clamp(1.7rem, 4vw, 2.4rem); line-height
 #ied-ve.bv-mode .ve-txt{ cursor:text; touch-action:pan-y; user-select:none; -webkit-user-select:none; }
 #ied-ve .ve-line.bv-drag{ background:#fbeaf0; }
 .ve-bvl{ position:absolute; inset:0; pointer-events:none; z-index:0; }
-.ve-bvbox{ position:absolute; background:rgba(244,192,209,.7); border-radius:4px; }
+.ve-bvbox{ position:absolute; white-space:pre; overflow:visible; -webkit-text-stroke:.05em currentColor; paint-order:stroke fill; text-align:center; }
+#ied-ve.bv-mode .ve-bvbox{ background:rgba(244,192,209,.45); border-radius:3px; }
+.ve-bvl{ z-index:2 !important; }
 .ve-line.bv-has{ margin-bottom:16px !important; }
-.ve-bvbox[data-t]::before{ content:attr(data-t); position:absolute; top:100%; margin-top:1px; inset-inline-start:0; font-size:11px; line-height:1.4; white-space:nowrap; padding:0 6px; border-radius:5px; background:#fbeaf0; color:#993556; }
+.ve-bvbox[data-t]::before{ content:attr(data-t); position:absolute; top:100%; margin-top:1px; inset-inline-start:0; font-size:11px; line-height:1.4; white-space:nowrap; padding:0 6px; border-radius:5px; background:#fbeaf0; color:#993556; -webkit-text-stroke:0; font-size:11px !important; font-weight:500; line-height:1.4 !important; text-align:start; }
 .bv-pop{ position:absolute; z-index:70; display:flex; flex-wrap:wrap; gap:4px; max-width:min(330px, 94vw); padding:6px; border-radius:12px; background:var(--surface, #fff); border:1px solid var(--line); box-shadow:0 8px 26px rgba(0,0,0,.16); }
 .bv-pop button{ border:1px solid var(--line); background:var(--surface-2); border-radius:999px; padding:5px 11px; font:inherit; font-size:.9rem; cursor:pointer; }
 .bv-pop button[aria-pressed="true"]{ background:#d4537e; border-color:#d4537e; color:#fff; }
@@ -16474,14 +16476,22 @@ function bvDecorVE(lineEl, li, m){
   const node = veTxNode(tx); if(!node) return;
   const raw = node.nodeValue, lead = raw.length - raw.replace(/^\s+/, '').length, base = lineEl.getBoundingClientRect(), rg = document.createRange();
   const lay = document.createElement('div'); lay.className = 've-bvl'; lay.dir = VE.dir; lineEl.insertBefore(lay, lineEl.firstChild);
+  /* בולד בלי לשנות את רוחב השורה: מציירים מעל כל מילה את אותה מילה עם קו מתאר עבה */
+  const cs = getComputedStyle(tx), font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} / ${cs.lineHeight} ${cs.fontFamily}`;
   mine.forEach(([k, i]) => {
     const a = Math.min(raw.length, k.pos + lead), b = Math.min(raw.length, k.pos + k.len + lead); if(b <= a) return;
-    rg.setStart(node, a); rg.setEnd(node, b);
-    [...rg.getClientRects()].forEach((r, j) => {
-      const bx = document.createElement('div'); bx.className = 've-bvbox'; bx.dataset.bvi = i;
-      bx.style.cssText = `top:${r.top - base.top}px;left:${r.left - base.left}px;width:${r.width}px;height:${r.height}px`;
-      if(j === 0 && k.tag){ bx.dataset.t = k.tag; lineEl.classList.add('bv-has'); }
-      lay.appendChild(bx);
+    const words = [...raw.slice(a, b).matchAll(/\S+/g)];
+    words.forEach((w, wi) => {
+      const x = a + w.index, y = x + w[0].length; rg.setStart(node, x); rg.setEnd(node, y);
+      /* מילה שנחתכת לשני מקטעים (סימן פיסוק בכיוון הפוך, שבירת שורה) מציירים אות אחרי אות */
+      const pieces = rg.getClientRects().length > 1 ? [...w[0]].map((c, ci) => [x + ci, x + ci + 1, c]) : [[x, y, w[0]]];
+      pieces.forEach(([p0, p1, txt], pi) => {
+        rg.setStart(node, p0); rg.setEnd(node, p1); const r = rg.getClientRects()[0]; if(!r || !txt.trim()) return;
+        const bx = document.createElement('span'); bx.className = 've-bvbox'; bx.dataset.bvi = i; bx.textContent = txt; bx.dir = VE.dir;
+        bx.style.cssText = `font:${font};top:${r.top - base.top}px;left:${r.left - base.left}px;width:${r.width}px;height:${r.height}px;line-height:${r.height}px;color:${cs.color}`;
+        if(wi === 0 && pi === 0 && k.tag){ bx.dataset.t = k.tag; lineEl.classList.add('bv-has'); }
+        lay.appendChild(bx);
+      });
     });
   });
 }
