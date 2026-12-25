@@ -5858,7 +5858,7 @@ const LZ_HE = {1:'אחת', 2:'שתיים', 3:'שלוש', 4:'ארבע', 5:'חמש
 function lzSayText(name){
   const d = lzDeg(name); if(!d) return '';
   const m = d.match(/^(\d)([b#]?)(.*)$/); if(!m) return d;
-  const he = LS_.lang === 'he', n = +m[1], num = (he ? LZ_HE : LZ_EN)[n] || m[1];
+  const he = lzLang() === 'he', n = +m[1], num = (he ? LZ_HE : LZ_EN)[n] || m[1];
   const acc = m[2] === 'b' ? (he ? ' במול' : ' flat') : m[2] === '#' ? (he ? ' דיאז' : ' sharp') : '';
   const q = /^m(?!aj)/.test(m[3]) ? 'm' : /dim|°/.test(m[3]) ? 'dim' : '';
   const k = lzKeyObj(), rel = LS_.rel ? LS_.rel !== '0' : DEG.rel, minorCtx = !!(k && k.minor && !rel);
@@ -5869,13 +5869,18 @@ function lzSayText(name){
   return num + acc + (acc || q !== nat ? qw : '');
 }
 let LZ_VOICE = null;
+/* השפה שבאמת מקריאים בה: אם ביקשו עברית ובמכשיר אין קול עברי (כמו בכרום במחשב), עוברים לאנגלית במקום לשתוק */
+function lzLang(){
+  if(LS_.lang !== 'he' || typeof speechSynthesis === 'undefined') return LS_.lang;
+  const vs = speechSynthesis.getVoices(); return vs.length && !vs.some(v => /^he|^iw/i.test(v.lang)) ? 'en' : 'he';
+}
 function lzVoice(){
-  const vs = speechSynthesis.getVoices(), want = LS_.lang === 'he' ? /^he|^iw/i : /^en/i;
+  const vs = speechSynthesis.getVoices(), want = lzLang() === 'he' ? /^he|^iw/i : /^en/i;
   LZ_VOICE = vs.find(v => want.test(v.lang) && /google|natural|premium/i.test(v.name)) || vs.find(v => want.test(v.lang)) || null;
   return LZ_VOICE;
 }
 /* אזהרה רק כשהמכשיר כבר מסר את רשימת הקולות ואין בה עברית (באייפון הרשימה מגיעה באיחור) */
-function lzVoiceWarn(){ const el = $('#lz-voicewarn'); if(!el) return; if(typeof speechSynthesis === 'undefined'){ el.hidden = false; return; } const vs = speechSynthesis.getVoices(); lzVoice(); el.hidden = !vs.length || !!LZ_VOICE || LS_.lang !== 'he'; }
+function lzVoiceWarn(){ const el = $('#lz-voicewarn'); if(!el) return; if(typeof speechSynthesis === 'undefined'){ el.hidden = false; return; } const vs = speechSynthesis.getVoices(); lzVoice(); el.hidden = !vs.length || LS_.lang !== 'he' || vs.some(v => /^he|^iw/i.test(v.lang)); }
 if(typeof speechSynthesis !== 'undefined') speechSynthesis.addEventListener && speechSynthesis.addEventListener('voiceschanged', lzVoiceWarn);
 /* באייפון ההקראה נפתחת רק אחרי שמדברים פעם אחת מתוך לחיצה של המשתמש */
 let LZ_UNLOCKED = false;
@@ -5884,7 +5889,7 @@ document.addEventListener('pointerdown', e => { if(e.target.closest && e.target.
 let LZ_UTT = null, LZ_SPK = {ok:false, tries:0};
 function lzUtter(text){
   const u = new SpeechSynthesisUtterance(text), v = LZ_VOICE || lzVoice();
-  u.lang = LS_.lang === 'he' ? 'he-IL' : 'en-US'; if(v) u.voice = v; u.rate = LS_.rate; u.volume = 1;
+  u.lang = lzLang() === 'he' ? 'he-IL' : 'en-US'; if(v) u.voice = v; u.rate = LS_.rate; u.volume = 1;
   u.onstart = () => { LZ_SPK.ok = true; lzSpkState(''); };
   u.onerror = e => { if(e.error !== 'interrupted' && e.error !== 'canceled') lzSpkState('ההקראה נכשלה (' + e.error + ').'); };
   LZ_UTT = u; /* שומרים הפניה: בחלק מהדפדפנים הקריאה נעלמת באמצע אם אין */
@@ -5904,7 +5909,7 @@ function lzSpeakTest(){
   if(typeof speechSynthesis === 'undefined'){ lzSpkState('הדפדפן הזה לא תומך בהקראה.'); return; }
   LZ_UNLOCKED = true; LZ_SPK.ok = false;
   try{ speechSynthesis.cancel(); }catch(e){}
-  const u = lzUtter(lzSayText('Am') || (LS_.lang === 'he' ? 'שש מינור' : 'six minor'));
+  const u = lzUtter(lzSayText('Am') || (lzLang() === 'he' ? 'שש מינור' : 'six minor'));
   speechSynthesis.speak(u);
   lzSpkState('מקריא…');
   setTimeout(() => { if(!LZ_SPK.ok) lzSpkState('לא התחילה הקראה. באייפון: לבדוק שהמתג הצדדי לא על "שקט" ושהווליום למעלה. אפשר גם לנסות שפה English, או להוריד קול עברי ב"הגדרות ← נגישות ← תוכן מוקרא ← קולות".'); }, 1800);
@@ -5928,7 +5933,7 @@ function renderListen(){
       <label>שיר במינור <select data-lzo="rel"><option value="1">לפי המז׳ור היחסי (Em = 6m)</option><option value="0">מהטוניקה (Em = 1m)</option></select></label>
     </div>
     <p class="hint" id="lz-spkst" hidden></p>
-    <p class="hint" id="lz-voicewarn" hidden>לא נמצא במכשיר קול בעברית להקראה. אפשר לבחור English, או להוסיף קול עברי בהגדרות הדיבור של המכשיר.</p>
+    <p class="hint" id="lz-voicewarn" hidden>במכשיר הזה אין קול בעברית, אז ההקראה תהיה באנגלית (one, two major…). בדפדפן Edge במחשב יש קול עברי, ואפשר גם להוסיף קול עברי בהגדרות הדיבור של Windows.</p>
     </details>
     <div id="lz-file">
       <label class="msn-drop lz-drop"><input type="file" id="lz-in" accept="audio/*,.mp3,.m4a,.wav,.aac,.ogg,.flac" hidden><span class="msn-ic">🎵</span><b id="lz-droptitle">בחירת קובץ שיר</b><small class="muted" id="lz-msg">MP3, M4A, WAV… הקובץ נשאר במכשיר שלך ולא עולה לשום מקום.</small></label>
@@ -5986,9 +5991,12 @@ async function lzLoad(file){
     lzRenderTL(); $('#lz-big').textContent = '–';
     if(!LZ.raf) LZ.raf = requestAnimationFrame(lzTick);
     if(LZ.song && LZ.song.edit){
-      msg.textContent += ' שומר את ההקלטה בגוגל דרייב…';
-      try{ await lzUploadToSong(file); $('#th-listen [data-lz="kk"]').hidden = false; msg.textContent = `✓ ${file.name}: נשמר בשיר. ${n} אקורדים זוהו, אפשר לתקן כל אחד ב־✎.`; }
-      catch(e){ msg.textContent = 'הזיהוי עבד, אבל השמירה בדרייב נכשלה: ' + (e.message || '') + ' אפשר לנסות שוב.'; }
+      /* קודם שומרים את הזיהוי בשיר ואת הקובץ במכשיר, כדי שאפשר יהיה לנגן מיד. אחר כך מעלים לדרייב */
+      await lzIDB.put('song:' + LZ.song.id, file);
+      try{ await lzSaveToSong({fname:file.name, mime:file.type || 'audio/mpeg'}); $('#th-listen [data-lz="kk"]').hidden = false; }catch(e){}
+      msg.textContent = `✓ זוהו ${n} אקורדים. שומר את ההקלטה בגוגל דרייב… 0%`;
+      try{ await lzUploadToSong(file, p => { msg.textContent = `✓ זוהו ${n} אקורדים. שומר את ההקלטה בגוגל דרייב… ${Math.round(p * 100)}%`; }); msg.textContent = `✓ ${file.name}: נשמר בשיר. ${n} אקורדים זוהו, אפשר לתקן כל אחד ב־✎.`; }
+      catch(e){ msg.textContent = 'הזיהוי נשמר בשיר ואפשר לנגן במכשיר הזה, אבל השמירה בדרייב נכשלה: ' + (e.message || '') + ' אפשר להעלות שוב.'; }
     }
   }catch(e){ msg.textContent = 'לא הצלחתי לפתוח את הקובץ. נסו קובץ MP3 או M4A אחר.'; }
   LZ.busy = false;
@@ -6007,10 +6015,19 @@ async function lzSaveToSong(extra){
   await saveItems([{id:it.id, kind:'song', data:Object.assign({}, it.data, {lz})}]);
   LZ.song.lz = lz; LZ.edited = false; try{ renderSheet(); }catch(e){}
 }
-async function lzUploadToSong(file){
+async function lzUploadToSong(file, onProg){
   if(file.size > 25 * 1024 * 1024) throw new Error('הקובץ גדול מ־25MB.');
-  const data = await lzB64(file), mime = file.type || 'audio/mpeg';
-  const r = await tCall('teacherAudioUpload', {mime, name:(LZ.song.name || 'שיר') + ' - ' + file.name, data, oldId:(LZ.song.lz && LZ.song.lz.fileId) || ''});
+  const data = await lzB64(file), mime = file.type || 'audio/mpeg', CH = 1500000, n = Math.max(1, Math.ceil(data.length / CH));
+  const up = Date.now().toString(36) + Math.random().toString(36).slice(2, 7), name = (LZ.song.name || 'שיר') + ' - ' + file.name, oldId = (LZ.song.lz && LZ.song.lz.fileId) || '';
+  let r = null;
+  for(let i = 0; i < n; i++){
+    for(let tries = 0; ; tries++){
+      try{ r = await api('teacherAudioUpload', {password:T.pw, up, i, n, data:data.slice(i * CH, (i + 1) * CH), mime, name, oldId}); break; }
+      catch(e){ if(/לא מוכרת|unknown|Unknown/.test(e.message || '')) throw new Error('צריך לעדכן את Code.gs ולפרסם גרסה חדשה.'); if(tries >= 2) throw e; await new Promise(res => setTimeout(res, 1500)); }
+    }
+    if(onProg) onProg((i + 1) / n);
+  }
+  if(!r || !r.fileId) throw new Error('השרת לא החזיר את הקובץ.');
   await lzIDB.put(r.fileId, file);
   await lzSaveToSong({fileId:r.fileId, fname:file.name, mime});
 }
@@ -6055,6 +6072,8 @@ async function lzLoadStored(lz){
   const a = $('#lz-audio'), st = $('#lz-st'); st.hidden = false; st.textContent = 'טוען את ההקלטה…';
   try{
     let blob = lz.fileId ? await lzIDB.get(lz.fileId) : null;
+    if(!blob && LZ.song) blob = await lzIDB.get('song:' + LZ.song.id);
+    if(!blob && !lz.fileId) throw new Error('ההקלטה עוד לא נשמרה בדרייב, ובמכשיר הזה אין עותק. אפשר להעלות אותה שוב.');
     if(!blob){
       const r = await api('publicAudio', {id:lz.fileId});
       const bin = atob(r.data), u = new Uint8Array(bin.length); for(let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
@@ -6970,16 +6989,31 @@ function serverHandle(req, store, teacherPassword){
       return {students:store.all('Students').map(nStudent), tasks:store.all('Tasks').map(nTask), logs:store.all('Logs').map(nLog), members:store.all('Members').map(nMember), lessons:store.all('Lessons').map(nLesson), settings:settingsObj(), recs:store.all('Recs').map(nRec).filter(r => r.scope === 'student'), songs:store.all('Content').map(nContent).filter(c => c.kind === 'song'), pvoices:store.all('Content').map(nContent).filter(c => ['pvoice','pgrid','psong','plink','proll'].indexOf(c.kind) >= 0), snotes:store.all('Content').map(nContent).filter(c => c.kind === 'snote'), progs:store.all('Content').map(nContent).filter(c => c.kind === 'prog'), youthStaff:store.all('YouthPeople').map(nPerson).filter(x => x.staff)};
     }
     if(a === 'teacherAudioUpload'){
+      /* העלאה בחלקים: כל בקשה מביאה חלק (up = מזהה ההעלאה, i מתוך n). החלק האחרון מרכיב את הקובץ */
       const mime = String(req.mime || 'audio/mpeg').toLowerCase(), data = String(req.data || ''), name = String(req.name || 'song').slice(0, 100);
+      const n = Math.max(1, Math.min(60, Number(req.n) || 1)), i = Math.max(0, Math.min(n - 1, Number(req.i) || 0)), up = String(req.up || newId()).replace(/[^\w]/g, '').slice(0, 30);
       if(!/^audio\/|^video\/mp4/.test(mime)) throw new Error('אפשר להעלות רק קובץ שמע.');
       if(!data) throw new Error('הקובץ ריק.');
-      if(data.length > 34000000) throw new Error('הקובץ גדול מדי (עד 25MB).');
+      if(data.length > 4000000) throw new Error('חלק גדול מדי.');
+      let folder = null, parts = [];
       if(typeof DriveApp === 'undefined'){
-        const id = 'demo' + newId(); if(typeof DEMO_AUDIO_ !== 'undefined') DEMO_AUDIO_[id] = {mime, name, data};
+        const box = (typeof DEMO_AUDIO_ !== 'undefined') ? DEMO_AUDIO_ : {}; box['~' + up] = box['~' + up] || []; box['~' + up][i] = data;
+        if(i < n - 1) return {part:i};
+        parts = box['~' + up]; delete box['~' + up];
+        if(parts.length !== n || parts.some(x => !x)) throw new Error('חסרים חלקים בקובץ. נסו להעלות שוב.');
+        const id = 'demo' + newId(); box[id] = {mime, name, data:parts.join('')};
         return {fileId:id};
       }
-      let folder = DriveApp.getRootFolder(); const it = folder.getFoldersByName('פריטה - הקלטות'); folder = it.hasNext() ? it.next() : folder.createFolder('פריטה - הקלטות');
-      const file = folder.createFile(Utilities.newBlob(Utilities.base64Decode(data), mime, name));
+      const it = DriveApp.getRootFolder().getFoldersByName('פריטה - הקלטות'); folder = it.hasNext() ? it.next() : DriveApp.getRootFolder().createFolder('פריטה - הקלטות');
+      const tmpName = k => '~up_' + up + '_' + k;
+      const old = folder.getFilesByName(tmpName(i)); while(old.hasNext()) old.next().setTrashed(true);
+      if(n > 1) folder.createFile(tmpName(i), data, 'text/plain');
+      if(i < n - 1) return {part:i};
+      const tmps = [];
+      if(n > 1){ for(let k = 0; k < n; k++){ const f = folder.getFilesByName(tmpName(k)); if(!f.hasNext()) throw new Error('חסר חלק ' + (k + 1) + ' בקובץ. נסו להעלות שוב.'); const ff = f.next(); tmps.push(ff); parts.push(ff.getBlob().getDataAsString()); } }
+      else parts = [data];
+      const file = folder.createFile(Utilities.newBlob(Utilities.base64Decode(parts.join('')), mime, name));
+      tmps.forEach(f => { try{ f.setTrashed(true); }catch(err){} });
       if(req.oldId){ try{ const o = DriveApp.getFileById(String(req.oldId)); const ps = o.getParents(); while(ps.hasNext()) if(ps.next().getName() === 'פריטה - הקלטות'){ o.setTrashed(true); break; } }catch(err){} }
       return {fileId:file.getId()};
     }
