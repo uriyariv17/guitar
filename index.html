@@ -587,6 +587,20 @@ body.synk #v-youth .sk-who h2{ font-size:clamp(1.7rem, 4vw, 2.4rem); line-height
 .ms-dh{ display:flex; justify-content:space-between; align-items:center; } .ms-dh h3{ margin:0; }
 .ms-dlg h4{ margin:14px 0 6px; }
 .lz-dlg{ width:min(760px, 96vw); }
+.pno-dlg{ width:min(720px, 96vw); }
+.pno-top{ align-items:center; gap:8px; flex-wrap:wrap; }
+.pno-box{ border:1px solid var(--line); border-radius:14px; padding:10px 12px; display:grid; gap:8px; }
+.pno-trrow{ display:flex; align-items:center; gap:10px; }
+.pno-trb{ width:52px; height:52px; border-radius:14px; border:1px solid var(--line); background:var(--surface-2); font-size:1.6rem; cursor:pointer; }
+.pno-trv{ min-width:64px; text-align:center; font-size:2.2rem; font-weight:800; color:var(--blue); }
+.pno-modes{ justify-self:start; }
+.pno-cats{ display:flex; flex-wrap:wrap; gap:6px; }
+.pno-cats button, .pno-t{ border:1px solid var(--line); background:var(--surface-2); border-radius:999px; padding:5px 11px; font:inherit; font-size:.9rem; cursor:pointer; }
+.pno-cats button[aria-pressed="true"], .pno-t[aria-pressed="true"]{ background:var(--blue); color:var(--blue-ink); border-color:transparent; }
+.pno-list{ display:flex; flex-wrap:wrap; gap:6px; max-height:240px; overflow:auto; }
+.pno-t{ border-radius:10px; }
+.pno-song{ margin:0; }
+.pno-help ol{ margin:6px 0 0; padding-inline-start:20px; display:grid; gap:4px; }
 .bv{ font-weight:800; }
 .bv[data-t]{ position:relative; }
 .bv[data-t]::before{ content:attr(data-t); position:absolute; bottom:100%; inset-inline-start:0; margin-bottom:1px; font-size:.6em; font-weight:500; line-height:1.4; white-space:nowrap; padding:0 .45em; border-radius:5px; background:#fbeaf0; color:#993556; }
@@ -2568,7 +2582,7 @@ body.prog-sel-on .sheet .ch[data-c]{ cursor:crosshair; outline:1px dashed #8b5cf
                 </div>
                 <button class="btn ghost small" id="tr-reset">חזרה למקור</button>
                 <div class="seg" aria-label="גודל טקסט"><button id="shf-down" aria-label="הקטנת טקסט">א−</button><button id="shf-up" aria-label="הגדלת טקסט">א+</button></div><button class="btn small as-start" data-as="start" type="button">גלילה אוטומטית</button><span id="sh-degbox"></span>
-                <button class="btn small" id="sh-bv" data-bvtog="lib" type="button" hidden aria-pressed="false" title="סימון המילים שבהן שרים קולות">🎤 קולות</button><button class="btn small" id="sh-lz" type="button" hidden>🎧 דרגות בקול</button><button class="btn small" id="sh-cols" type="button" aria-pressed="false">שני טורים</button>
+                <button class="btn small" id="sh-pno" data-pno-open type="button" title="הפסנתר שלי: צליל וטרנספוזיציה לשיר">🎹</button><button class="btn small" id="sh-bv" data-bvtog="lib" type="button" hidden aria-pressed="false" title="סימון המילים שבהן שרים קולות">🎤 קולות</button><button class="btn small" id="sh-lz" type="button" hidden>🎧 דרגות בקול</button><button class="btn small" id="sh-cols" type="button" aria-pressed="false">שני טורים</button>
                 <button class="btn small" data-fs="sheet" type="button" title="מסך מלא">⛶ מסך מלא</button><button class="btn small" data-print="1" type="button">הדפסה</button>
                 <button class="btn small primary" id="sh-edit" type="button" hidden>עריכה</button>
               </div>
@@ -2829,6 +2843,32 @@ body.prog-sel-on .sheet .ch[data-c]{ cursor:crosshair; outline:1px dashed #8b5cf
   </form>
 </dialog>
 
+<dialog id="dlg-pno" class="wide pno-dlg">
+  <div class="spread"><h3>🎹 הפסנתר שלי <small class="muted" dir="ltr">Roland FP-40</small></h3><button type="button" class="btn ghost small" data-pnoclose>✕ סגירה</button></div>
+  <div class="row pno-top"><span id="pno-st">⚪ לא מחובר</span><button type="button" class="btn small primary" id="pno-conn">🔌 חיבור לפסנתר</button><button type="button" class="btn small" id="pno-test">🔈 צליל בדיקה</button></div>
+  <p class="hint" id="pno-msg" hidden></p>
+  <p class="pno-song" id="pno-song" hidden></p>
+  <div class="pno-box">
+    <b>טרנספוזיציה</b>
+    <div class="pno-trrow"><button type="button" class="pno-trb" data-pnotr="-1" aria-label="חצי טון למטה">−</button><span class="pno-trv" id="pno-tr" dir="ltr">0</span><button type="button" class="pno-trb" data-pnotr="1" aria-label="חצי טון למעלה">+</button><button type="button" class="btn small ghost" data-pnotr="0">איפוס</button></div>
+    <div class="muted" id="pno-trk"></div>
+    <div class="seg pno-modes"><button type="button" data-pnomode="pno" aria-pressed="true">דרך הפסנתר</button><button type="button" data-pnomode="app" aria-pressed="false">דרך האפליקציה</button></div>
+    <p class="hint" id="pno-modehint" style="margin:0"></p>
+  </div>
+  <div class="pno-box">
+    <div class="spread"><b>צליל: <span id="pno-cur" dir="ltr"></span></b><input id="pno-q" type="search" placeholder="חיפוש צליל (באנגלית)" dir="ltr" style="max-width:190px"></div>
+    <div class="pno-cats"><button type="button" data-pnocat="0" aria-pressed="true">פסנתר</button><button type="button" data-pnocat="1" aria-pressed="false">פסנתר חשמלי</button><button type="button" data-pnocat="2" aria-pressed="false">אורגן</button><button type="button" data-pnocat="3" aria-pressed="false">אחרים</button><button type="button" data-pnocat="4" aria-pressed="false">תופים</button><button type="button" data-pnocat="5" aria-pressed="false">עוד 256 צלילים</button></div>
+    <div class="pno-list" id="pno-list"></div>
+  </div>
+  <div class="row"><button type="button" class="btn primary" id="pno-save" hidden>💾 שמירת הצליל והטרנספוזיציה לשיר</button></div>
+  <details class="pno-help"><summary>❓ הגדרה חד־פעמית על הפסנתר</summary>
+    <ol>
+      <li>מחברים את הפסנתר למחשב בכבל USB-C, לשקע <b>USB Mobile/PC</b> שמאחור.</li>
+      <li>כדי שהצליל שנבחר כאן ישמש את הקלידים: מחזיקים <b>Function</b> ולוחצים <b>A#1</b> (SMF Play Mode = Internal). ההגדרה חוזרת לברירת המחדל כשמכבים את הפסנתר, אלא אם שומרים אותה: Function + ●.</li>
+      <li>באייפון ובאייפד זה לא עובד. במחשב או באנדרואיד: Chrome או Edge.</li>
+    </ol>
+  </details>
+</dialog>
 <div id="kk-bar" class="kk-bar" hidden>
   <button type="button" class="kk-b kk-main" data-kk="pp" id="kk-pp" aria-label="ניגון או עצירה">▶</button>
   <div class="kk-deg" id="kk-deg" dir="ltr">–</div>
@@ -8328,6 +8368,120 @@ function bvSelShow(){
     if((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'b' || e.key === 'B' || e.code === 'KeyB')){ const X = bvSelCtx(); if(X){ e.preventDefault(); e.stopPropagation(); bvToggleSel(X); } }
   }, true);
 })();
+
+/* ===== 🎹 הפסנתר שלי: שליטה ב־Roland FP-40 דרך כבל USB (Web MIDI) ===== */
+/* רשימת הצלילים מתוך "FP-40 MIDI Sound List": p = 40 הצלילים שעל הפסנתר [שם, MSB, LSB, PC], d = ערכות תופים [שם, PC] (MSB 120), g = GM2 [שם, LSB, PC] (MSB 121) */
+const FP40 = {"p":[["Concert Piano",0,68,0],["Stage Piano",1,68,0],["Mellow Piano",1,69,0],["Magical Piano",0,80,0],["Pop JD Piano",0,80,1],["Lo-Fi Piano",0,80,2],["Upright Piano",0,80,3],["Ragtime Piano",0,80,4],["Harpsichord",0,80,5],["Harpsi 8'+4'",0,80,6],["1976 SC",0,80,7],["Pure EP",0,80,8],["Tremolo EP",0,80,9],["Phase EP",0,80,10],["More Tine EP",0,80,11],["60’s EP Trem",0,80,12],["70’s E.Grand",0,80,13],["Clav.",0,80,14],["Pure Celesta",0,80,15],["Vibraphone Trem",0,80,16],["Combo Jz.Org",0,80,17],["Mellow Bars",0,80,18],["Lower Organ",0,80,19],["Gospel Spin",0,80,20],["Nason Flt 8'",0,80,21],["Positive Organ",0,80,22],["Pipe Organ",0,80,23],["Church Organ",0,80,24],["Accordion 1",0,80,25],["Accordion 2",0,80,26],["SymphonicStr1",0,80,27],["String Trio",0,80,28],["Tremolo Str",0,80,29],["Pizzicato Str",0,80,30],["OrchestraBrs",0,80,31],["Soft Pad",0,80,32],["Choir Aahs 1",0,80,33],["Super Saw",0,80,34],["Jazz Scat",0,80,35],["A.Bass+Cymbl",0,80,36]],"d":[["Standard Set",0],["Room Set",8],["Power Set",16],["Electric Set",24],["Analog Set",25],["Jazz Set",32],["Brush Set",40],["Orchestra Set",48],["SFX Set",56]],"g":[["Piano 1",0,0],["Piano 1w",1,0],["Piano 1d",2,0],["Piano 2",0,1],["Piano 2w",1,1],["Piano 3",0,2],["Piano 3w",1,2],["Honky-tonk",0,3],["Honky-tonk w",1,3],["E.Piano 1",0,4],["Detuned EP 1",1,4],["Vintage EP",2,4],["60's E.Piano",3,4],["E.Piano 2",0,5],["Detuned EP 2",1,5],["St.FM EP",2,5],["EP Legend",3,5],["EP Phaser",4,5],["Harpsi.",0,6],["Coupled Hps.",1,6],["Harpsi.w",2,6],["Harpsi.o",3,6],["Clav.",0,7],["Pulse Clav.",1,7],["Celesta",0,8],["Glockenspiel",0,9],["Music Box",0,10],["Vibraphone",0,11],["Vibraphone w",1,11],["Marimba",0,12],["Marimba w",1,12],["Xylophone",0,13],["TubularBells",0,14],["Church Bell",1,14],["Carillon",2,14],["Santur",0,15],["Organ 1",0,16],["TremoloOrgan",1,16],["60's Organ",2,16],["Organ 2",3,16],["Perc.Organ 1",0,17],["Chorus Organ",1,17],["Perc.Organ 2",2,17],["Rock Organ",0,18],["Church Org.1",0,19],["Church Org.2",1,19],["Church Org.3",2,19],["Reed Organ",0,20],["Puff Organ",1,20],["Accordion 1",0,21],["Accordion 2",1,21],["Harmonica",0,22],["Bandoneon",0,23],["Nylon-str.Gt",0,24],["Ukulele",1,24],["Nylon Gt o",2,24],["Nylon Gt 2",3,24],["Steel-str.Gt",0,25],["12-str.Gt",1,25],["Mandolin",2,25],["Steel+Body",3,25],["Jazz Guitar",0,26],["Hawaiian Gt",1,26],["Clean Guitar",0,27],["Chorus Gt 1",1,27],["Mid Tone Gt",2,27],["Muted Guitar",0,28],["Funk Guitar1",1,28],["Funk Guitar2",2,28],["Chorus Gt 2",3,28],["Overdrive Gt",0,29],["Guitar Pinch",1,29],["DistortionGt",0,30],["Gt Feedback1",1,30],["Dist.Rhy Gt",2,30],["Gt Harmonics",0,31],["Gt Feedback2",1,31],["AcousticBass",0,32],["FingeredBass",0,33],["Finger Slap",1,33],["Picked Bass",0,34],["FretlessBass",0,35],["Slap Bass 1",0,36],["Slap Bass 2",0,37],["Synth Bass 1",0,38],["WarmSyn.Bass",1,38],["Synth Bass 3",2,38],["Clav.Bass",3,38],["Hammer Bass",4,38],["Synth Bass 2",0,39],["Synth Bass 4",1,39],["RubberSyn.Bs",2,39],["Attack Pulse",3,39],["Violin",0,40],["Slow Violin",1,40],["Viola",0,41],["Cello",0,42],["Contrabass",0,43],["Tremolo Str.",0,44],["PizzicatoStr",0,45],["Harp",0,46],["Yang Qin",1,46],["Timpani",0,47],["Strings",0,48],["Orchestra",1,48],["60's Strings",2,48],["Slow Strings",0,49],["Syn.Strings1",0,50],["Syn.Strings3",1,50],["Syn.Strings2",0,51],["Choir 1",0,52],["Choir 2",1,52],["Voice",0,53],["Humming",1,53],["Synth Voice",0,54],["Analog Voice",1,54],["OrchestraHit",0,55],["Bass Hit",1,55],["6th Hit",2,55],["Euro Hit",3,55],["Trumpet",0,56],["Dark Trumpet",1,56],["Trombone 1",0,57],["Trombone 2",1,57],["Bright Tb",2,57],["Tuba",0,58],["MuteTrumpet1",0,59],["MuteTrumpet2",1,59],["French Horn1",0,60],["French Horn2",1,60],["Brass 1",0,61],["Brass 2",1,61],["Synth Brass1",0,62],["Synth Brass3",1,62],["AnalogBrass1",2,62],["Jump Brass",3,62],["Synth Brass2",0,63],["Synth Brass4",1,63],["AnalogBrass2",2,63],["Soprano Sax",0,64],["Alto Sax",0,65],["Tenor Sax",0,66],["Baritone Sax",0,67],["Oboe",0,68],["English Horn",0,69],["Bassoon",0,70],["Clarinet",0,71],["Piccolo",0,72],["Flute",0,73],["Recorder",0,74],["Pan Flute",0,75],["Bottle Blow",0,76],["Shakuhachi",0,77],["Whistle",0,78],["Ocarina",0,79],["Square Lead1",0,80],["Square Lead2",1,80],["Sine Lead",2,80],["Saw Lead 1",0,81],["Saw Lead 2",1,81],["Doctor Solo",2,81],["Natural Lead",3,81],["SequencedSaw",4,81],["Syn.Calliope",0,82],["Chiffer Lead",0,83],["Charang",0,84],["Wire Lead",1,84],["Solo Vox",0,85],["5th Saw Lead",0,86],["Bass+Lead",0,87],["Delayed Lead",1,87],["Fantasia",0,88],["Warm Pad",0,89],["Sine Pad",1,89],["Polysynth",0,90],["Space Voice",0,91],["Itopia",1,91],["Bowed Glass",0,92],["Metallic Pad",0,93],["Halo Pad",0,94],["Sweep Pad",0,95],["Ice Rain",0,96],["Soundtrack",0,97],["Crystal",0,98],["Synth Mallet",1,98],["Atmosphere",0,99],["Brightness",0,100],["Goblins",0,101],["Echo Drops",0,102],["Echo Bell",1,102],["Echo Pan",2,102],["Star Theme",0,103],["Sitar 1",0,104],["Sitar 2",1,104],["Banjo",0,105],["Shamisen",0,106],["Koto",0,107],["Taisho Koto",1,107],["Kalimba",0,108],["Bagpipe",0,109],["Fiddle",0,110],["Shanai",0,111],["Tinkle Bell",0,112],["Agogo",0,113],["Steel Drums",0,114],["Woodblock",0,115],["Castanets",1,115],["Taiko",0,116],["Concert BD",1,116],["Melodic Tom1",0,117],["Melodic Tom2",1,117],["Synth Drum",0,118],["TR-808 Tom",1,118],["Elec.Perc.",2,118],["Reverse Cym.",0,119],["Gt FretNoise",0,120],["Gt Cut Noise",1,120],["BsStringSlap",2,120],["Breath Noise",0,121],["Fl.Key Click",1,121],["Seashore",0,122],["Rain",1,122],["Thunder",2,122],["Wind",3,122],["Stream",4,122],["Bubble",5,122],["Bird 1",0,123],["Dog",1,123],["Horse Gallop",2,123],["Bird 2",3,123],["Telephone 1",0,124],["Telephone 2",1,124],["DoorCreaking",2,124],["Door",3,124],["Scratch",4,124],["Wind Chimes",5,124],["Helicopter",0,125],["Car Engine",1,125],["Car Stop",2,125],["Car Pass",3,125],["Car Crash",4,125],["Siren",5,125],["Train",6,125],["Jetplane",7,125],["Starship",8,125],["Burst Noise",9,125],["Applause",0,126],["Laughing",1,126],["Screaming",2,126],["Punch",3,126],["Heart Beat",4,126],["Footsteps",5,126],["Gun Shot",0,127],["Machine Gun",1,127],["Laser Gun",2,127],["Explosion",3,127]]};
+const PNO_CATS = [['p', 0, 10, 'פסנתר'], ['p', 10, 20, 'פסנתר חשמלי'], ['p', 20, 30, 'אורגן'], ['p', 30, 40, 'אחרים'], ['d', 0, 9, 'תופים'], ['g', 0, 256, 'עוד 256 צלילים']];
+const PNO_NOTE = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
+const PNO = Object.assign({acc:null, out:null, inp:null, tone:'p:0', tr:0, mode:'pno', cat:0, q:'', held:new Map(), ctx:null, lastSong:''}, (() => { try{ const o = JSON.parse(localStorage.getItem('pritah.pno') || '{}'); return {tone:o.tone || 'p:0', mode:o.mode === 'app' ? 'app' : 'pno'}; }catch(e){ return {}; } })());
+const pnoKeep = () => { try{ localStorage.setItem('pritah.pno', JSON.stringify({tone:PNO.tone, mode:PNO.mode})); }catch(e){} };
+const pnoCh = 3; /* ערוץ 4: הצליל של הקלידים */
+function pnoSend(bytes){ if(PNO.out) try{ PNO.out.send(bytes); }catch(e){} }
+function pnoTone(key){ const [t, i] = String(key || 'p:0').split(':'); const a = FP40[t] && FP40[t][+i]; if(!a) return null;
+  return t === 'p' ? {name:a[0], msb:a[1], lsb:a[2], pc:a[3]} : t === 'd' ? {name:a[0], msb:120, lsb:0, pc:a[1]} : {name:a[0], msb:121, lsb:a[1], pc:a[2]}; }
+function pnoApplyTone(){ const t = pnoTone(PNO.tone); if(!t) return; pnoSend([0xB0 | pnoCh, 0, t.msb]); pnoSend([0xB0 | pnoCh, 32, t.lsb]); pnoSend([0xC0 | pnoCh, t.pc]); }
+/* טרנספוזיציה דרך הפסנתר: הודעת Coarse Tuning (RPN 2) לערוץ 4 */
+function pnoCoarse(v){ pnoSend([0xB0 | pnoCh, 101, 0]); pnoSend([0xB0 | pnoCh, 100, 2]); pnoSend([0xB0 | pnoCh, 6, 64 + v]); pnoSend([0xB0 | pnoCh, 38, 0]); pnoSend([0xB0 | pnoCh, 101, 127]); pnoSend([0xB0 | pnoCh, 100, 127]); }
+function pnoLocal(on){ for(let c = 0; c < 16; c++) pnoSend([0xB0 | c, 122, on ? 127 : 0]); }
+function pnoApplyTr(){
+  if(PNO.mode === 'pno'){ pnoCoarse(PNO.tr); }
+  else { pnoCoarse(0); }
+}
+function pnoAllOff(){ PNO.held.forEach(o => pnoSend([0x80 | pnoCh, o, 0])); PNO.held.clear(); pnoSend([0xB0 | pnoCh, 123, 0]); }
+function pnoSetMode(m){
+  if(PNO.mode === m) return; pnoAllOff(); PNO.mode = m; pnoKeep();
+  pnoLocal(m !== 'app'); pnoApplyTr(); pnoRender();
+}
+function pnoOnMsg(e){
+  if(PNO.mode !== 'app' || !PNO.out) return;
+  const d = e.data, st = d[0] & 0xF0;
+  if(st === 0x90 && d[2] > 0){ const o = Math.max(0, Math.min(127, d[1] + PNO.tr)); const prev = PNO.held.get(d[1]); if(prev != null) pnoSend([0x80 | pnoCh, prev, 0]); PNO.held.set(d[1], o); pnoSend([0x90 | pnoCh, o, d[2]]); }
+  else if(st === 0x80 || st === 0x90){ const o = PNO.held.has(d[1]) ? PNO.held.get(d[1]) : d[1] + PNO.tr; PNO.held.delete(d[1]); pnoSend([0x80 | pnoCh, o, d[2] || 0]); }
+  else if(st === 0xB0 || st === 0xE0 || st === 0xD0){ pnoSend([st | pnoCh].concat([...d].slice(1))); }
+}
+function pnoPickPorts(){
+  const outs = [...PNO.acc.outputs.values()], ins = [...PNO.acc.inputs.values()], pick = l => l.find(p => /FP-?40/i.test(p.name)) || l.find(p => /roland|fp/i.test(p.name)) || l[0] || null;
+  if(PNO.inp) PNO.inp.onmidimessage = null;
+  PNO.out = pick(outs); PNO.inp = pick(ins); if(PNO.inp) PNO.inp.onmidimessage = pnoOnMsg;
+}
+async function pnoConnect(){
+  if(!navigator.requestMIDIAccess){ pnoMsg('הדפדפן הזה לא יודע לדבר עם פסנתר. פותחים את האתר ב־Chrome או Edge, במחשב או באנדרואיד (באייפון זה לא אפשרי).'); return false; }
+  try{ PNO.acc = await navigator.requestMIDIAccess({sysex:false}); }catch(e){ pnoMsg('הדפדפן לא קיבל אישור לגשת לפסנתר. צריך ללחוץ "אישור" כשהדפדפן שואל.'); return false; }
+  PNO.acc.onstatechange = () => { pnoPickPorts(); pnoRender(); };
+  pnoPickPorts();
+  if(!PNO.out){ pnoMsg('לא מצאתי את הפסנתר. בודקים שהוא דולק ומחובר בכבל USB לשקע "USB Mobile/PC" שמאחור, ולוחצים שוב.'); pnoRender(); return false; }
+  pnoApplyTone(); pnoApplyTr(); if(PNO.mode === 'app') pnoLocal(false);
+  pnoMsg(''); pnoRender(); return true;
+}
+function pnoMsg(t){ const el = $('#pno-msg'); if(el){ el.textContent = t; el.hidden = !t; } }
+function pnoSongKey(){ const c = PNO.ctx; if(!c) return null; try{ const k = detectKey(c.sheet, c.key); return k && k.pc != null ? k : null; }catch(e){ return null; } }
+function pnoRender(){
+  const dl = $('#dlg-pno'); if(!dl) return;
+  const t = pnoTone(PNO.tone), on = !!PNO.out;
+  $('#pno-st').innerHTML = on ? `🟢 מחובר: <b dir="ltr">${esc(PNO.out.name)}</b>` : '⚪ לא מחובר';
+  $('#pno-conn').textContent = on ? '🔄 חיבור מחדש' : '🔌 חיבור לפסנתר';
+  $('#pno-tr').textContent = (PNO.tr > 0 ? '+' : '') + PNO.tr;
+  const k = pnoSongKey();
+  $('#pno-trk').textContent = k ? `מנגנים ב־${PNO_NOTE[k.pc]}${k.minor ? 'm' : ''} · נשמע ${PNO_NOTE[((k.pc + PNO.tr) % 12 + 12) % 12]}${k.minor ? 'm' : ''}` : (PNO.tr ? `נשמע ${Math.abs(PNO.tr)} חצאי טון ${PNO.tr > 0 ? 'למעלה' : 'למטה'}` : 'בלי שינוי');
+  $$('#dlg-pno [data-pnomode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pnomode === PNO.mode));
+  $('#pno-modehint').innerHTML = PNO.mode === 'pno'
+    ? 'הפסנתר עצמו מזיז את הצליל. <b>אם מה שאתה מנגן לא זז</b>, עוברים ל"דרך האפליקציה".'
+    : 'הנגינה עוברת דרך האפליקציה ומוזזת. <b>אם שומעים כל תו פעמיים</b>: על הפסנתר מחזיקים Function ולוחצים C2 (מכבה את הצליל המקומי). כשמסיימים: Function + C#2, או לכבות ולהדליק את הפסנתר.';
+  $('#pno-cur').textContent = t ? t.name : '';
+  $$('#dlg-pno [data-pnocat]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.pnocat === PNO.cat));
+  const [ct, a, z] = PNO_CATS[PNO.cat], q = PNO.q.trim().toLowerCase();
+  const list = [];
+  if(q){ ['p', 'd', 'g'].forEach(tt => FP40[tt].forEach((x, i) => { if(x[0].toLowerCase().includes(q)) list.push(tt + ':' + i); })); }
+  else for(let i = a; i < z; i++) list.push(ct + ':' + i);
+  $('#pno-list').innerHTML = list.map(key => { const x = pnoTone(key); return `<button type="button" class="pno-t" data-pnotone="${key}" aria-pressed="${key === PNO.tone}" dir="ltr">${esc(x.name)}</button>`; }).join('') || '<p class="muted">לא נמצא צליל בשם הזה.</p>';
+  const sv = $('#pno-save'); sv.hidden = !(PNO.ctx && PNO.ctx.canSave);
+  $('#pno-song').innerHTML = PNO.ctx ? `🎵 <b>${esc(PNO.ctx.name || '')}</b>${PNO.ctx.saved ? ' · <span class="muted">ההגדרות של השיר נטענות לבד כשפותחים אותו</span>' : ''}` : '';
+  $('#pno-song').hidden = !PNO.ctx;
+}
+function pnoCtxNow(){
+  if(currentView === 'velvet' && B.songId){ const s = bGet(B.songId); if(s) return {kind:'band', id:s.id, name:s.data.name, sheet:s.data.sheet, key:s.data.key, piano:s.data.piano, canSave:true}; }
+  if(SG.song){ const s = SG.song, it = LIB.items.find(i => i.id === s.id && i.kind === 'song'); return {kind:'lib', id:s.id, name:s.name, sheet:s.sheet, key:s.key, piano:it && it.data.piano, canSave:!!it && canEditLib(s)}; }
+  return null;
+}
+async function pnoOpen(ctx){
+  PNO.ctx = ctx || pnoCtxNow(); if(PNO.ctx) PNO.ctx.saved = !!PNO.ctx.piano;
+  if(PNO.ctx && PNO.ctx.piano){ const p = PNO.ctx.piano; if(p.tone) PNO.tone = p.tone; PNO.tr = Number(p.tr) || 0; }
+  $('#dlg-pno').showModal(); pnoRender();
+  if(!PNO.out && navigator.requestMIDIAccess && PNO.acc == null){ /* בפעם הראשונה מחכים ללחיצה על "חיבור" */ }
+  else if(PNO.out){ pnoApplyTone(); pnoApplyTr(); }
+}
+async function pnoSave(){
+  const c = PNO.ctx; if(!c) return; const piano = {tone:PNO.tone, tr:PNO.tr};
+  if(c.kind === 'band'){ const s = bGet(c.id); if(!s) return; await bSave([{id:s.id, kind:'bsong', data:Object.assign({}, s.data, {piano})}]); }
+  else { const it = LIB.items.find(i => i.id === c.id && i.kind === 'song'); if(!it) return; await saveItems([{id:it.id, kind:'song', data:Object.assign({}, it.data, {piano})}]); }
+  c.piano = piano; c.saved = true; pnoRender(); toast('ההגדרות נשמרו בשיר');
+}
+/* כשפותחים שיר שיש לו הגדרות פסנתר, והפסנתר מחובר: מכוונים אותו לבד */
+function pnoSongOpened(kind, id, piano){
+  const key = kind + ':' + id; if(PNO.lastSong === key) return; PNO.lastSong = key;
+  if(!piano || !PNO.out) return;
+  PNO.tone = piano.tone || PNO.tone; PNO.tr = Number(piano.tr) || 0; pnoApplyTone(); pnoApplyTr();
+  const t = pnoTone(PNO.tone); toast(`🎹 ${t ? t.name : ''}${PNO.tr ? ` · טרנספוזיציה ${PNO.tr > 0 ? '+' : ''}${PNO.tr}` : ''}`);
+}
+(function wirePno(){
+  document.addEventListener('click', e => {
+    if(e.target.closest('[data-pno-open]')) return pnoOpen();
+    const dl = e.target.closest('#dlg-pno'); if(!dl) return;
+    const b = e.target.closest('button'); if(!b) return;
+    if(b.hasAttribute('data-pnoclose')) return dl.close();
+    if(b.id === 'pno-conn') return pnoConnect();
+    if(b.dataset.pnotr != null){ const d = b.dataset.pnotr; pnoAllOff(); PNO.tr = d === '0' ? 0 : Math.max(-12, Math.min(12, PNO.tr + Number(d))); pnoApplyTr(); pnoRender(); if(!PNO.out) pnoMsg('הפסנתר עוד לא מחובר: לוחצים "חיבור לפסנתר".'); return; }
+    if(b.dataset.pnomode) return pnoSetMode(b.dataset.pnomode);
+    if(b.dataset.pnocat != null){ PNO.cat = +b.dataset.pnocat; PNO.q = ''; $('#pno-q').value = ''; pnoRender(); return; }
+    if(b.dataset.pnotone){ PNO.tone = b.dataset.pnotone; pnoKeep(); pnoApplyTone(); pnoRender(); if(!PNO.out) pnoMsg('הפסנתר עוד לא מחובר: לוחצים "חיבור לפסנתר".'); return; }
+    if(b.id === 'pno-test'){ if(!PNO.out) return pnoMsg('הפסנתר עוד לא מחובר.'); [60, 64, 67].forEach((n, i) => { setTimeout(() => pnoSend([0x90 | pnoCh, n + (PNO.mode === 'app' ? PNO.tr : 0), 90]), i * 180); setTimeout(() => pnoSend([0x80 | pnoCh, n + (PNO.mode === 'app' ? PNO.tr : 0), 0]), 900 + i * 180); }); return; }
+    if(b.id === 'pno-save') return pnoSave();
+  });
+  document.addEventListener('input', e => { if(e.target.id === 'pno-q'){ PNO.q = e.target.value; pnoRender(); } });
+  /* יציאה מהדף במצב "דרך האפליקציה": מחזירים לפסנתר את הצליל המקומי */
+  addEventListener('pagehide', () => { if(PNO.out && PNO.mode === 'app'){ pnoAllOff(); pnoLocal(true); } });
+})();
 function sheetMark(body, s){
   const old = $('#sh-mark'); if(old) old.remove();
   body.classList.remove('mk-only');
@@ -9185,6 +9339,7 @@ function renderSheet0(){
   if(BV.on && BV.ctx === 'lib' && BV.sid !== s.id) bvMode(false);
   else if(BV.on && BV.ctx === 'lib') body.classList.add('bv-mode');
   $('#sh-bv').hidden = true;
+  try{ const it = LIB.items.find(i => i.id === s.id && i.kind === 'song'); pnoSongOpened('lib', s.id, it && it.data.piano); }catch(e){}
   $('#sh-degbox').innerHTML = degBtnHTML();
   $('#sh-lz').hidden = !(s.lz && s.lz.segs) && !canEditLib(s);
   if(KK.on && KK.song === s.id) kkMap();
@@ -10663,7 +10818,7 @@ function renderBandSong(){
   }
   let h = `<button class="btn ghost small" data-act="back">חזרה לרשימה</button>
     <div class="spread" style="margin:8px 0"><div><h2>${esc(d.name)}</h2>${d.artist ? `<p class="muted">${esc(d.artist)}</p>` : ''}</div>
-      <div class="row">${(() => { const ar = arOf(s.id), mi = ar ? arMyInst(ar.data) : ''; return `${mi ? `<button class="btn small primary" data-act="arr-mine">התפקיד שלי: ${esc(ar.data.insts.find(i => i.id === mi).name)}</button>` : ''}<button class="btn small ${mi ? '' : 'primary'}" data-act="arr">${ar ? 'עיבוד והפקה' : 'בניית עיבוד'}</button>`; })()}${d.url ? '<button class="btn small" data-act="player">פתיחה בנגן</button>' : ''}<button class="btn small" data-act="toggle-set">${pos >= 0 ? 'הוצאה מהסטליסט' : 'הוספה לסטליסט'}</button><button class="btn small" data-act="edit-song">עריכה</button><button class="btn small danger" data-act="del-song">מחיקה</button></div></div>
+      <div class="row"><button class="btn small" data-pno-open type="button" title="הפסנתר שלי: צליל וטרנספוזיציה לשיר">🎹 פסנתר</button>${(() => { const ar = arOf(s.id), mi = ar ? arMyInst(ar.data) : ''; return `${mi ? `<button class="btn small primary" data-act="arr-mine">התפקיד שלי: ${esc(ar.data.insts.find(i => i.id === mi).name)}</button>` : ''}<button class="btn small ${mi ? '' : 'primary'}" data-act="arr">${ar ? 'עיבוד והפקה' : 'בניית עיבוד'}</button>`; })()}${d.url ? '<button class="btn small" data-act="player">פתיחה בנגן</button>' : ''}<button class="btn small" data-act="toggle-set">${pos >= 0 ? 'הוצאה מהסטליסט' : 'הוספה לסטליסט'}</button><button class="btn small" data-act="edit-song">עריכה</button><button class="btn small danger" data-act="del-song">מחיקה</button></div></div>
     <div class="chips">${pos >= 0 ? `<span class="chip ok">בסטליסט, מקום ${pos + 1}</span>` : '<span class="chip">לא מבוצע כרגע</span>'}${d.bpm ? `<span class="chip">${d.bpm} BPM</span>` : ''}${d.duration ? `<span class="chip">${fmtDur(d.duration)}</span>` : ''}</div>`;
   const rec = d.recordings || {}, parts = rec.parts || [];
   if(rec.band || parts.length){
@@ -10767,6 +10922,7 @@ function bandLiveRefresh(s){
   if(!(document.activeElement && document.activeElement.closest && document.activeElement.closest('#vb-tabs-panel'))) tabsRender();
 }
 function renderBandLive(s){
+  try{ pnoSongOpened('band', s.id, s.data.piano); }catch(e){}
   if(!(INL.ctx === 'band' && INL.id === s.id && INL.live)){ startInline('band', s.id, s.data); INL.live = true; INL.orig = s.data.sheet || ''; bcHooks(true); }
   const ied = $('#ied');
   if(ied && ied.dataset.live === s.id) return bandLiveRefresh(s);
