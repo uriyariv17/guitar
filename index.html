@@ -594,7 +594,7 @@ body.synk #v-youth .sk-who h2{ font-size:clamp(1.7rem, 4vw, 2.4rem); line-height
 .pno-led.on{ background:#ff5a1f; box-shadow:0 0 8px #ff5a1f; }
 .pno-lcd{ flex:1; min-width:0; display:grid; gap:1px; text-align:left; padding:6px 12px; border-radius:8px; border:1px solid #000; background:#0d0f0d; color:#ffb067; font:inherit; cursor:pointer; box-shadow:inset 0 2px 6px rgba(0,0,0,.8); }
 .pno-lcd1{ font-family:ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size:1.05rem; font-weight:600; letter-spacing:.04em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:#ffc58f; }
-.pno-lcd2{ font-family:ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size:.72rem; letter-spacing:.12em; color:#c9773a; text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.pno-lcd2{ font-family:ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size:.72rem; letter-spacing:.12em; color:#c9773a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .pno-trctl{ display:flex; align-items:center; gap:4px; flex:none; }
 .pno-trbox{ display:grid; justify-items:center; min-width:48px; line-height:1.05; }
 .pno-trbox small{ font-size:.56rem; letter-spacing:.14em; color:#8e8e93; }
@@ -636,6 +636,34 @@ body.synk #v-youth .sk-who h2{ font-size:clamp(1.7rem, 4vw, 2.4rem); line-height
 .pno-set summary{ cursor:pointer; color:#aeaeb2; }
 .pno-setrow{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:8px; }
 .pno-setrow select{ background:#0f0f10; color:#eee; border:1px solid #000; border-radius:6px; padding:3px 6px; max-width:180px; }
+.pno-tabs{ display:flex; gap:4px; background:#111; border:1px solid #000; border-radius:10px; padding:3px; }
+.pno-tabs button{ flex:1; border:0; border-radius:8px; background:transparent; color:#aeaeb2; padding:7px 6px; font:inherit; font-size:.88rem; cursor:pointer; }
+.pno-tabs button[aria-pressed="true"]{ background:#3a3a3d; color:#fff; box-shadow:inset 0 -2px 0 #ff5a1f; }
+.pno-pane{ display:grid; gap:10px; }
+.pno-pane[hidden]{ display:none; }
+.pfx-sec{ display:grid; gap:8px; background:#232325; border:1px solid #2f2f31; border-radius:12px; padding:10px; }
+.pfx-sec h4{ margin:0; font-size:.95rem; color:#f2f2f2; display:flex; gap:8px; align-items:baseline; flex-wrap:wrap; }
+.pfx-sec h4 small{ color:#8e8e93; font-weight:400; font-size:.75rem; }
+.pfx-sec h5{ margin:4px 0 0; font-size:.8rem; color:#c7c7cc; }
+.pfx-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:6px 14px; }
+.pfx-s{ display:grid; grid-template-columns:92px 1fr 46px; align-items:center; gap:6px; font-size:.82rem; color:#d1d1d6; }
+.pfx-s span{ display:grid; line-height:1.15; } .pfx-s small{ color:#8e8e93; font-size:.66rem; letter-spacing:.04em; }
+.pfx-s input{ width:100%; accent-color:#ff5a1f; }
+.pfx-s output{ text-align:center; font-family:ui-monospace, Menlo, Consolas, monospace; font-size:.75rem; color:#ffb067; background:#0d0f0d; border-radius:5px; padding:2px 0; }
+.pfx-row{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; font-size:.85rem; color:#d1d1d6; }
+.pfx-row select{ background:#0f0f10; color:#eee; border:1px solid #000; border-radius:6px; padding:4px 6px; max-width:200px; }
+.pfx-row .pfx-s{ min-width:220px; }
+.pfx-on{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:.88rem; color:#f2f2f2; }
+.pfx-on input{ width:18px; height:18px; accent-color:#ff5a1f; }
+.pfx-types{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:5px; }
+.pfx-types button{ display:grid; gap:1px; padding:7px 4px; border-radius:9px; border:1px solid #000; background:linear-gradient(#3d3d40, #2c2c2f); color:#e5e5ea; font:inherit; cursor:pointer; }
+.pfx-types b{ font-size:.78rem; } .pfx-types small{ font-size:.64rem; color:#9a9aa0; }
+.pfx-types button[aria-pressed="true"]{ border-color:#ff5a1f; background:linear-gradient(#55555a, #3e3e42); }
+.ppre-list{ display:grid; gap:6px; }
+.ppre{ display:flex; gap:6px; align-items:center; }
+.ppre-b{ flex:1; display:grid; text-align:start; gap:1px; padding:8px 12px; border-radius:9px; border:1px solid #2f2f31; background:#262628; color:#f2f2f2; font:inherit; cursor:pointer; }
+.ppre-b small{ color:#ffb067; font-size:.75rem; }
+@media (max-width:520px){ .pfx-types{ grid-template-columns:repeat(2, minmax(0, 1fr)); } .pfx-grid{ grid-template-columns:1fr; } }
 .pno-help{ margin:8px 0 0; padding-inline-start:18px; display:grid; gap:4px; color:#aeaeb2; }
 .pno-help b{ color:#ffb067; }
 body.pno-open main{ padding-bottom:calc(var(--pnoh, 70px) + 24px); }
@@ -2895,9 +2923,14 @@ body.prog-sel-on .sheet .ch[data-c]{ cursor:crosshair; outline:1px dashed #8b5cf
   </div>
   <p class="pno-msg" id="pno-msg" hidden></p>
   <div class="pno-body" id="pno-body" hidden>
+    <div class="pno-tabs"><button type="button" data-pnotab="tones" aria-pressed="true">🎵 צלילים</button><button type="button" data-pnotab="fx" aria-pressed="false">✨ אפקטים</button><button type="button" data-pnotab="pre" aria-pressed="false">⭐ פריסטים</button></div>
+    <div data-pnopane="tones" class="pno-pane">
     <div class="pno-cats"><button type="button" class="pno-cat" data-pnocat="0" aria-pressed="false"><i></i><b>Piano</b><small>פסנתר</small></button><button type="button" class="pno-cat" data-pnocat="1" aria-pressed="false"><i></i><b>E.Piano</b><small>פסנתר חשמלי</small></button><button type="button" class="pno-cat" data-pnocat="2" aria-pressed="false"><i></i><b>Organ</b><small>אורגן</small></button><button type="button" class="pno-cat" data-pnocat="3" aria-pressed="false"><i></i><b>Others</b><small>כלים נוספים</small></button><button type="button" class="pno-cat" data-pnocat="4" aria-pressed="false"><i></i><b>Drums</b><small>תופים</small></button><button type="button" class="pno-cat" data-pnocat="5" aria-pressed="false"><i></i><b>GM2</b><small>עוד 256</small></button></div>
     <div class="pno-search" id="pno-searchw"><input id="pno-q" type="search" placeholder="חיפוש צליל: sax, strings, bass…" dir="ltr"></div>
     <div class="pno-list" id="pno-list"></div>
+    </div>
+    <div data-pnopane="fx" class="pno-pane" id="pno-fx" hidden></div>
+    <div data-pnopane="pre" class="pno-pane" id="pno-pre" hidden></div>
     <div class="pno-foot">
       <div class="pno-mode"><span>טרנספוזיציה:</span><div class="pno-seg"><button type="button" data-pnomode="pno" aria-pressed="true">בפסנתר</button><button type="button" data-pnomode="app" aria-pressed="false">דרך האפליקציה</button></div><button type="button" class="pno-sm" data-pnotr="0">איפוס</button></div>
       <p class="pno-hint" id="pno-modehint"></p>
@@ -8458,7 +8491,7 @@ async function pnoConnect(){
   pnoPickPorts();
   try{ if(PNO.out && PNO.out.open) await PNO.out.open(); if(PNO.inp && PNO.inp.open) await PNO.inp.open(); }catch(e){ pnoMsg('הפסנתר תפוס על ידי תוכנה אחרת (למשל אפליקציה של Roland או DAW). סוגרים אותה ולוחצים "חיבור מחדש".'); }
   if(!PNO.out){ pnoMsg('לא מצאתי את הפסנתר. בודקים שהוא דולק ומחובר בכבל USB לשקע "USB Mobile/PC" שמאחור, ולוחצים שוב.'); pnoRender(); return false; }
-  pnoApplyTone(); pnoApplyTr(); if(PNO.mode === 'app') pnoLocal(false);
+  pnoApplyTone(); pnoApplyTr(); pfxApply(); if(PNO.mode === 'app') pnoLocal(false);
   pnoMsg(''); pnoRender(); return true;
 }
 function pnoMsg(t){ const el = $('#pno-msg'); if(el){ el.textContent = t; el.hidden = !t; } }
@@ -8502,17 +8535,17 @@ function pnoCtxNow(){
 }
 async function pnoOpen(ctx){
   PNO.ctx = ctx || pnoCtxNow(); if(PNO.ctx) PNO.ctx.saved = !!PNO.ctx.piano;
-  if(PNO.ctx && PNO.ctx.piano){ const p = PNO.ctx.piano; if(p.tone) PNO.tone = p.tone; PNO.tr = Number(p.tr) || 0; }
+  if(PNO.ctx && PNO.ctx.piano){ const p = PNO.ctx.piano; if(p.tone) PNO.tone = p.tone; PNO.tr = Number(p.tr) || 0; if(p.fx) PNO.fx = Object.assign(PFX_DEF(), p.fx); if(p.pc) PNO.pc = Object.assign(PC_DEF(), p.pc, {on:PNO.pc.on}); }
   const dl = $('#dlg-pno'); dl.hidden = false; document.body.classList.add('pno-open');
   { const [t, i] = String(PNO.tone).split(':'); PNO.cat = t === 'p' ? Math.floor(+i / 10) : t === 'd' ? 4 : 5; }
   pnoRender();
   if(!PNO.out){ await pnoConnect(); }
-  else { pnoApplyTone(); pnoApplyTr(); }
+  else { pnoApplyTone(); pnoApplyTr(); pfxApply(); if(PCFX.n){ pcIRUpdate(true); pcParams(); } }
 }
 function pnoClose(){ const dl = $('#dlg-pno'); dl.hidden = true; document.body.classList.remove('pno-open'); }
-function pnoExpand(on){ const bd = $('#pno-body'); bd.hidden = !on; $('#pno-exp').setAttribute('aria-expanded', on); $('#pno-exp').textContent = on ? '▾' : '▴'; pnoRender(); }
+function pnoExpand(on){ const bd = $('#pno-body'); bd.hidden = !on; $('#pno-exp').setAttribute('aria-expanded', on); $('#pno-exp').textContent = on ? '▾' : '▴'; pnoTabs(); pnoRender(); }
 async function pnoSave(){
-  const c = PNO.ctx; if(!c) return; const piano = {tone:PNO.tone, tr:PNO.tr};
+  const c = PNO.ctx; if(!c) return; const piano = pnoSnap();
   if(c.kind === 'band'){ const s = bGet(c.id); if(!s) return; await bSave([{id:s.id, kind:'bsong', data:Object.assign({}, s.data, {piano})}]); }
   else { const it = LIB.items.find(i => i.id === c.id && i.kind === 'song'); if(!it) return; await saveItems([{id:it.id, kind:'song', data:Object.assign({}, it.data, {piano})}]); }
   c.piano = piano; c.saved = true; pnoRender(); toast('ההגדרות נשמרו בשיר');
@@ -8522,8 +8555,155 @@ function pnoSongOpened(kind, id, piano){
   const key = kind + ':' + id; if(PNO.lastSong === key) return; PNO.lastSong = key;
   setTimeout(() => { if(!$('#dlg-pno').hidden){ PNO.ctx = pnoCtxNow(); if(PNO.ctx) PNO.ctx.saved = !!PNO.ctx.piano; pnoRender(); } });
   if(!piano || !PNO.out) return;
-  PNO.tone = piano.tone || PNO.tone; PNO.tr = Number(piano.tr) || 0; pnoApplyTone(); pnoApplyTr();
+  pnoApplySnap(piano);
   const t = pnoTone(PNO.tone); toast(`🎹 ${t ? t.name : ''}${PNO.tr ? ` · טרנספוזיציה ${PNO.tr > 0 ? '+' : ''}${PNO.tr}` : ''}`);
+}
+/* ===== אפקטים: בתוך הפסנתר (MIDI, בלי עיכוב) ובמחשב (Web Audio, עוד סוגי ריוורב) ===== */
+const PFX_CC = [['rv', 91, 'Reverb', 'כמות ריוורב', 40], ['ch', 93, 'Chorus', 'כורוס', 0], ['br', 74, 'Brightness', 'בהירות', 64], ['rs', 71, 'Resonance', 'רזוננס', 64], ['at', 73, 'Attack', 'התקפה', 64], ['rl', 72, 'Release', 'שחרור', 64], ['vol', 7, 'Volume', 'עוצמת הצליל', 100]];
+const GM2_RV = [[-1, 'של הפסנתר'], [0, 'Small Room'], [1, 'Medium Room'], [2, 'Large Room'], [3, 'Medium Hall'], [4, 'Large Hall'], [8, 'Plate']];
+const GM2_CH = [[-1, 'של הפסנתר'], [0, 'Chorus 1'], [1, 'Chorus 2'], [2, 'Chorus 3'], [3, 'Chorus 4'], [4, 'FB Chorus'], [5, 'Flanger']];
+const PC_TYPES = {room:['Room', 'חדר', .7, 4, 9000], studio:['Studio', 'אולפן', 1.1, 8, 8000], hall:['Concert Hall', 'אולם קונצרטים', 2.4, 22, 6500], bighall:['Large Hall', 'אולם גדול', 3.8, 32, 5500], church:['Cathedral', 'קתדרלה', 7, 45, 3600], plate:['Plate', 'פלייט', 2, 0, 11000], spring:['Spring', 'ספרינג', 1.6, 0, 5200], ambient:['Ambient', 'אמביינט', 9, 60, 2600]};
+const PFX_DEF = () => ({rv:40, ch:0, br:64, rs:64, at:64, rl:64, vol:100, rvt:-1, rvtime:64, cht:-1});
+const PC_DEF = () => ({on:false, type:'hall', decay:2.4, pre:22, damp:6500, mix:.28, dly:0, dfb:.3, dmix:0, lo:0, mid:0, hi:0, gain:1});
+PNO.fx = PFX_DEF(); PNO.pc = PC_DEF(); PNO.tab = 'tones';
+const PCFX = {ctx:null, stream:null, n:null, ins:[], outs:[], inId:'', outId:'', irT:0};
+function pnoSysex(b){ if(!PNO.out || !PNO.acc || !PNO.acc.sysexEnabled) return false; pnoSend(b); return true; }
+const pnoGM2 = (slot, pp, vv) => pnoSysex([0xF0, 0x7F, 0x7F, 0x04, 0x05, 0x01, 0x01, 0x01, 0x01, slot, pp, vv, 0xF7]);
+async function pnoNeedSysex(){
+  if(PNO.acc && PNO.acc.sysexEnabled) return true;
+  try{ const acc = await navigator.requestMIDIAccess({sysex:true}); PNO.acc = acc; acc.onstatechange = () => { pnoPickPorts(); pnoRender(); }; pnoPickPorts(); return acc.sysexEnabled; }
+  catch(e){ pnoMsg('סוג הריוורב בפסנתר דורש אישור נוסף מהדפדפן ("שליטה מלאה בהתקני MIDI"). בלי האישור עובדים שאר האפקטים.'); return false; }
+}
+function pfxApply(){
+  if(!PNO.out) return;
+  PFX_CC.forEach(([k, cc]) => pnoSend([0xB0 | pnoCh, cc, Math.max(0, Math.min(127, Math.round(PNO.fx[k])))]));
+  if(PNO.fx.rvt >= 0){ pnoGM2(1, 0, PNO.fx.rvt); pnoGM2(1, 1, PNO.fx.rvtime); }
+  if(PNO.fx.cht >= 0) pnoGM2(2, 0, PNO.fx.cht);
+}
+/* --- מנוע האפקטים במחשב: הצליל של הפסנתר נכנס דרך USB Audio, עובר עיבוד, ויוצא מהרמקולים או מהאוזניות של המחשב --- */
+function pcIR(ctx, type, decay, damp){
+  const sr = ctx.sampleRate, len = Math.floor(sr * (decay + .25)), buf = ctx.createBuffer(2, len, sr), T = type;
+  for(let c = 0; c < 2; c++){
+    const d = buf.getChannelData(c); let lp = 0, seed = 1234 + c * 999;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 * 2 - 1; };
+    for(let i = 0; i < len; i++){
+      const t = i / sr, env = Math.exp(-6.9 * t / decay);
+      let x = rnd() * env;
+      if(T === 'plate') x *= (1 - Math.exp(-t * 400));
+      if(T === 'spring') x = x * .7 + Math.sin(2 * Math.PI * (2200 - 1600 * Math.min(1, t * 3)) * t) * env * .25 * Math.sin(t * 22 + c);
+      /* עמעום הגבוהים שגדל עם הזמן, כמו בחדר אמיתי */
+      const fc = Math.max(300, damp * Math.exp(-t * 1.3 / Math.max(.4, decay * .5))), a = Math.exp(-2 * Math.PI * fc / sr);
+      lp = (1 - a) * x + a * lp; d[i] = lp;
+    }
+    if(T === 'room' || T === 'studio'){ [7, 11, 17, 23, 31, 41, 53].forEach((ms, k) => { const i = Math.floor(sr * (ms + c * 1.7) / 1000); if(i < len) d[i] += (k % 2 ? -1 : 1) * .6 * Math.exp(-k * .35); }); }
+    let mx = 0; for(let i = 0; i < len; i++) mx = Math.max(mx, Math.abs(d[i])); const g = mx ? .5 / mx : 1; for(let i = 0; i < len; i++) d[i] *= g;
+  }
+  return buf;
+}
+async function pcDevices(){
+  try{ const ds = await navigator.mediaDevices.enumerateDevices(); PCFX.ins = ds.filter(d => d.kind === 'audioinput'); PCFX.outs = ds.filter(d => d.kind === 'audiooutput'); }catch(e){}
+  if(!PCFX.inId){ const r = PCFX.ins.find(d => /roland|fp-?40|digital piano/i.test(d.label)); if(r) PCFX.inId = r.deviceId; }
+}
+async function pcStart(){
+  const P = PNO.pc;
+  try{
+    PCFX.stream = await navigator.mediaDevices.getUserMedia({audio:{deviceId:PCFX.inId ? {exact:PCFX.inId} : undefined, echoCancellation:false, noiseSuppression:false, autoGainControl:false, channelCount:2, latency:0}});
+  }catch(e){ pnoMsg('אין גישה לצליל מהפסנתר. צריך לאשר בדפדפן גישה ל"מיקרופון" (זה הפסנתר דרך USB, לא מיקרופון אמיתי).'); P.on = false; pfxRender(); return; }
+  await pcDevices();
+  const ctx = PCFX.ctx = new AudioContext({latencyHint:'interactive'});
+  if(PCFX.outId && ctx.setSinkId) try{ await ctx.setSinkId(PCFX.outId); }catch(e){}
+  const n = PCFX.n = {};
+  n.src = ctx.createMediaStreamSource(PCFX.stream);
+  n.in = ctx.createGain(); n.lo = ctx.createBiquadFilter(); n.lo.type = 'lowshelf'; n.lo.frequency.value = 200;
+  n.mid = ctx.createBiquadFilter(); n.mid.type = 'peaking'; n.mid.frequency.value = 1200; n.mid.Q.value = .8;
+  n.hi = ctx.createBiquadFilter(); n.hi.type = 'highshelf'; n.hi.frequency.value = 5000;
+  n.dry = ctx.createGain(); n.pre = ctx.createDelay(.5); n.cv = ctx.createConvolver(); n.wet = ctx.createGain();
+  n.dl = ctx.createDelay(2); n.dfb = ctx.createGain(); n.dmix = ctx.createGain(); n.out = ctx.createGain();
+  n.src.connect(n.in); n.in.connect(n.lo); n.lo.connect(n.mid); n.mid.connect(n.hi);
+  n.hi.connect(n.dry); n.dry.connect(n.out);
+  n.hi.connect(n.pre); n.pre.connect(n.cv); n.cv.connect(n.wet); n.wet.connect(n.out);
+  n.hi.connect(n.dl); n.dl.connect(n.dfb); n.dfb.connect(n.dl); n.dl.connect(n.dmix); n.dmix.connect(n.out); n.dmix.connect(n.pre);
+  n.out.connect(ctx.destination);
+  pcIRUpdate(true); pcParams(); pfxRender();
+}
+function pcStop(){ if(PCFX.stream) PCFX.stream.getTracks().forEach(t => t.stop()); if(PCFX.ctx) PCFX.ctx.close(); PCFX.stream = PCFX.ctx = PCFX.n = null; }
+function pcIRUpdate(now){ clearTimeout(PCFX.irT); PCFX.irT = setTimeout(() => { if(PCFX.n) PCFX.n.cv.buffer = pcIR(PCFX.ctx, PNO.pc.type, PNO.pc.decay, PNO.pc.damp); }, now ? 0 : 250); }
+function pcParams(){
+  const n = PCFX.n, P = PNO.pc; if(!n) return; const t = PCFX.ctx.currentTime;
+  n.in.gain.setTargetAtTime(P.gain, t, .02); n.dry.gain.setTargetAtTime(1 - P.mix * .6, t, .02); n.wet.gain.setTargetAtTime(P.mix * 1.4, t, .02);
+  n.pre.delayTime.setTargetAtTime(P.pre / 1000, t, .02);
+  n.dl.delayTime.setTargetAtTime(Math.max(.01, P.dly / 1000), t, .05); n.dfb.gain.setTargetAtTime(P.dly ? P.dfb : 0, t, .02); n.dmix.gain.setTargetAtTime(P.dly ? P.dmix : 0, t, .02);
+  n.lo.gain.setTargetAtTime(P.lo, t, .02); n.mid.gain.setTargetAtTime(P.mid, t, .02); n.hi.gain.setTargetAtTime(P.hi, t, .02);
+}
+function pcLatency(){ const c = PCFX.ctx; if(!c) return ''; const ms = Math.round(((c.baseLatency || 0) + (c.outputLatency || 0)) * 1000); return ms ? `עיכוב: כ־${ms} אלפיות שנייה` : ''; }
+const pfxSlider = (grp, k, he, en, min, max, step, v, unit) => `<label class="pfx-s"><span><b>${he}</b>${en ? `<small dir="ltr">${en}</small>` : ''}</span><input type="range" data-pfx="${grp}:${k}" min="${min}" max="${max}" step="${step}" value="${v}" dir="ltr"><output dir="ltr">${unit ? unit(v) : v}</output></label>`;
+const PC_FMT = {decay:v => (+v).toFixed(1) + 's', pre:v => Math.round(v) + 'ms', damp:v => (v / 1000).toFixed(1) + 'k', mix:v => Math.round(v * 100) + '%', dly:v => v ? Math.round(v) + 'ms' : 'כבוי', dfb:v => Math.round(v * 100) + '%', dmix:v => Math.round(v * 100) + '%', lo:v => (v > 0 ? '+' : '') + v + 'dB', mid:v => (v > 0 ? '+' : '') + v + 'dB', hi:v => (v > 0 ? '+' : '') + v + 'dB', gain:v => Math.round(v * 100) + '%'};
+function pfxRender(){
+  const el = $('#pno-fx'); if(!el) return; const F = PNO.fx, P = PNO.pc;
+  el.innerHTML = `<section class="pfx-sec"><h4>בתוך הפסנתר <small>בלי עיכוב · נשמר עם הצליל</small></h4>
+    <div class="pfx-grid">${PFX_CC.map(([k, , en, he]) => pfxSlider('m', k, he, en, 0, 127, 1, F[k])).join('')}</div>
+    <div class="pfx-row"><label>סוג ריוורב <select data-pfx="m:rvt">${GM2_RV.map(([v, nm]) => `<option value="${v}"${F.rvt === v ? ' selected' : ''}>${nm}</option>`).join('')}</select></label>
+      ${F.rvt >= 0 ? pfxSlider('m', 'rvtime', 'אורך', 'Time', 0, 127, 1, F.rvtime) : ''}
+      <label>סוג כורוס <select data-pfx="m:cht">${GM2_CH.map(([v, nm]) => `<option value="${v}"${F.cht === v ? ' selected' : ''}>${nm}</option>`).join('')}</select></label></div>
+    <p class="pno-hint">חלק מהצלילים לא מגיבים לכל הפרמטרים. סוגי הריוורב והכורוס הם לפי תקן GM2 ועדיין לא נבדקו על FP-40.</p></section>
+  <section class="pfx-sec"><h4>במחשב <small>8 סוגי ריוורב, דיליי ואקולייזר</small></h4>
+    <label class="pfx-on"><input type="checkbox" data-pfx="p:on"${P.on ? ' checked' : ''}> הפעלה: הצליל של הפסנתר עובר דרך המחשב ${P.on ? `<span class="pno-hint">${pcLatency()}</span>` : ''}</label>
+    ${P.on ? `<div class="pfx-row"><label>קלט <select data-pfx="p:in">${PCFX.ins.map(d => `<option value="${esc(d.deviceId)}"${d.deviceId === PCFX.inId ? ' selected' : ''}>${esc(d.label || 'כניסה')}</option>`).join('')}</select></label>
+      ${PCFX.ctx && PCFX.ctx.setSinkId ? `<label>פלט <select data-pfx="p:out"><option value="">ברירת המחדל</option>${PCFX.outs.map(d => `<option value="${esc(d.deviceId)}"${d.deviceId === PCFX.outId ? ' selected' : ''}>${esc(d.label || 'יציאה')}</option>`).join('')}</select></label>` : ''}</div>` : ''}
+    <div class="pfx-types">${Object.entries(PC_TYPES).map(([k, t]) => `<button type="button" data-pfxtype="${k}" aria-pressed="${P.type === k}"><b dir="ltr">${t[0]}</b><small>${t[1]}</small></button>`).join('')}</div>
+    <div class="pfx-grid">${pfxSlider('p', 'mix', 'כמות', 'Mix', 0, 1, .01, P.mix, PC_FMT.mix)}${pfxSlider('p', 'decay', 'אורך', 'Decay', .2, 12, .1, P.decay, PC_FMT.decay)}${pfxSlider('p', 'pre', 'השהיה מוקדמת', 'Pre-delay', 0, 200, 1, P.pre, PC_FMT.pre)}${pfxSlider('p', 'damp', 'גוון', 'Tone', 1500, 14000, 100, P.damp, PC_FMT.damp)}</div>
+    <h5>דיליי</h5><div class="pfx-grid">${pfxSlider('p', 'dly', 'זמן', 'Time', 0, 1200, 10, P.dly, PC_FMT.dly)}${pfxSlider('p', 'dfb', 'חזרות', 'Feedback', 0, .9, .01, P.dfb, PC_FMT.dfb)}${pfxSlider('p', 'dmix', 'כמות', 'Mix', 0, 1, .01, P.dmix, PC_FMT.dmix)}</div>
+    <h5>אקולייזר</h5><div class="pfx-grid">${pfxSlider('p', 'lo', 'בס', 'Low', -12, 12, 1, P.lo, PC_FMT.lo)}${pfxSlider('p', 'mid', 'אמצע', 'Mid', -12, 12, 1, P.mid, PC_FMT.mid)}${pfxSlider('p', 'hi', 'גבוהים', 'High', -12, 12, 1, P.hi, PC_FMT.hi)}${pfxSlider('p', 'gain', 'עוצמה', 'Level', 0, 2, .01, P.gain, PC_FMT.gain)}</div>
+    <p class="pno-hint">כדי לשמוע רק את הצליל המעובד: על הפסנתר <b>Function + C3</b> משתיק את הרמקולים שלו (חזרה: Function + C#3), ומאזינים מהרמקולים או מהאוזניות של המחשב. העיבוד מוסיף עיכוב קטן, שמורגש יותר בנגינה מהירה.</p></section>`;
+}
+/* --- פריסטים --- */
+const pnoPresets = () => { try{ return JSON.parse(localStorage.getItem('pritah.pnoPresets') || '[]'); }catch(e){ return []; } };
+const pnoPresetsSave = l => { try{ localStorage.setItem('pritah.pnoPresets', JSON.stringify(l)); }catch(e){} };
+const pnoSnap = () => ({tone:PNO.tone, tr:PNO.tr, mode:PNO.mode, fx:Object.assign({}, PNO.fx), pc:Object.assign({}, PNO.pc)});
+async function pnoApplySnap(p){
+  if(!p) return; if(p.tone) PNO.tone = p.tone; PNO.tr = Number(p.tr) || 0;
+  PNO.fx = Object.assign(PFX_DEF(), p.fx || {});
+  const wasOn = PNO.pc.on; PNO.pc = Object.assign(PC_DEF(), p.pc || {}, {on:wasOn && !!(p.pc && p.pc.on) || (p.pc && p.pc.on && !!PCFX.ctx)});
+  if(p.mode && p.mode !== PNO.mode) pnoSetMode(p.mode);
+  pnoApplyTone(); pnoApplyTr(); pfxApply(); if(PCFX.n){ pcIRUpdate(true); pcParams(); }
+  if(p.fx && (p.fx.rvt >= 0 || p.fx.cht >= 0)) { if(await pnoNeedSysex()) pfxApply(); }
+  pnoRender();
+}
+function pnoPresetRender(){
+  const el = $('#pno-pre'); if(!el) return; const L = pnoPresets();
+  el.innerHTML = `<div class="pfx-row"><button type="button" class="pno-save" data-pnopre="new">＋ שמירת ההגדרות הנוכחיות כפריסט</button></div>
+    <div class="ppre-list">${L.map((p, i) => { const t = pnoTone(p.tone); return `<div class="ppre"><button type="button" class="ppre-b" data-pnopre="use" data-i="${i}"><b>${esc(p.name)}</b><small dir="ltr">${esc(t ? t.name : '')}${p.tr ? ` · ${p.tr > 0 ? '+' : ''}${p.tr}` : ''}${p.pc && p.pc.on ? ' · ' + PC_TYPES[p.pc.type][0] : ''}</small></button><button type="button" class="pno-sm" data-pnopre="del" data-i="${i}" aria-label="מחיקה">🗑</button></div>`; }).join('') || '<p class="pno-hint">עוד אין פריסטים. בוחרים צליל, טרנספוזיציה ואפקטים, ושומרים כאן בשם.</p>'}</div>
+    <p class="pno-hint">הפריסטים נשמרים במחשב הזה. ההגדרות של שיר מסוים נשמרות בכפתור "שמירה לשיר".</p>`;
+}
+(function wirePfx(){
+  document.addEventListener('input', e => {
+    const k = e.target.dataset && e.target.dataset.pfx; if(!k || e.target.type !== 'range') return;
+    const [g, f] = k.split(':'), v = Number(e.target.value), out = e.target.parentNode.querySelector('output');
+    if(g === 'm'){ PNO.fx[f] = v; if(out) out.textContent = v; const cc = (PFX_CC.find(x => x[0] === f) || [])[1]; if(cc != null) pnoSend([0xB0 | pnoCh, cc, v]); if(f === 'rvtime') pnoGM2(1, 1, v); }
+    else { PNO.pc[f] = v; if(out) out.textContent = PC_FMT[f] ? PC_FMT[f](v) : v; pcParams(); if(f === 'decay' || f === 'damp') pcIRUpdate(); }
+  });
+  document.addEventListener('change', async e => {
+    const k = e.target.dataset && e.target.dataset.pfx; if(!k) return;
+    const [g, f] = k.split(':');
+    if(g === 'm' && (f === 'rvt' || f === 'cht')){ PNO.fx[f] = Number(e.target.value); if(PNO.fx[f] >= 0 && !(await pnoNeedSysex())){ PNO.fx[f] = -1; } pfxApply(); pfxRender(); return; }
+    if(g === 'p' && f === 'on'){ PNO.pc.on = e.target.checked; if(PNO.pc.on) await pcStart(); else { pcStop(); pfxRender(); } return; }
+    if(g === 'p' && f === 'in'){ PCFX.inId = e.target.value; if(PNO.pc.on){ pcStop(); await pcStart(); } return; }
+    if(g === 'p' && f === 'out'){ PCFX.outId = e.target.value; if(PCFX.ctx && PCFX.ctx.setSinkId) try{ await PCFX.ctx.setSinkId(PCFX.outId); }catch(err){} return; }
+  });
+  document.addEventListener('click', e => {
+    const tb = e.target.closest('[data-pnotab]'); if(tb){ PNO.tab = tb.dataset.pnotab; pnoTabs(); return; }
+    const ty = e.target.closest('[data-pfxtype]'); if(ty){ const t = PC_TYPES[ty.dataset.pfxtype]; Object.assign(PNO.pc, {type:ty.dataset.pfxtype, decay:t[2], pre:t[3], damp:t[4]}); pcIRUpdate(true); pcParams(); pfxRender(); return; }
+    const pr = e.target.closest('[data-pnopre]'); if(!pr) return;
+    const L = pnoPresets(), i = Number(pr.dataset.i);
+    if(pr.dataset.pnopre === 'new'){ const t = pnoTone(PNO.tone), name = (prompt('שם הפריסט:', (t ? t.name : '') + (PNO.tr ? ` ${PNO.tr > 0 ? '+' : ''}${PNO.tr}` : '')) || '').trim(); if(!name) return; L.push(Object.assign({name}, pnoSnap())); pnoPresetsSave(L); pnoPresetRender(); toast('הפריסט נשמר'); }
+    if(pr.dataset.pnopre === 'use' && L[i]){ pnoApplySnap(L[i]); toast('🎹 ' + L[i].name); }
+    if(pr.dataset.pnopre === 'del' && L[i] && confirm(`למחוק את "${L[i].name}"?`)){ L.splice(i, 1); pnoPresetsSave(L); pnoPresetRender(); }
+  });
+})();
+function pnoTabs(){
+  $$('#dlg-pno [data-pnotab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pnotab === PNO.tab));
+  $$('#dlg-pno [data-pnopane]').forEach(p => p.hidden = p.dataset.pnopane !== PNO.tab);
+  if(PNO.tab === 'fx') pfxRender(); if(PNO.tab === 'pre') pnoPresetRender();
 }
 (function wirePno(){
   document.addEventListener('click', e => {
