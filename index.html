@@ -600,6 +600,8 @@ body.synk #v-youth .sk-who h2{ font-size:clamp(1.7rem, 4vw, 2.4rem); line-height
 .pno-list{ display:flex; flex-wrap:wrap; gap:6px; max-height:240px; overflow:auto; }
 .pno-t{ border-radius:10px; }
 .pno-song{ margin:0; }
+.pno-diag{ gap:10px; flex-wrap:wrap; align-items:center; font-size:.85rem; }
+.pno-diag select{ max-width:200px; }
 .pno-help ol{ margin:6px 0 0; padding-inline-start:20px; display:grid; gap:4px; }
 .bv{ font-weight:800; }
 .bv[data-t]{ position:relative; }
@@ -2847,6 +2849,7 @@ body.prog-sel-on .sheet .ch[data-c]{ cursor:crosshair; outline:1px dashed #8b5cf
   <div class="spread"><h3>🎹 הפסנתר שלי <small class="muted" dir="ltr">Roland FP-40</small></h3><button type="button" class="btn ghost small" data-pnoclose>✕ סגירה</button></div>
   <div class="row pno-top"><span id="pno-st">⚪ לא מחובר</span><button type="button" class="btn small primary" id="pno-conn">🔌 חיבור לפסנתר</button><button type="button" class="btn small" id="pno-test">🔈 צליל בדיקה</button></div>
   <p class="hint" id="pno-msg" hidden></p>
+  <div class="row pno-diag" id="pno-diag" hidden><label>שליחה ל: <select id="pno-outsel"></select></label><label>קבלה מ: <select id="pno-insel"></select></label><span id="pno-act" class="muted" dir="ltr"></span></div>
   <p class="pno-song" id="pno-song" hidden></p>
   <div class="pno-box">
     <b>טרנספוזיציה</b>
@@ -8377,7 +8380,7 @@ const PNO_NOTE = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B
 const PNO = Object.assign({acc:null, out:null, inp:null, tone:'p:0', tr:0, mode:'pno', cat:0, q:'', held:new Map(), ctx:null, lastSong:''}, (() => { try{ const o = JSON.parse(localStorage.getItem('pritah.pno') || '{}'); return {tone:o.tone || 'p:0', mode:o.mode === 'app' ? 'app' : 'pno'}; }catch(e){ return {}; } })());
 const pnoKeep = () => { try{ localStorage.setItem('pritah.pno', JSON.stringify({tone:PNO.tone, mode:PNO.mode})); }catch(e){} };
 const pnoCh = 3; /* ערוץ 4: הצליל של הקלידים */
-function pnoSend(bytes){ if(PNO.out) try{ PNO.out.send(bytes); }catch(e){} }
+function pnoSend(bytes){ if(PNO.out) try{ PNO.out.send(bytes); }catch(e){ pnoMsg('שליחה לפסנתר נכשלה: ' + (e.message || e) + '. אם פתוחה תוכנה אחרת שמשתמשת בפסנתר (למשל אפליקציה של Roland או DAW), סוגרים אותה ולוחצים "חיבור מחדש".'); } }
 function pnoTone(key){ const [t, i] = String(key || 'p:0').split(':'); const a = FP40[t] && FP40[t][+i]; if(!a) return null;
   return t === 'p' ? {name:a[0], msb:a[1], lsb:a[2], pc:a[3]} : t === 'd' ? {name:a[0], msb:120, lsb:0, pc:a[1]} : {name:a[0], msb:121, lsb:a[1], pc:a[2]}; }
 function pnoApplyTone(){ const t = pnoTone(PNO.tone); if(!t) return; pnoSend([0xB0 | pnoCh, 0, t.msb]); pnoSend([0xB0 | pnoCh, 32, t.lsb]); pnoSend([0xC0 | pnoCh, t.pc]); }
@@ -8394,6 +8397,7 @@ function pnoSetMode(m){
   pnoLocal(m !== 'app'); pnoApplyTr(); pnoRender();
 }
 function pnoOnMsg(e){
+  { const d = e.data, st = d[0] & 0xF0, el = $('#pno-act'); if(el && (st === 0x90 && d[2] > 0)){ el.textContent = '🎹 ' + PNO_NOTE[d[1] % 12] + (Math.floor(d[1] / 12) - 1) + ' (ch ' + ((d[0] & 15) + 1) + ')'; } }
   if(PNO.mode !== 'app' || !PNO.out) return;
   const d = e.data, st = d[0] & 0xF0;
   if(st === 0x90 && d[2] > 0){ const o = Math.max(0, Math.min(127, d[1] + PNO.tr)); const prev = PNO.held.get(d[1]); if(prev != null) pnoSend([0x80 | pnoCh, prev, 0]); PNO.held.set(d[1], o); pnoSend([0x90 | pnoCh, o, d[2]]); }
@@ -8410,6 +8414,7 @@ async function pnoConnect(){
   try{ PNO.acc = await navigator.requestMIDIAccess({sysex:false}); }catch(e){ pnoMsg('הדפדפן לא קיבל אישור לגשת לפסנתר. צריך ללחוץ "אישור" כשהדפדפן שואל.'); return false; }
   PNO.acc.onstatechange = () => { pnoPickPorts(); pnoRender(); };
   pnoPickPorts();
+  try{ if(PNO.out && PNO.out.open) await PNO.out.open(); if(PNO.inp && PNO.inp.open) await PNO.inp.open(); }catch(e){ pnoMsg('הפסנתר תפוס על ידי תוכנה אחרת (למשל אפליקציה של Roland או DAW). סוגרים אותה ולוחצים "חיבור מחדש".'); }
   if(!PNO.out){ pnoMsg('לא מצאתי את הפסנתר. בודקים שהוא דולק ומחובר בכבל USB לשקע "USB Mobile/PC" שמאחור, ולוחצים שוב.'); pnoRender(); return false; }
   pnoApplyTone(); pnoApplyTr(); if(PNO.mode === 'app') pnoLocal(false);
   pnoMsg(''); pnoRender(); return true;
@@ -8422,6 +8427,9 @@ function pnoRender(){
   $('#pno-st').innerHTML = on ? `🟢 מחובר: <b dir="ltr">${esc(PNO.out.name)}</b>` : '⚪ לא מחובר';
   $('#pno-conn').textContent = on ? '🔄 חיבור מחדש' : '🔌 חיבור לפסנתר';
   $('#pno-tr').textContent = (PNO.tr > 0 ? '+' : '') + PNO.tr;
+  const dg = $('#pno-diag'); dg.hidden = !PNO.acc;
+  if(PNO.acc){ const fill = (sel, list, cur) => { sel.innerHTML = list.map(p => `<option value="${esc(p.id)}"${cur && cur.id === p.id ? ' selected' : ''}>${esc(p.name)}</option>`).join('') || '<option>—</option>'; };
+    fill($('#pno-outsel'), [...PNO.acc.outputs.values()], PNO.out); fill($('#pno-insel'), [...PNO.acc.inputs.values()], PNO.inp); }
   const k = pnoSongKey();
   $('#pno-trk').textContent = k ? `מנגנים ב־${PNO_NOTE[k.pc]}${k.minor ? 'm' : ''} · נשמע ${PNO_NOTE[((k.pc + PNO.tr) % 12 + 12) % 12]}${k.minor ? 'm' : ''}` : (PNO.tr ? `נשמע ${Math.abs(PNO.tr)} חצאי טון ${PNO.tr > 0 ? 'למעלה' : 'למטה'}` : 'בלי שינוי');
   $$('#dlg-pno [data-pnomode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pnomode === PNO.mode));
@@ -8479,6 +8487,10 @@ function pnoSongOpened(kind, id, piano){
     if(b.id === 'pno-save') return pnoSave();
   });
   document.addEventListener('input', e => { if(e.target.id === 'pno-q'){ PNO.q = e.target.value; pnoRender(); } });
+  document.addEventListener('change', e => {
+    if(e.target.id === 'pno-outsel' && PNO.acc){ PNO.out = PNO.acc.outputs.get(e.target.value) || PNO.out; pnoApplyTone(); pnoApplyTr(); pnoRender(); }
+    if(e.target.id === 'pno-insel' && PNO.acc){ if(PNO.inp) PNO.inp.onmidimessage = null; PNO.inp = PNO.acc.inputs.get(e.target.value) || PNO.inp; if(PNO.inp) PNO.inp.onmidimessage = pnoOnMsg; pnoRender(); }
+  });
   /* יציאה מהדף במצב "דרך האפליקציה": מחזירים לפסנתר את הצליל המקומי */
   addEventListener('pagehide', () => { if(PNO.out && PNO.mode === 'app'){ pnoAllOff(); pnoLocal(true); } });
 })();
