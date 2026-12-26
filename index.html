@@ -9719,6 +9719,17 @@ async function loadPdfJs(){
   }
   throw new Error('לא הצלחתי לטעון את קורא ה־PDF. בדקו את החיבור לאינטרנט ונסו שוב.');
 }
+/* דף אינטרנט שהודפס: בצד יש לפעמים לוח "Chords" עם שמות האקורדים מתחת לשרטוטים, באותו גופן כמו השיר.
+   מאחדים את הרווחים התפוסים לרוחב, ואם יש עמודה נפרדת ורחוקה, משאירים רק את העמודה שיש בה הכי הרבה טקסט */
+function pdfMainColumn(items){
+  const solid = items.filter(i => !i.sp); if(solid.length < 10) return items;
+  const segs = solid.map(i => [i.x, i.x + Math.max(i.w, 2)]).sort((a, b) => a[0] - b[0]), m = [];
+  segs.forEach(([a, b]) => { const l = m[m.length - 1]; if(l && a <= l[1] + 30) l[1] = Math.max(l[1], b); else m.push([a, b]); });
+  if(m.length < 2) return items;
+  const cnt = m.map(([a, b]) => solid.filter(i => i.x >= a - .5 && i.x <= b).length), best = cnt.indexOf(Math.max(...cnt)), [a, b] = m[best];
+  if(cnt[best] < solid.length * .6) return items;
+  return items.filter(i => i.x >= a - .5 && i.x <= b + .5);
+}
 async function pdfLines(file){
   const lib = await loadPdfJs();
   const pdf = await lib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
@@ -9754,7 +9765,7 @@ async function pdfLines(file){
     if(t) meta = {title:t, artist:by ? lineAt(by.y, by.h).replace(/^by\s+/i, '') : ''};
   }
   for(const {p, pw, items:all0} of pages){
-    const allItems = focus ? all0.filter(i => keepFonts.has(i.font)) : all0;
+    const allItems = focus ? pdfMainColumn(all0.filter(i => keepFonts.has(i.font))) : all0;
     for(const items of focus ? [allItems] : splitColumns(allItems, pw)){
     items.sort((a, b) => b.y - a.y || a.x - b.x);
     const pl = [];
