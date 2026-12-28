@@ -36,6 +36,15 @@ main #bk-root .bk-toc li:hover b{ color:var(--wine); text-decoration:underline; 
 main #bk-root .bk-sh{ position:relative; }
 main #bk-root .sheet{ background:transparent; }
 main #bk-root a{ color:inherit; }
+body.pv.pvmeas main #bk-root .bk-song{ min-height:0 !important; }
+body.pv main #bk-root .bk-song{ min-height:calc(var(--pvh, 80vh) / var(--pvz, 1)); scroll-snap-align:start; scroll-margin-top:70px; box-sizing:border-box; }
+html:has(body.pv){ scroll-snap-type:y proximity; }
+body.pv main #bk-root .bk-song.pvcols .bk-full, body.pv main #bk-root .bk-song.pvcols .bk-body{ column-count:2 !important; column-gap:2.2em; column-rule:1px solid rgba(0,0,0,.08); }
+body.pv main #bk-root .bk-song.pvcols .bk-body .bk-full{ column-count:1 !important; column-rule:none; }
+body.pv main #bk-root .bk-song.pvcols .ln, body.pv main #bk-root .bk-song.pvcols .bk-sec, body.pv main #bk-root .bk-song.pvcols .bk-notes{ break-inside:avoid; }
+/* בראש השיר: רק הערות כלליות. הערה על שורה (עם ציטוט) כבר מופיעה ליד השורה עצמה */
+main #bk-root .bk-notes .bk-nq, main #bk-root .bk-notes .bk-nq + .bk-note{ display:none; }
+main #bk-root .bk-notes:not(:has(> .bk-note:not(.bk-nq + .bk-note))){ display:none; }
 main #bk-root .bk-song.bkcols .bk-full, main #bk-root .bk-song.bkcols .bk-body{ column-count:1 !important; }
 .tp{ display:inline-flex; align-items:center; gap:2px; border:1px solid var(--line); border-radius:999px; padding:2px; background:#faf8f7; font-size:max(13px, calc(9pt * var(--zz))); font-weight:800; white-space:nowrap; }
 .tp button{ border:0; background:none; width:30px; height:30px; border-radius:50%; cursor:pointer; font-weight:900; font-size:1.05em; color:var(--wine); }
@@ -194,6 +203,7 @@ body.chonly main #bk-root .sheet .ln.inl, body.chonly main #bk-root .sheet .ln.c
   <div class="opt"><div>👁️ אני עיוור/ת<small>אותיות ואקורדים גדולים במיוחד, עבים ובניגודיות גבוהה</small></div><input type="checkbox" class="sw" id="oBlind"></div>
   <div class="opt"><div>🌙 מצב במה<small>רקע כהה, נוח בחושך</small></div><input type="checkbox" class="sw" id="oNight"></div>
   <div class="opt"><div>🎤 בלי אקורדים<small>רק מילים, לזמרים</small></div><input type="checkbox" class="sw" id="oNoCh"></div>
+  <div class="opt"><div>📄 כל שיר במסך אחד<small>השיר מוקטן כך שייכנס בשלמותו, ושיר ארוך מתחלק לשני טורים. עוברים בין שירים בגלילה או בחצים</small></div><input type="checkbox" class="sw" id="oPage"></div>
   <div class="opt"><div>🎸 רק אקורדים<small>בלי מילים, כל שיר קצר ונכנס במסך</small></div><input type="checkbox" class="sw" id="oChOnly"></div>
   <div class="opt"><div>💬 הערות<small>התגיות מעל האקורדים וההערות</small></div><input type="checkbox" class="sw" id="oNotes" checked></div>
   <div class="opt"><div>🔆 המסך לא נכבה<small>בזמן שהחוברת פתוחה</small></div><input type="checkbox" class="sw" id="oWake"></div>
@@ -209,18 +219,19 @@ const K = new URLSearchParams(location.search).get('k') || '';
 const LS = 'velvet.book.' + K;
 function toast(t){ const el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role', 'status'); el.textContent = t; document.body.appendChild(el); setTimeout(() => el.remove(), 2400); }
 /* ---- הגדרות שנשמרות במכשיר ---- */
-const P = Object.assign({z:1, blind:false, night:false, noch:false, chonly:false, notes:true, wake:false, spd:3, tp:{}}, (() => { try{ return JSON.parse(localStorage.getItem('velvet.book.prefs') || '{}'); }catch(e){ return {}; } })());
+const P = Object.assign({z:1, pv:false, blind:false, night:false, noch:false, chonly:false, notes:true, wake:false, spd:3, tp:{}}, (() => { try{ return JSON.parse(localStorage.getItem('velvet.book.prefs') || '{}'); }catch(e){ return {}; } })());
 const savePrefs = () => { try{ localStorage.setItem('velvet.book.prefs', JSON.stringify(P)); }catch(e){} };
 const baseZ = () => (innerWidth < 600 ? 1.15 : 1.25);
 function applyPrefs(){
   const b = document.body;
-  b.classList.toggle('blind', P.blind); b.classList.toggle('night', P.night); b.classList.toggle('nochords', P.noch); b.classList.toggle('chonly', P.chonly); b.classList.toggle('nonotes', !P.notes);
+  b.classList.toggle('blind', P.blind); b.classList.toggle('night', P.night); b.classList.toggle('nochords', P.noch); b.classList.toggle('chonly', P.chonly); b.classList.toggle('nonotes', !P.notes); b.classList.toggle('pv', P.pv);
   document.documentElement.style.setProperty('--zz', (baseZ() * P.z).toFixed(3));
   document.documentElement.style.setProperty('--bz', ((innerWidth < 600 ? 1.75 : 2.1) * P.z).toFixed(3));
   $('#zVal').textContent = Math.round(P.z * 100) + '%';
-  $('#bBlind').setAttribute('aria-pressed', P.blind); $('#oBlind').checked = P.blind; $('#oNight').checked = P.night; $('#oNoCh').checked = P.noch; $('#oChOnly').checked = P.chonly; $('#oNotes').checked = P.notes; $('#oWake').checked = P.wake;
+  $('#bBlind').setAttribute('aria-pressed', P.blind); $('#oBlind').checked = P.blind; $('#oNight').checked = P.night; $('#oNoCh').checked = P.noch; $('#oChOnly').checked = P.chonly; $('#oNotes').checked = P.notes; $('#oPage').checked = P.pv; $('#oWake').checked = P.wake;
   $('#dSpd').textContent = P.spd;
   wake(P.wake || SC.on);
+  pvSchedule();
 }
 /* ---- טרנספוזיציה לכל שיר ---- */
 const SH = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'], FL = ['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'], IDX = {C:0,'B#':0,'C#':1,Db:1,D:2,'D#':3,Eb:3,E:4,Fb:4,F:5,'E#':5,'F#':6,Gb:6,G:7,'G#':8,Ab:8,A:9,'A#':10,Bb:10,B:11,Cb:11};
@@ -323,6 +334,7 @@ function show(book, keepPos){
   if(anchor){ const s = $('#' + anchor.id); if(s) scrollTo(0, s.offsetTop + rel); }
   else if(location.hash && $(location.hash)) $(location.hash).scrollIntoView();
   observeNow();
+  pvFit();
 }
 async function load(){
   if(!K){ $('#bk-root').innerHTML = '<div class="state"><h2>חסר קישור</h2>הקישור לחוברת לא שלם. בקשו אותו שוב.</div>'; return; }
@@ -398,6 +410,7 @@ $('#oBlind').onchange = e => { P.blind = e.target.checked; savePrefs(); applyPre
 $('#oNight').onchange = e => { P.night = e.target.checked; savePrefs(); applyPrefs(); };
 $('#oNoCh').onchange = e => { P.noch = e.target.checked; if(P.noch) P.chonly = false; savePrefs(); applyPrefs(); };
 $('#oChOnly').onchange = e => { P.chonly = e.target.checked; if(P.chonly) P.noch = false; savePrefs(); applyPrefs(); };
+$('#oPage').onchange = e => { const c = curSong(); P.pv = e.target.checked; savePrefs(); applyPrefs(); pvFit(); if(c) setTimeout(() => go(SECS.indexOf(c)), 30); };
 $('#oNotes').onchange = e => { P.notes = e.target.checked; savePrefs(); applyPrefs(); };
 $('#oWake').onchange = e => { P.wake = e.target.checked; savePrefs(); applyPrefs(); if(P.wake && !navigator.wakeLock) toast('המכשיר הזה לא תומך בזה. אפשר לכבות נעילת מסך בהגדרות.'); };
 $('#zMinus').onclick = () => { P.z = Math.max(.7, Math.round((P.z - .1) * 10) / 10); savePrefs(); applyPrefs(); };
@@ -407,10 +420,38 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-tp]'); if(!b) return;
   const sec = b.closest('.bk-song');
   const v = songTp(sec) + Number(b.dataset.tp); const nv = v > 6 ? v - 12 : v < -6 ? v + 12 : v;
-  if(nv) P.tp[sec.dataset.sid] = nv; else delete P.tp[sec.dataset.sid]; savePrefs(); applyTp(sec);
+  if(nv) P.tp[sec.dataset.sid] = nv; else delete P.tp[sec.dataset.sid]; savePrefs(); applyTp(sec); pvSchedule();
 });
 addEventListener('resize', () => applyPrefs());
 
+/* ---- כל שיר במסך אחד: מקטינים כל שיר (ואם יש מקום, שני טורים) כך שייכנס בגובה המסך ---- */
+let PVT = 0;
+function pvSchedule(){ clearTimeout(PVT); PVT = setTimeout(pvFit, 60); }
+function pvFit(){
+  const secs = SECS || [];
+  secs.forEach(sec => { sec.style.zoom = ''; sec.style.removeProperty('--pvz'); sec.classList.remove('pvcols'); });
+  if(!P.pv) return;
+  document.body.classList.add('pvmeas');
+  const top = $('.top') ? $('.top').offsetHeight : 0, dock = 86, H = innerHeight - top - dock - 20;
+  document.documentElement.style.setProperty('--pvh', Math.max(200, innerHeight - top - 12) + 'px');
+  secs.forEach(sec => {
+    const h1 = sec.offsetHeight; if(h1 <= H) return;
+    let z = H / h1, cols = false;
+    if(sec.clientWidth > 640){
+      sec.classList.add('pvcols');
+      const h2 = sec.offsetHeight, wide = [...sec.querySelectorAll('.ln')].some(l => l.scrollWidth > l.clientWidth + 2);
+      if(!wide && H / h2 > z){ z = H / h2; cols = true; }
+      if(!cols) sec.classList.remove('pvcols');
+    }
+    /* מכווננים: בזום אחר השורות נשברות אחרת, אז מודדים שוב כמה פעמים */
+    let zz = Math.max(.3, Math.min(1, z));
+    for(let k = 0; k < 6; k++){ sec.style.zoom = zz.toFixed(3); const hh = sec.getBoundingClientRect().height; const nz = Math.max(.3, Math.min(1, zz * Math.sqrt(H / hh))); if(Math.abs(nz - zz) < .01 && hh <= H) break; zz = hh > H && nz >= zz ? zz * .97 : nz; }
+    while(zz > .3 && sec.getBoundingClientRect().height > H){ zz *= .97; sec.style.zoom = zz.toFixed(3); }
+    sec.style.setProperty('--pvz', zz.toFixed(3));
+  });
+  document.body.classList.remove('pvmeas');
+}
+addEventListener('resize', pvSchedule);
 /* ---- הדפסה: עותק נקי של החוברת המקורית (בלי התאמות המסך), כך שההדפסה זהה לקובץ ה־PDF ---- */
 function buildPrint(mode){
   if(!BOOK) return false;

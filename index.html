@@ -1247,6 +1247,7 @@ a.btn.wa{ background:#1F9D55; border-color:#1F9D55; color:#fff; }
 .sheet{ background:var(--surface); border:1px solid var(--line); box-shadow:0 1px 3px rgba(15,25,50,.05); border-radius:14px; padding:22px 26px; line-height:1.5; }
 .sheet .blk{ break-inside:avoid; padding:1px 0; }
 .sheet .ln.gap{ min-height:.9em; height:.9em; }
+.sheet .ln.sec.brk{ background:none !important; border:1px dashed currentColor; padding:0 9px !important; font-size:.72em !important; margin:6px 0 !important; opacity:.85; }
 .sheet .ln.sec{ display:table; margin:8px 0 6px; padding:2px 12px; border-radius:7px; background:color-mix(in srgb, var(--blue) 11%, var(--surface)); color:var(--blue); font-weight:700; font-size:.8em; letter-spacing:.02em; white-space:nowrap; }
 .sheet .ln.chords, .sheet .il .ch{ color:var(--chord); }
 .sheet .il .ch{ font-size:.86em; font-weight:700; }
@@ -2369,6 +2370,9 @@ body.prog-sel-on .sheet .ch[data-c]{ cursor:crosshair; outline:1px dashed #8b5cf
 #print-area .bk .sheet .ln.sec::before, .bk .sheet .ln.sec::before{ content:''; flex:none; width:calc(3pt * var(--z, 1)); height:1.15em; border-radius:2px; background:var(--c, #7a1f3d); -webkit-print-color-adjust:exact; print-color-adjust:exact; }
 #print-area .bk .sheet .ln.sec::after, .bk .sheet .ln.sec::after{ content:''; flex:1; height:1px; background:color-mix(in srgb, var(--c, #7a1f3d) 28%, #fff); -webkit-print-color-adjust:exact; print-color-adjust:exact; }
 #print-area .bk .sheet .blk:first-child .ln.sec:first-child{ margin-top:0; }
+/* ברייק: לא כותרת של חלק, רק משבצת קטנה */
+#print-area .bk .sheet .ln.sec.brk, .bk .sheet .ln.sec.brk{ display:table !important; width:auto; letter-spacing:.06em; font-size:calc(7.5pt * var(--z, 1)) !important; padding:calc(1pt * var(--z, 1)) calc(6pt * var(--z, 1)) !important; margin:calc(5pt * var(--z, 1)) 0 calc(4pt * var(--z, 1)) !important; border:1px solid color-mix(in srgb, var(--c, #7a1f3d) 45%, #fff) !important; border-radius:4px !important; opacity:1; }
+#print-area .bk .sheet .ln.sec.brk::before, .bk .sheet .ln.sec.brk::before, #print-area .bk .sheet .ln.sec.brk::after, .bk .sheet .ln.sec.brk::after{ display:none; }
 #print-area .bk .sheet .ch{ color:#1d4ed8; font-weight:700; }
 #print-area .bk .sheet .ln{ color:#111; }
 /* תווית הערה מעל אקורד: תגית צבעונית בולטת עם חץ */
@@ -2378,6 +2382,10 @@ body.prog-sel-on .sheet .ch[data-c]{ cursor:crosshair; outline:1px dashed #8b5cf
 .bk .nmk-t{ color:inherit; }
 .bk .nmk-t{ background:var(--nc, #ea580c); color:#fff; letter-spacing:.01em; }
 .bk .nmk-l i{ color:var(--nc, #ea580c); font-size:.95em; line-height:.75; margin-top:-.05em; }
+.bk .nmk.bk-pdot .nmk-l{ bottom:calc(100% - .25em); }
+.bk .nmk.bk-pdot .nmk-l i{ display:none; }
+.bk .nmk.bk-pdot .nmk-l::after{ content:''; display:block; width:.95em; height:.95em; border-radius:50%; background:#dc2626; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+.bk .ln.has-nmk:has(> .bk-pdot:only-of-type){ padding-top:.25em; }
 .bk .nmk{ --nc:#ea580c; } .bk .nmk.c-red{ --nc:#dc2626; } .bk .nmk.c-yellow{ --nc:#ca8a04; } .bk .nmk.c-green{ --nc:#16a34a; } .bk .nmk.c-blue{ --nc:#2563eb; } .bk .nmk.c-pink{ --nc:#db2777; } .bk .nmk.c-orange{ --nc:#ea580c; }
 .bk .nmk.nmk-edge .nmk-l{ transform:translateX(-.9em); }
 .bk .nmk.nmk-edge .nmk-l:dir(rtl){ transform:translateX(calc(-100% + .9em)); }
@@ -9521,7 +9529,7 @@ function renderSheetHTML(text, n, manualKey){
     const tm = rawLine.match(TAB_RE);
     if(tm) return `<figure class="ln sh-tab" data-l="${li}"><figcaption>🎸 ${esc(tm[1].trim() || 'טאב')}</figcaption><img src="${esc(tm[2])}" alt="${esc(tm[1].trim() || 'טאב')}" loading="lazy" data-tabview="1"></figure>`;
     const sh0 = !links.length && secHead(rawLine);
-    if(sh0){ const hd = `<div class="ln sec" data-l="${li}">${esc(sh0.name)}</div>`; return sh0.rest ? hd + rowHTML(sh0.rest, li) : hd; }
+    if(sh0){ const brk = /^(brake|break|breakdown|stop|ברייק|ברק|סטופ|עצירה)\b/i.test(String(sh0.name).trim()), hd = `<div class="ln sec${brk ? ' brk' : ''}" data-l="${li}">${esc(sh0.name)}</div>`; return sh0.rest ? hd + rowHTML(sh0.rest, li) : hd; }
     if(links.length && !noLinks.trim()) return `<div class="ln links" data-l="${li}">${links.map(linkChip).join(' ')}</div>`;
     const tail = links.length ? ' ' + links.map(linkChip).join(' ') : '';
     if(/\[[^\]\s]{1,14}\]/.test(line) && [...line.matchAll(/\[([^\]\s]{1,14})\]/g)].some(m => parseChord(m[1]))){
@@ -10827,7 +10835,8 @@ function bkNotePos(ln, loc, pos){
 }
 const bkNoteTxt = n => `<div class="bk-note c-${esc(n.data.color || 'yellow')}"><b>✎</b> <span dir="auto">${esc(n.data.text)}</span>${n.data.visibility === 'to' ? ' <small>(אישית)</small>' : ''}</div>`;
 function bkSongNotesHTML(s, who){
-  const list = bkNotesFor(s.id, who).filter(n => n.data.text && bkNoteAt(s, n) < 0);
+  /* בראש השיר רק הערות כלליות לכל השיר. הערה על שורה שכבר לא נמצאת בשיר לא מופיעה */
+  const list = bkNotesFor(s.id, who).filter(n => n.data.text && !n.data.lineText && bkNoteAt(s, n) < 0);
   return list.length ? `<div class="bk-notes"><b class="bk-lbl">הערות</b>${list.map(n => `${n.data.lineText ? `<div class="bk-nq" dir="auto">“${esc(n.data.lineText)}”</div>` : ''}${bkNoteTxt(n)}`).join('')}</div>` : '';
 }
 /* הערות לשורות: צובעים את השורה, מוסיפים את ההערה מתחתיה וחץ במקום המדויק */
@@ -10844,6 +10853,13 @@ function bkApplyNotes(area, who){
       else { const L0 = String(song.data.sheet || '').split('\n'), near = L0.reduce((b, l, i) => bcNorm(plainLine(l)) === want && (b < 0 || Math.abs(i - n.data.line) < Math.abs(b - n.data.line)) ? i : b, -1);
         sec.querySelectorAll('.bk-sec[data-from]').forEach(bs => { if(near >= Number(bs.dataset.from) && near <= Number(bs.dataset.to)){ const ln = [...bs.querySelectorAll('.ln')].find(l => bcNorm(lnPlain(l)) === want); if(ln) targets.push(ln); } }); }
       targets.forEach(ln => {
+        /* מקום בעייתי: רק נקודה אדומה קטנה, בלי הדגשה ובלי כרטיס */
+        if(n.data.problem){
+          if(n.data.resolved) return;
+          const P0 = n.data.pos != null && n.data.pos >= 0 ? (exact ? bkNotePos(ln, loc, n.data.pos) : n.data.pos) : 0;
+          const mk = nmkInsert(ln, P0, '', 'red'); if(mk){ mk.classList.add('bk-pdot'); const t = String(n.data.text || '').replace(/^⚠\s*/, ''); if(t) mk.title = t; }
+          return;
+        }
         if(!n.data.text && n.data.pos == null){ const t = lnPlain(ln).trim(); if(t) bkMark(ln, 0, t.length, n.data.color || 'yellow'); }
         const P = n.data.pos != null && n.data.pos >= 0 ? (exact ? bkNotePos(ln, loc, n.data.pos) : n.data.pos) : -1, lab = n.data.tag || (n.data.text && n.data.text.length <= 26 ? n.data.text : '');
         if(P >= 0 && n.data.len > 0 && loc.m.t !== 'chords') bkMark(ln, P, n.data.len, n.data.color);
