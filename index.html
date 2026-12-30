@@ -7055,6 +7055,8 @@ function serverHandle(req, store, teacherPassword){
           if((it.kind === 'note' || it.kind === 'ptask') && String(raw.authorId) !== me.id) throw new Error('אפשר לערוך רק דברים שכתבת.');
           if(it.kind === 'arr' && String(raw.authorId) !== me.id){ let od = {}; try{ od = typeof raw.data === 'string' ? JSON.parse(raw.data || '{}') : (raw.data || {}); }catch(err){} if((od.editors || []).indexOf(me.id) < 0) throw new Error('רק מי שמפיק את העיבוד, או מי שהוא הוסיף כעורך, יכול לשנות אותו.'); }
           raw.data = data; raw.updatedAt = now(); store.update('Band', raw); out.push(nBand(raw));
+          /* שורות כפולות עם אותו מזהה (למשל סטליסט שנוצר פעמיים): מעדכנים את כולן, כדי שרענון לא יחזיר סדר ישן */
+          all.forEach(x => { if(x !== raw && String(x.id) === String(raw.id) && String(x.kind) === String(raw.kind)){ x.data = data; x.updatedAt = raw.updatedAt; store.update('Band', x); } });
           if(it.kind === 'bsong') syncBandSong(String(raw.id), it.data || {});
           return;
         }
@@ -9998,7 +10000,9 @@ const ROLE_SUGGEST = ['זמרת','זמר','גיטרה','גיטרה בס','תופ
 const bOf = kind => B.items.filter(i => i.kind === kind);
 const bGet = id => B.items.find(i => i.id === id);
 const bSongs = () => bOf('bsong').sort((a, b) => String(a.data.name).localeCompare(String(b.data.name), 'he'));
-function setlistOrder(){ const s = bGet('setlist'); return (s && s.data.order ? s.data.order : []).filter(id => { const x = bGet(id); return x && x.kind === 'bsong'; }); }
+/* אם בגיליון נוצרו בטעות כמה שורות סטליסט, לוקחים את זו שעודכנה אחרונה */
+function setlistItem(){ const l = B.items.filter(x => x.id === 'setlist' && x.kind === 'setlist'); return l.length > 1 ? l.slice().sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')))[0] : l[0]; }
+function setlistOrder(){ const s = setlistItem(); return (s && s.data.order ? s.data.order : []).filter(id => { const x = bGet(id); return x && x.kind === 'bsong'; }); }
 function memberName(id){ if(B.member && id === B.member.id) return 'אני'; const m = B.members.find(x => x.id === id); return m ? m.name : 'חבר לשעבר'; }
 const fmtDur = s => { s = Math.round(Number(s) || 0); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 const parseDur = v => { v = String(v || '').trim(); if(!v) return 0; const m = v.match(/^(\d{1,3})(?::(\d{1,2}))?$/); return m ? Number(m[1]) * 60 + Number(m[2] || 0) : 0; };
@@ -10014,7 +10018,7 @@ async function bCall(action, payload, errEl){
   try{ return await api(action, Object.assign({pin:B.pin}, payload)); }
   catch(e){ if(errEl) errEl.textContent = e.message; else alert(e.message); throw e; }
 }
-function bMerge(list){ list.forEach(it => { const i = B.items.findIndex(x => x.id === it.id); if(i >= 0) B.items[i] = it; else B.items.push(it); }); }
+function bMerge(list){ list.forEach(it => { const i = B.items.findIndex(x => x.id === it.id); if(i >= 0){ B.items[i] = it; B.items = B.items.filter((x, k) => k === i || x.id !== it.id); } else B.items.push(it); }); }
 /* שמירה מהירה: מעדכנים מיד על המסך, ושולחים לשרת ברקע */
 const SYNC = {n:0, chains:{}};
 const cid = () => 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
