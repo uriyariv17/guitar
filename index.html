@@ -959,6 +959,14 @@ body.kk-mode #dg-back{ display:none !important; }
 .toast-undo{ appearance:none; border:0; margin-inline-start:10px; background:#fff; color:#111; border-radius:999px; padding:3px 12px; font:800 .88rem 'Assistant',Arial,sans-serif; cursor:pointer; }
 .vsel-del{ color:var(--red); }
 /* החזרה הבאה בסטליסט */
+.sl-drag{ cursor:grab; touch-action:none; user-select:none; font-size:1rem; font-family:Arial, sans-serif; line-height:1; color:var(--ink-3, #999); padding:6px 4px; flex:none; }
+.sl-drag:hover{ color:var(--blue); }
+.setlist > li.sl-dragging{ position:fixed; z-index:80; box-shadow:0 12px 30px rgba(0,0,0,.2); background:var(--surface, #fff); pointer-events:none; opacity:.95; }
+.setlist > li.sl-ph{ border:2px dashed var(--blue); border-radius:12px; background:color-mix(in srgb, var(--blue) 6%, transparent); list-style:none; }
+body.sl-dragmode, body.sl-dragmode *{ cursor:grabbing !important; user-select:none; }
+button.sl-pos{ border:0; background:none; padding:0 2px; font:inherit; color:inherit; cursor:pointer; border-radius:6px; }
+button.sl-pos:hover{ background:color-mix(in srgb, var(--blue) 12%, transparent); }
+.setlist .sl-num{ display:inline-flex; align-items:center; gap:2px; }
 .sl-nextbar{ display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center; padding:10px 14px; margin-bottom:12px; border-radius:14px; border:1px dashed var(--line); }
 .sl-nextbar.on{ border:2px solid #f59e0b; background:linear-gradient(90deg, #fff7e0, var(--surface)); }
 .sl-nextnames{ display:flex; flex-wrap:wrap; gap:5px; margin-top:6px; }
@@ -10044,7 +10052,7 @@ async function bSave(items, errEl){
   return fastSave(B.items, items, () => ({authorId:B.member.id}), renderBand, (its, prev, local) => {
     local.forEach(it => BPEND.save.set(it.id, it));
     const done = () => its.forEach(it => { if(BPEND.save.get(it.id) && local.includes(BPEND.save.get(it.id))) BPEND.save.delete(it.id); });
-    return bgSend('band', () => api('bandSave', {pin:B.pin, items:its}).then(r => { done(); bMerge(r.items); bCacheSave(); }), err => { done(); revertSave(B.items, its, prev, renderBand, err); });
+    return bgSend('band', () => api('bandSave', {pin:B.pin, items:its}).then(r => { done(); /* אם בינתיים יש שינוי חדש יותר לאותו פריט (למשל כמה הזזות בסטליסט ברצף), לא מחזירים את הישן */ bMerge(r.items.filter(x => !BPEND.save.has(x.id))); bCacheSave(); }), err => { done(); revertSave(B.items, its, prev, renderBand, err); });
   });
 }
 function bDel(id){
@@ -10057,6 +10065,39 @@ function slKeep(id, act, top0){
   const fix = () => { const li = $(`#vb-main .setlist li[data-id="${CSS.escape(id)}"]`); if(!li) return; if(top0 != null){ const d = li.getBoundingClientRect().top - top0; if(Math.abs(d) > 1) window.scrollBy(0, d); } const b = li.querySelector(`[data-act="${act}"]`); (b && !b.disabled ? b : li.querySelector('.sl-name')).focus({preventScroll:true}); li.classList.add('sl-moved'); setTimeout(() => li.classList.remove('sl-moved'), 500); };
   requestAnimationFrame(fix);
 }
+/* גרירה של שיר בסטליסט (עכבר או אצבע), מהידית ⠿ */
+(function wireSlDrag(){
+  let D = null;
+  document.addEventListener('pointerdown', e => {
+    const h = e.target.closest('[data-sldrag]'); if(!h) return;
+    const li = h.closest('.setlist > li'), ol = li && li.parentNode; if(!li) return;
+    e.preventDefault(); h.setPointerCapture(e.pointerId);
+    const r = li.getBoundingClientRect();
+    D = {li, ol, h, y0:e.clientY, dy:0, ph:document.createElement('li'), id:li.dataset.id};
+    D.ph.className = 'sl-ph'; D.ph.style.height = r.height + 'px';
+    li.classList.add('sl-dragging'); li.style.width = r.width + 'px'; li.style.top = r.top + 'px'; li.style.left = r.left + 'px';
+    ol.insertBefore(D.ph, li); document.body.classList.add('sl-dragmode');
+  });
+  document.addEventListener('pointermove', e => {
+    if(!D) return; e.preventDefault();
+    D.dy = e.clientY - D.y0; D.li.style.transform = `translateY(${D.dy}px)`;
+    const y = e.clientY, items = [...D.ol.children].filter(x => x !== D.li && x !== D.ph && x.matches('li[data-id]'));
+    let before = null; for(const x of items){ const r = x.getBoundingClientRect(); if(y < r.top + r.height / 2){ before = x; break; } }
+    if(before) D.ol.insertBefore(D.ph, before); else D.ol.appendChild(D.ph);
+    if(y < 80) scrollBy(0, -12); else if(y > innerHeight - 80) scrollBy(0, 12);
+  }, {passive:false});
+  const end = () => {
+    if(!D) return; const d = D; D = null; document.body.classList.remove('sl-dragmode');
+    d.li.classList.remove('sl-dragging'); d.li.style.cssText = '';
+    const ids = [...d.ol.children].filter(x => x !== d.li).map(x => x === d.ph ? d.id : x.dataset && x.dataset.id).filter(Boolean); d.ph.remove();
+    const seen = new Set(), vis = ids.filter(x => !seen.has(x) && seen.add(x));
+    const full = setlistOrder(), hidden = full.filter(x => !vis.includes(x));
+    /* שירים שמוסתרים (במצב "רק החזרה הבאה") נשארים בסוף בסדר שלהם */
+    const next = vis.concat(hidden);
+    if(next.join() !== full.join()) saveSetlist(next); else renderBand();
+  };
+  document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
+})();
 async function saveSetlist(order){ await bSave([{id:'setlist', kind:'setlist', data:{order}}]); }
 async function bandLogin(pin, silent){
   $('#vb-err').textContent = ''; autoStart('#vb-login', '#vb-go', silent);
@@ -10112,7 +10153,7 @@ function renderSetlist(){
     const cls = [ptSongDone('b', s.id) ? 'pt-green' : '', s.data.next ? (s.data.fresh ? 'sl-new' : 'sl-next') : anyNext ? 'sl-rest' : ''].join(' ');
     if(B.nxOnly && anyNext && !s.data.next) return '';
     return `<li data-id="${esc(s.id)}" class="${cls}">
-      <span class="sl-num">${i + 1}</span>
+      <span class="sl-num"><span class="sl-drag" data-sldrag title="גוררים כדי להזיז" aria-hidden="true">⠿</span><button type="button" class="sl-pos" data-act="slpos" title="לחיצה: העברה למקום אחר">${i + 1}</button></span>
       <button class="sl-name" data-act="open"><b>${esc(s.data.name)}</b>${s.data.artist ? `<small>${esc(s.data.artist)}</small>` : ''}</button>
       <span class="chips">${k ? `<span class="chip" dir="ltr">${esc(k)}</span>` : ''}${s.data.bpm ? `<span class="chip">${s.data.bpm} BPM</span>` : ''}${s.data.duration ? `<span class="chip">${fmtDur(s.data.duration)}</span>` : ''}${n ? `<span class="chip warn">${n} הערות</span>` : ''}</span>
       <span class="sl-acts"><button class="btn ghost small" data-act="up" ${i === 0 ? 'disabled' : ''} aria-label="הזזה למעלה">▲</button><button class="btn ghost small" data-act="down" ${i === songs.length - 1 ? 'disabled' : ''} aria-label="הזזה למטה">▼</button><button class="btn ghost small danger" data-act="out" aria-label="הוצאה מהסטליסט">✕</button></span>
@@ -11302,6 +11343,11 @@ async function onBandMain(e){
   if(act === 'nx-view'){ B.nxOnly = !!btn.dataset.v; return renderBand(); }
   if(act === 'nx-clear'){ const l = bOf('bsong').filter(s => s.data.next || s.data.fresh); if(!l.length || !confirm(`להוריד את סימון החזרה מ־${l.length} שירים?`)) return; B.nxOnly = false; return bSave(l.map(s => ({id:s.id, kind:'bsong', data:Object.assign({}, s.data, {next:false, fresh:false})}))); }
   if(act === 'open-id') return openBandSong(btn.dataset.sid);
+  if(act === 'slpos'){
+    const i = order.indexOf(id); if(i < 0) return;
+    const v = prompt(`לאיזה מקום להעביר את "${(bGet(id) || {data:{}}).data.name}"? (1–${order.length})`, String(i + 1)); const j = Math.round(Number(v)) - 1;
+    if(!v || !(j >= 0) || j === i) return; order.splice(i, 1); order.splice(Math.min(order.length, j), 0, id); return saveSetlist(order);
+  }
   if(act === 'up' || act === 'down'){
     const i = order.indexOf(id), j = act === 'up' ? i - 1 : i + 1; if(j < 0 || j >= order.length) return;
     [order[i], order[j]] = [order[j], order[i]];
