@@ -1691,6 +1691,9 @@ th.g-name:hover .pg-g-acts, .pg-g-acts:focus-within{ opacity:1; }
 .imp-songlist{ display:grid; gap:6px; max-height:55vh; overflow:auto; }
 .imp-songlist .btn{ justify-content:flex-start; }
 .tb-list{ display:grid; gap:14px; }
+.sheet .ln.atab, .ve-txt.ve-atab{ direction:ltr; unicode-bidi:isolate; white-space:pre; font-family:ui-monospace, "SF Mono", Menlo, Consolas, "Courier New", monospace; font-size:.88em; line-height:1.35; letter-spacing:0; text-align:left; overflow-x:auto; }
+.sheet .ln.atab{ display:block; width:max-content; max-width:100%; }
+[dir="rtl"] .sheet .ln.atab, .sheet[dir="rtl"] .ln.atab{ margin-inline-start:0; }
 .sheet .sh-tab{ display:block; margin:10px 0 12px; padding:0; border:1px solid var(--line); border-radius:10px; overflow:hidden; background:#fff; white-space:normal; }
 .sheet .sh-tab figcaption{ font:700 .8em 'Assistant',Arial,sans-serif; padding:4px 10px; background:var(--surface-2, #f3f5f9); color:var(--ink-2); border-bottom:1px solid var(--line); }
 .sheet .sh-tab img{ display:block; width:100%; height:auto; cursor:zoom-in; }
@@ -9457,6 +9460,8 @@ function firstChord(text){
   return null;
 }
 /* טאב בתוך השיר: שורה בצורה {{טאב:סולו|כתובת התמונה}} */
+/* שורת טאב בטקסט (e|---0---|): תמיד משמאל לימין ובגופן ברוחב קבוע, גם בשיר בעברית */
+const ATAB_RE = /^\s*[a-gA-G][#b]?\s*\|(?=[^\n]*-{3})[-–—\d|hpbrxsHPBRXS\/\\~^().:*+= ]+$/;
 const TAB_RE = /^\s*\{\{\s*(?:טאב|tab)\s*:\s*([^|{}]*)\|\s*([^\s{}]+)\s*\}\}\s*$/i;
 const tabLine = (title, url) => `{{טאב:${String(title || 'טאב').replace(/[|{}]/g, ' ').trim()}|${url}}}`;
 const LINK_RE = /\{\{([^|{}]{0,60})\|\s*(https?:\/\/[^\s{}]+)\s*\}\}|(https?:\/\/[^\s{}]+)/g;
@@ -9538,6 +9543,7 @@ function renderSheetHTML(text, n, manualKey){
     if(!rawLine.trim()) return '<div class="ln">&nbsp;</div>';
     const tm = rawLine.match(TAB_RE);
     if(tm) return `<figure class="ln sh-tab" data-l="${li}"><figcaption>🎸 ${esc(tm[1].trim() || 'טאב')}</figcaption><img src="${esc(tm[2])}" alt="${esc(tm[1].trim() || 'טאב')}" loading="lazy" data-tabview="1"></figure>`;
+    if(ATAB_RE.test(rawLine)) return `<div class="ln atab" data-l="${li}" dir="ltr">${esc(rawLine.replace(/\s+$/, ''))}</div>`;
     const sh0 = !links.length && secHead(rawLine);
     if(sh0){ const brk = /^(brake|break|breakdown|stop|ברייק|ברק|סטופ|עצירה)\b/i.test(String(sh0.name).trim()), hd = `<div class="ln sec${brk ? ' brk' : ''}" data-l="${li}">${esc(sh0.name)}</div>`; return sh0.rest ? hd + rowHTML(sh0.rest, li) : hd; }
     if(links.length && !noLinks.trim()) return `<div class="ln links" data-l="${li}">${links.map(linkChip).join(' ')}</div>`;
@@ -16197,7 +16203,7 @@ function veRender(){
   el.innerHTML = VE.model.map((m, li) => slot(li) + (() => {
     if(VE.rawLine === li) return `<div class="ve-edrow ve-rawrow" data-li="${li}"><input class="ve-rawin" dir="${m.t === 'sec' ? VE.dir : 'ltr'}" value="${esc(veRawText(m))}" placeholder="${m.t === 'sec' ? 'שם הקטע' : 'אקורדים וסימנים, למשל: C / Am / F G x2'}" aria-label="עריכת השורה כטקסט" spellcheck="false"><small class="muted">Enter: שורה חדשה מתחת · Esc: ביטול · ריק = מחיקת השורה</small></div>`;
     if(VE.edLine === li) return `<div class="ve-edrow" data-li="${li}"><input class="ve-edin" dir="${VE.dir}" value="${esc(VE.edVal != null ? VE.edVal : (m.text || ''))}" placeholder="כתבו את השורה…" aria-label="מילים של השורה"><button type="button" class="btn small primary" data-le="ok" title="אישור (Enter)">✓</button><button type="button" class="btn small" data-le="add" title="שורה חדשה מתחת">+ שורה</button><button type="button" class="btn small ghost danger" data-le="del" title="מחיקת השורה">🗑</button><button type="button" class="btn small ghost" data-le="esc" title="ביטול (Esc)">✕</button></div>`;
-    if(m.t === 'empty' || m.t === 'lyric') return `<div class="ve-line${(m.text || '') ? '' : ' ve-blank'}" data-li="${li}"><div class="ve-ovl" data-li="${li}"></div><div class="ve-txt" contenteditable="${VE.ce}" spellcheck="false" data-li="${li}" dir="${VE.dir}">${esc(m.text || '')}</div></div>`;
+    if(m.t === 'empty' || m.t === 'lyric') return `<div class="ve-line${(m.text || '') ? '' : ' ve-blank'}" data-li="${li}"><div class="ve-ovl" data-li="${li}"></div><div class="ve-txt${ATAB_RE.test(m.text || '') ? ' ve-atab' : ''}" contenteditable="${VE.ce}" spellcheck="false" data-li="${li}" dir="${ATAB_RE.test(m.text || '') ? 'ltr' : VE.dir}">${esc(m.text || '')}</div></div>`;
     if(m.t === 'tab') return `<figure class="ve-tab" data-li="${li}"><figcaption><input class="ve-tabt" data-tabt="${li}" value="${esc(m.title || '')}" placeholder="שם, למשל: סולו" aria-label="שם הטאב"><button type="button" class="btn small ghost" data-tabmv="-1" aria-label="למעלה">▲</button><button type="button" class="btn small ghost" data-tabmv="1" aria-label="למטה">▼</button><button type="button" class="btn small ghost danger" data-tabdel="${li}" title="מחיקת הטאב">🗑</button></figcaption><img src="${esc(m.url)}" alt="" data-tabview="1"></figure>`;
     if(m.t === 'raw' && m.keychg){ const k = keyChgOf(m.text), mv = keyMoveTxt(veKeyPrev(li), k); return `<div class="ve-keychg" data-li="${li}"><button type="button" class="ve-kcb" data-kc="${li}" title="לחיצה לשינוי או מחיקה">🔑 מכאן הסולם: <b dir="ltr">${esc(VE.toShown && k ? veKeyShown(k) : (k ? k.name : ''))}</b> <small>${k && k.minor ? 'מינור' : 'מז׳ור'}${mv ? ' · ' + esc(mv) : ''} · ✎</small></button></div>`; }
     if(m.t === 'raw') return m.note ? `<div class="ve-raw ve-note"><button type="button" class="ve-nb" data-raw="${li}" title="לחיצה לשינוי או מחיקה">${esc(m.text.trim().slice(1, -1))}</button></div>` : `<div class="ve-raw"><button type="button" class="ve-nb link" data-raw="${li}" title="לחיצה למחיקה">${esc(m.text)}</button></div>`;
