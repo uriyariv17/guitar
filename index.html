@@ -14052,6 +14052,7 @@ function msDialog(it){
   dl.dataset.id = it.id;
   const tn = msTonic(d);
   dl.innerHTML = `<div class="ms-dh"><h3>${esc(d.name || 'ללא שם')}</h3><button type="button" class="btn ghost small" data-mt="x" aria-label="סגירה">✕</button></div>
+    <div class="two ms-nm"><label class="field">שם השיר<input id="ms-name" maxlength="80" value="${esc(d.name || '')}"></label><label class="field">אמן<input id="ms-artist" maxlength="80" value="${esc(d.artist || '')}"></label></div>
     <p class="muted" style="margin:0">${tn ? (tn.mode === 'maj' ? majName(tn.pc) + ' מז׳ור' : minName(tn.pc) + ' (מינור)') : 'טוניקה לא ידועה'}${d.sheet ? ' · יש מילים ואקורדים' : ' · עוד אין מילים ואקורדים'}</p>
     <h4>לאן השיר שייך?</h4>
     <div class="ms-cats">${SONG_CATS.map(c => `<label class="ms-cat ${c.cls || ''}"><input type="checkbox" data-cat="${c.k}" ${t[c.k] ? 'checked' : ''}><span class="ms-ic ${c.cls || ''}">${c.ic}</span><b>${c.l}</b></label>`).join('')}</div>
@@ -14079,6 +14080,8 @@ async function msDlgClick(e){
     const tags = {}; $$('#dlg-ms [data-cat]').forEach(x => tags[x.dataset.cat] = x.checked);
     const students = $$('#dlg-ms [data-st]').filter(x => x.checked).map(x => x.dataset.st);
     b.disabled = true;
+    const nm = $('#ms-name').value.trim(), ar = $('#ms-artist').value.trim();
+    if(nm && (nm !== (it.data.name || '') || ar !== (it.data.artist || ''))){ try{ await saveItems([{id:it.id, kind:'song', data:Object.assign({}, it.data, {name:nm, artist:ar})}]); }catch(err){ b.disabled = false; return; } }
     try{ const r = await tCall('teacherSongTags', {id:it.id, tags, students}, $('#ms-err')); msApply(r); dl.close(); toast('נשמר: ' + (SONG_CATS.filter(c => tags[c.k]).map(c => c.ic).join(' ') || 'בלי תגיות') + (students.length ? ' · ' + students.length + ' תלמידים' : '')); }
     catch(err){} finally{ b.disabled = false; }
   }
