@@ -16752,8 +16752,17 @@ function veKeyDlg(at, editLi){
 }
 document.addEventListener('click', e => { const b = e.target.closest('#ied-ve .ve-kcb'); if(b){ e.preventDefault(); veKeyDlg(null, +b.dataset.kc); } });
 /* העתקה: רק אקורדים, או מילים עם האקורדים מעליהן (a/b – מאיזו אות בשורה הראשונה ועד איזו בשורה האחרונה) */
+/* ההזזה (טרנספוזיציה) שבה מוצג השיר כרגע – כדי שההעתקה תהיה בסולם שרואים ולא בסולם המקורי */
+function veCopyShift(){
+  const c = INL.ctx;
+  return Number(c === 'lib' ? SH.shift : c === 'band' ? B.viewShift : c === 'youth' ? Y.shift : 0) || 0;
+}
 function veCopyText(from, to, mode, a, b){
-  const M = VE.model || [], out = [], lab = n => VE.chipLabel ? VE.chipLabel(n) : n;
+  const M = VE.model || [];
+  let lab = n => n;
+  if(VE.chipLabel) lab = n => VE.chipLabel(n);
+  else { const n = veCopyShift(); if(n){ const ta = $('#ied-ta'), sp = spellForKey(detectKey(ta ? ta.value : '', INL.key), n); lab = x => trChord(x, n, sp); } }
+  const out = [], rtl = t => VE.dir === 'rtl' && /[\u0590-\u05FF]/.test(t);
   for(let li = from; li <= to && li < M.length; li++){
     const m = M[li];
     if(m.t === 'empty'){ out.push(''); continue; }
@@ -16765,8 +16774,16 @@ function veCopyText(from, to, mode, a, b){
     const T = m.text || '', s = li === from && a != null ? a : 0, e = li === to && b != null ? b : T.length;
     const cs = m.chords.filter(c => c.pos >= s && (c.pos < e || (e >= T.length && c.pos >= e))).sort((x, y) => x.pos - y.pos);
     if(mode === 'chords'){ if(cs.length) out.push(cs.map(c => lab(c.name)).join('  ')); continue; }
-    if(cs.length){ let cl = ''; cs.forEach(c => { const p = Math.max(c.pos - s, cl.length ? cl.length + 1 : 0); cl = cl.padEnd(p) + lab(c.name); }); out.push(cl); }
-    out.push(T.slice(s, e).replace(/\s+$/, ''));
+    const seg = T.slice(s, e).replace(/\s+$/, '');
+    if(cs.length && rtl(seg)){
+      /* שורה בעברית: שורת האקורדים נכתבת כמו באתרי האקורדים – משמאל לימין מעל השורה, האקורד הראשון בצד ימין – כדי שהסדר יישמר בהדבקה */
+      const L = Math.max(seg.length, 1), st = []; let prev = Infinity;
+      cs.forEach(c => { const nm = lab(c.name), w = nm.length; let x = Math.min(L - (c.pos - s) - w, prev - w - 1); st.push([x, nm]); prev = x; });
+      const off = Math.max(0, -Math.min(...st.map(q => q[0])));
+      let cl = ''; st.slice().reverse().forEach(([x, nm]) => { cl = cl.padEnd(x + off) + nm; });
+      out.push(cl);
+    } else if(cs.length){ let cl = ''; cs.forEach(c => { const p = Math.max(c.pos - s, cl.length ? cl.length + 1 : 0); cl = cl.padEnd(p) + lab(c.name); }); out.push(cl); }
+    out.push(seg);
   }
   return out.join('\n').replace(/\n{3,}/g, '\n\n').replace(/^\n+|\s+$/g, '');
 }
